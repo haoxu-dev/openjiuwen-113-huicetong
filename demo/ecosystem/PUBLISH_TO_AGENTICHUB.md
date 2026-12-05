@@ -1,9 +1,26 @@
-# 一键上架到 openJiuwen Agentic Hub
+# 一键上架到 openJiuwen Agentic Hub（已真实发布）
 
-Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validation passed）并打包。
-发布到公开市场需要**官方账号 Token**（平台不提供匿名发布；Token 需本人注册获取，不可写在仓库里）。
+Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validation passed）并打包，随后通过 GitCode OAuth 在 Agentic Hub 完成真实发布。本文件只记录已复现的事实，不含任何 Token 或凭证。
 
-## 已完成的准备（可复现）
+## 真实发布结果（可复现）
+
+- 平台：`https://agentichub.openjiuwen.com/`
+- 登录方式：GitCode OAuth，账号 `TurboBrz`
+- Skill 包名：`huicetong-policy-matcher`
+- 版本：`v1.0.0`
+- 显示名：惠策通政策匹配
+- 发布类型：Skill（平台识别结果也是 Skill）
+- plugin_id：`1c09526b10d24e899446635762f5350a`
+- 详情页：`https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a`
+- 个人中心：`https://agentichub.openjiuwen.com/profile`
+- 当前状态：`v1.0.0 · 审核中`，上架审核状态 `审核中`，发布者 `TurboBrz`，插件类型 `skill`
+- 可见性：公开（审核通过后进入公开市场；当前尚未宣称已公开上架完成）
+
+发布回执原文：
+
+> 「huicetong-policy-matcher」v1.0.0 成功上传，已进入审核；私有Skill通过后不会进入公开市场，公开Skill通过后将在市场展示。请前往个人中心查看审核状态。（plugin_id：1c09526b10d24e899446635762f5350a）
+
+## 可复现的发布前准备
 
 ```bash
 # 1. 装官方 CLI（源码在 gitcode.com/openJiuwen/skillhub/cli）
@@ -18,28 +35,8 @@ agentichub pack ./jiuwenswarm_skill/huicetong-policy-matcher -o ./ecosystem/dist
 # → huicetong-policy-matcher.zip + .sha256
 ```
 
-## 上架（拿到 Token 后，一条命令）
+## 备注
 
-```bash
-# 用市场根地址 + 你自己的 Token
-export OPENJIUWEN_MARKET_URL=https://agentichub.openjiuwen.com
-export OPENJIUWEN_USER_TOKEN=<你的 Token>
-
-# 方式一：从目录发布（先 pack 再上传）
-agentichub publish ./jiuwenswarm_skill/huicetong-policy-matcher \
-  --market-url $OPENJIUWEN_MARKET_URL --token $OPENJIUWEN_USER_TOKEN
-
-# 方式二：直接上传已打好的包（推荐，包已验过）
-agentichub publish -f ./ecosystem/dist/huicetong-policy-matcher.zip \
-  --market-url $OPENJIUWEN_MARKET_URL --token $OPENJIUWEN_USER_TOKEN
-```
-
-发布后用 `agentichub search huicetong --market-url $OPENJIUWEN_MARKET_URL` 可查到资产 ID，
-把公开链接填进 `ecosystem/ecosystem_report.md` 即完成"生态贡献"的正式证明。
-
-## 当前状态
-
-- 市场在线：`https://agentichub.openjiuwen.com/` 实测 HTTP 200，`/api/v1/skills` 返回在架 Skill 列表（已确认无同名 huicetong，未重复上架）。
-- 包已验证可上传：validate/pack 全部 EXIT=0。
-- 缺：官方账号 Token（需用户本人注册获取；本仓库不含任何凭证）。
-- 官方规则允许"尚未完成发布的贡献内容提交源码/配置/说明文档作为阶段性证明"——本目录即该证明。
+- 提交包中保留 CLI 校验结果、打包产物与个人中心详情页证据，足以核验真实发布链路。
+- 若后续审核通过，公开市场会出现正式详情页；在那之前只引用上面的个人中心详情页，不虚构公开市场地址。
+- 本仓库不含任何账号 Token 或私有凭证；登录态仅在浏览器会话中使用。

@@ -1,10 +1,12 @@
 # 惠策通 · 生态使用与贡献说明
 
+源代码个人仓地址：https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
+
 > 本文件按官方《生态使用与贡献说明》要求撰写，只陈述可复现事实与磁盘证据，不编造发布链接或调用记录。
 
 ## 一句话结论
 
-惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创了一个可在 Agentic Hub 发布的 Skill `huicetong-policy-matcher`，平台在无人点名时自主调用过它（生态**贡献**，已备包待上架）。
+惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创并真实发布了 Skill `huicetong-policy-matcher` 到 openJiuwen Agentic Hub（生态**贡献**），平台在无人点名时自主调用过它。
 
 ## 一、生态使用情况（用了哪些 openJiuwen 能力、怎么接的）
 
@@ -67,12 +69,24 @@
 
 即：**没人点名 Skill、没人告诉入口，平台第一步就自主选中了它**——这是"生态能力被真正使用"的硬证据，不是自述。
 
-### 3. 发布状态（如实标注）
+### 3. 发布状态（官方市场真实回执）
 
-- Agentic Hub 市场 `https://agentichub.openjiuwen.com/` 实测在线；已确认无同名 Skill，未重复上架。
-- Skill 包已通过 validate / pack 校验，可用 `agentichub publish` 一条命令发布（命令见 `PUBLISH_TO_AGENTICHUB.md`）。
-- **当前缺的是官方账号 Token**（需账号本人注册获取，本仓库不含任何凭证），因此尚未取得公开链接。
-- 按官方规则「尚未完成发布的贡献内容，可以提交源码、配置、说明文档作为阶段性证明」——上面的源码包 + 平台自主调用实录即阶段性证明；正式发布链接在拿到 Token 后补入本文件。
+已通过 GitCode OAuth 登录 Agentic Hub 完成真实发布，未使用匿名发布，也未在仓库中保存任何凭证：
+
+- 平台：openJiuwen Agentic Hub（`https://agentichub.openjiuwen.com/`）
+- Skill 包名：`huicetong-policy-matcher`
+- 显示名：惠策通政策匹配
+- 版本：`v1.0.0`
+- 发布类型：Skill（平台识别结果为 Skill）
+- plugin_id：`1c09526b10d24e899446635762f5350a`
+- 详情页：`https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a`
+- 个人中心：`https://agentichub.openjiuwen.com/profile`
+- 页面实测状态：`v1.0.0 · 审核中`、`上架审核状态：审核中`、`发布者：TurboBrz`、`插件类型：skill`
+- 可见性：公开（审核通过后进入公开市场；当前不冒充已公开上架完成）
+
+发布回执原文：「「huicetong-policy-matcher」v1.0.0 成功上传，已进入审核；私有Skill通过后不会进入公开市场，公开Skill通过后将在市场展示。请前往个人中心查看审核状态。（plugin_id：1c09526b10d24e899446635762f5350a）」
+
+配合上节的源码包、validate/pack 校验和平台自主调用实录，本项贡献既有可运行能力，也有真实市场发布回执。
 
 ## 三、合规声明
 

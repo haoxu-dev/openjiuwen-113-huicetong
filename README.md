@@ -1,5 +1,9 @@
 # 惠策通 · openJiuwen 智能体创新大赛复赛 DEMO
 
+## 源代码个人仓地址
+
+https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
+
 ## 一分钟跑起来
 
 ```bash
