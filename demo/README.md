@@ -341,7 +341,7 @@ Skill 自主调用的两份原始会话记录分别在 `live_proof/session_histo
 | `live_proof/` | 上面那次的原始会话记录 + 人可读报告 |
 | `live_proof/live_run_result.json` + `live_proof/session_history.jsonl` | 平台侧自主调用的结构化证据 + 原始会话记录：`skill_invoked: true`、首个工具即 `skill_tool`、8 次调用逐条可核（原平台终端录屏因含本机路径未随包提供） |
 | `video/惠策通_DEMO_运行录像_1080p字幕版.mp4` | 原型侧 1 分 02 秒：真浏览器里一句话输入 → 自动识别 → 补全重算 → 换企业对比，1920×1080，内嵌中文字幕 + mov_text 字幕流 |
-| `video/shot_*.png` | 新界面关键截图：`一句话首屏` / `需确认置顶` / `补全后5条可申报` / `材料清单` / `执行轨迹` |
+| `../补充材料/界面截图/图1~图5.png` | 新界面关键截图：输入与判定 / 解析出的门槛 / 申报材料草稿 / 执行轨迹 / 不适用 |
 
 ---
 

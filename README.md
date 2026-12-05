@@ -9,11 +9,11 @@ https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
 ```bash
 cd demo
 python -m pip install -r requirements.txt
-python setup_official_runtime.py   # 从随包 wheel 离线安装官方 openJiuwen 运行时（可选）
-
-> 评测时请先执行 `python setup_official_runtime.py`（从随包 wheel 安装官方 SDK）。若未先执行，`/api/runtime` 会显示 `sdk_version: unknown` 或回退到离线编排；这是安装步骤未完成，不是代码缺陷。
+python setup_official_runtime.py   # 必做：从随包 wheel 离线安装官方 openJiuwen 运行时
 python server.py
 ```
+
+> 评测时请先执行 `python setup_official_runtime.py`（从随包 wheel 安装官方 SDK）。若未先执行，`/api/runtime` 会显示 `sdk_version: unknown` 或回退到离线编排；这是安装步骤未完成，不是代码缺陷。脚本一本机离线、幂等可重跑。
 
 浏览器打开 <http://127.0.0.1:8848/>，填企业信息后点「核对原文」。
 评测页：<http://127.0.0.1:8848/static/zero.html>

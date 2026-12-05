@@ -4,6 +4,9 @@
 只读地用 SkillManager 解析，不改动任何全局状态。
 运行：
   python verify_skill.py
+
+运行前提：需在装有 JiuwenSwarm 0.2.3 的平台环境执行；缺少该框架时脚本以退出码 2
+明确跳过（这是环境说明，不是断言失败）。Skill 包本身可用 core.py/run.py 独立离线复核。
 """
 from __future__ import annotations
 

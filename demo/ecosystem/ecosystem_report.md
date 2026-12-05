@@ -88,6 +88,16 @@
 
 配合上节的源码包、validate/pack 校验和平台自主调用实录，本项贡献既有可运行能力，也有真实市场发布回执。
 
+### 4. 社区 bug fix / feature issue（真实提交）
+
+除 Skill 资产外，已向 openJiuwen 的 `jiuwenswarm` 社区提交一条真实 feature issue：
+
+- 链接：`https://gitcode.com/openJiuwen/jiuwenswarm/issues/7828`
+- 标题：`[Feature] 发布类型切换后应保留已填写元数据与上传文件`
+- 提交者：`TurboBrz`；模块：`前端`
+- 页面实测状态：`TODO`（已提交、待社区评审），不冒充已合并/已验收。
+- 内容来源：真实发布 `huicetong-policy-matcher` v1.0.0 时遇到的表单状态问题（切换发布类型清空全部已填元数据与已选文件），附完整复现步骤与改进建议。
+
 ## 三、合规声明
 
 - 本作品不含任何作者本机路径、内部端口或私有通道信息；模型端点一律从环境变量读取，文件里只有占位符。
