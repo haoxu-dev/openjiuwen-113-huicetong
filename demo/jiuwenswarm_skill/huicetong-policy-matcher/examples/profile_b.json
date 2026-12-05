@@ -1,0 +1,13 @@
+{
+  "name": "南京云枢软件有限公司",
+  "industry": "软件和信息技术服务业",
+  "employees": 50,
+  "assets_wan": 1000.0,
+  "taxable_income_wan": 100.0,
+  "annual_sales_wan": 600.0,
+  "vat_taxpayer": "一般",
+  "rd_expense_wan": 80.0,
+  "is_tech_sme": true,
+  "is_ic_or_machine_tool": false,
+  "ip_formed": false
+}

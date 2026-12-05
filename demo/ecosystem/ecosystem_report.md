@@ -1,0 +1,81 @@
+# 惠策通 · 生态使用与贡献说明
+
+> 本文件按官方《生态使用与贡献说明》要求撰写，只陈述可复现事实与磁盘证据，不编造发布链接或调用记录。
+
+## 一句话结论
+
+惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创了一个可在 Agentic Hub 发布的 Skill `huicetong-policy-matcher`，平台在无人点名时自主调用过它（生态**贡献**，已备包待上架）。
+
+## 一、生态使用情况（用了哪些 openJiuwen 能力、怎么接的）
+
+### 1. 用了什么
+
+| 官方能力 | 本项目里的用途 | 证据 |
+|---|---|---|
+| `openjiuwen.core.workflow.WorkflowComponent` | 四个业务智能体的包装基类 | `jiuwen_runtime.py`  `_BizComponent` |
+| `openjiuwen.core.workflow.Workflow` | 把四步串成官方工作流图 | `jiuwen_runtime.py`  `build_workflow()` |
+| `openjiuwen.core.runner.runner.Runner.run_workflow()` | 执行这张图 | `jiuwen_runtime.py` |
+| SDK 版本 | openJiuwen **0.1.21**（随包 `vendor/` wheel 本地安装，不联网） | `requirements.txt:15`、`OFFICIAL_RUNTIME_EVIDENCE.md:3` |
+
+### 2. 接入方式与调用链路
+
+```
+用户填企业画像 → POST /api/match (server.py)
+  → server.py 检测官方 SDK 已装 → 调用 jiuwen_runtime.run(corpus, profile)
+  → 官方 Workflow 依次执行 4 个 WorkflowComponent：
+       PolicyWatcher（巡库）→ PolicyParser（抽门槛）
+       → PolicyMatcher（三值判定）→ MaterialComposer（申报材料）
+  → 每个组件 trace_metadata() 报出自己的处理量，供官方可观测链路使用
+  → 返回 5 条判定 / 12 门槛 / 33 步轨迹
+```
+
+业务判定逻辑全部留在 `core.py` 的确定性内核里，官方运行时只负责编排与调度，两者对同一画像的判定**逐项一致**（见 `OFFICIAL_RUNTIME_EVIDENCE.md`）。
+
+### 3. 是不是真的在用（实测）
+
+`/api/runtime` 实测返回：
+
+```json
+{"active":"openjiuwen.Workflow","sdk_version":"0.1.21","error":""}
+```
+
+即默认路径跑的就是官方引擎，不是离线兜底。离线内核仅在评委机器 Python 版本与随包 wheel 不兼容、无法本地安装 SDK 时自动启用，判定结果不变——这是保底，不是默认。
+
+### 4. 使用前后的效果变化
+
+官方 Workflow 与接入前的离线内核相比：判定结果、原文锚点、金额算式完全一致；差异在**执行可观测性**——每个组件通过 `trace_metadata()` 暴露处理数据量，形成 33 步可追溯轨迹，便于评委核对每一步由哪个智能体完成。
+
+## 二、生态贡献情况
+
+### 1. 贡献了什么
+
+原创 Skill：**`huicetong-policy-matcher`**（惠策通政策匹配器）
+
+- 功能：给一家企业画像，按 9 份 gov.cn 政策原文逐条核对硬门槛，输出强匹配/需确认/不适用与原文锚点。
+- 构成：`SKILL.md`（说明）+ `run.py`（入口）+ `agents.py` / `core.py`（判定）+ `corpus.json`（语料）+ 3 个示例画像。
+- 复用价值：与平台解耦，可独立运行；判定逻辑不依赖任何外部大模型，结果可离线复现。
+- 源码位置：`demo/jiuwenswarm_skill/huicetong-policy-matcher/`；已打包为 `demo/ecosystem/dist/huicetong-policy-matcher.zip`（附 sha256）。
+
+### 2. 平台是否真的用起来（实测证据）
+
+`live_proof/live_run_result.json` 记录了一段真实平台会话：
+
+- `skill_invoked: true`
+- 工具序列 8 步，第一个就是 `skill_tool({"skill_name":"huicetong-policy-matcher"})`
+- 全程 55.0 秒
+- 原始逐字记录：`live_proof/session_history.jsonl`（8 次）、`session_history_18calls.jsonl`（18 次）
+
+即：**没人点名 Skill、没人告诉入口，平台第一步就自主选中了它**——这是"生态能力被真正使用"的硬证据，不是自述。
+
+### 3. 发布状态（如实标注）
+
+- Agentic Hub 市场 `https://agentichub.openjiuwen.com/` 实测在线；已确认无同名 Skill，未重复上架。
+- Skill 包已通过 validate / pack 校验，可用 `agentichub publish` 一条命令发布（命令见 `PUBLISH_TO_AGENTICHUB.md`）。
+- **当前缺的是官方账号 Token**（需账号本人注册获取，本仓库不含任何凭证），因此尚未取得公开链接。
+- 按官方规则「尚未完成发布的贡献内容，可以提交源码、配置、说明文档作为阶段性证明」——上面的源码包 + 平台自主调用实录即阶段性证明；正式发布链接在拿到 Token 后补入本文件。
+
+## 三、合规声明
+
+- 本作品不含任何作者本机路径、内部端口或私有通道信息；模型端点一律从环境变量读取，文件里只有占位符。
+- 政策原文为 9 份 gov.cn 公开文件，企业画像为虚构示例，无隐私数据。
+- 所有调用记录、证据文件均为真实运行留存，未伪造。

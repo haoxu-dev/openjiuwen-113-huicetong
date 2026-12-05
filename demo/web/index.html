@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>惠策通 · 政策核对件</title>
+<style>
+:root{
+  --paper:#e9e5da;--sheet:#f6f3ea;--ink:#1e1d1a;--muted:#6b665c;--faint:#989184;
+  --rule:#c9c2b2;--thin:#ded8ca;--seal:#9e2f25;--seal-soft:rgba(158,47,37,.08);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","Source Han Sans SC","DengXian","Microsoft YaHei",sans-serif;
+  --stamp-w:44px;--stamp-h:36px;--stamp-bw:1px;--stamp-fs:11px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{height:100%}
+body{min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+
+/* 页面版式：通栏文档 */
+.doc{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:26px 4vw 40px;background:var(--sheet);
+  border-left:1px solid var(--rule);border-right:1px solid var(--rule);
+  box-shadow:0 1px 2px rgba(40,32,18,.04),0 10px 30px rgba(40,32,18,.05)}
+@media(max-width:640px){.doc{padding:16px 5vw 30px;border-left:0;border-right:0;box-shadow:none}}
+
+/* 报头 */
+.mast-top{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .seal{width:34px;height:34px;border:2px solid var(--seal);color:var(--seal);display:grid;place-items:center;
+  font:700 19px/1 var(--serif);position:relative;flex:none}
+.brand h1{font:700 21px/1 var(--serif);letter-spacing:.04em}
+.brand .serial{font:400 10px/1.4 var(--sans);letter-spacing:.05em;color:var(--muted);border-left:1px solid var(--rule);padding-left:11px;margin-left:3px}
+.mast-dual{border-top:3px double var(--ink);margin-top:13px}
+.mast-meta{display:flex;gap:14px;flex-wrap:wrap;padding:7px 0 8px;border-bottom:1px solid var(--rule);
+  font:400 10px/1.5 var(--sans);letter-spacing:.05em;color:var(--muted)}
+@media(max-width:640px){.brand .serial{display:none}.mast-meta{font-size:9px;letter-spacing:.05em}}
+
+/* 标题区 */
+.headline{position:relative;padding:26px 0 22px;border-bottom:1px solid var(--rule)}
+.headline .docno{text-align:right;font:400 10px/1 var(--sans);letter-spacing:.05em;color:var(--faint)}
+.headline h2{font:700 clamp(27px,3.6vw,42px)/1.32 var(--serif);letter-spacing:.01em;margin-top:14px}
+.headline .lead{font:400 14px/1.95 var(--serif);color:var(--muted);margin-top:12px;max-width:44em}
+
+/* 主栏 */
+.main-grid{display:grid;grid-template-columns:1.62fr 1fr;gap:0;border-bottom:1px solid var(--rule)}
+.fill{padding:22px 30px 22px 0}
+.legend{padding:22px 0 22px 28px;border-left:1px solid var(--rule)}
+.col-label{font:700 11px/1 var(--sans);letter-spacing:.05em;color:var(--seal);margin-bottom:14px}
+.fill .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f.full{grid-column:1/-1}
+.f label{font:400 10px/1 var(--sans);letter-spacing:.03em;color:var(--muted)}
+.f input,.f select{width:100%;background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:5px 0;
+  color:var(--ink);font:400 14px/1.5 var(--serif);outline:0;appearance:none}
+.f input:focus,.f select:focus{border-bottom-color:var(--seal)}
+.f input::placeholder{color:var(--faint)}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b665c' stroke-width='1'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;padding-right:16px}
+.submit{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px;border-top:1px solid var(--thin);padding-top:14px;flex-wrap:wrap}
+.submit .tip{font:400 11px/1.7 var(--sans);color:var(--muted);max-width:24em}
+.submit .acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.submit button{border:1px solid var(--seal);background:var(--seal);color:var(--sheet);font:700 12px/1 var(--sans);letter-spacing:.05em;
+  padding:12px 26px;cursor:pointer;border-radius:0;white-space:nowrap}
+.submit button:hover{background:transparent;color:var(--seal)}
+.submit button:disabled{opacity:.5;cursor:default}
+.submit button.ghost{background:transparent;color:var(--seal)}
+
+/* 印章含义 */
+.legend .row{display:grid;grid-template-columns:var(--stamp-w) 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--thin);align-items:start}
+.legend .row:last-of-type{border-bottom:0}
+.legend .row i{width:var(--stamp-w);height:var(--stamp-h);display:grid;place-items:center;border:var(--stamp-bw) solid var(--seal);color:var(--seal);
+  font:700 var(--stamp-fs)/1.2 var(--serif);font-style:normal;white-space:nowrap;word-break:keep-all}
+.legend .row i.maybe{border-color:#8a6a1f;color:#8a6a1f}
+.legend .row i.na{border-color:var(--muted);color:var(--muted)}
+.legend .row div{font:400 11px/1.6 var(--sans);color:var(--muted)}
+.legend .note{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font:400 11px/1.8 var(--serif);color:var(--muted)}
+
+/* 政策原文摘录：两条不同公告，出处可查 */
+.demo-terms{padding:20px 0 4px}
+.demo-terms .cap{font:700 11px/1 var(--sans);letter-spacing:.05em;color:var(--seal);margin-bottom:12px}
+.term{display:grid;grid-template-columns:64px 1fr auto;gap:14px;padding:9px 10px;border-top:1px solid var(--thin);align-items:baseline}
+.term:last-child{border-bottom:1px solid var(--thin)}
+.term .no{font:400 11px/1.6 var(--sans);color:var(--muted);white-space:nowrap}
+.term .no i{font-style:normal;border:1px solid var(--rule);padding:1px 5px;color:var(--seal)}
+.term .tx{font:400 13px/1.6 var(--serif)}
+.term .src{font:400 10px/1.5 var(--sans);color:var(--muted);white-space:nowrap}
+.term .src a{color:var(--seal);text-decoration:underline;text-underline-offset:2px}
+
+.foot{display:flex;justify-content:flex-start;gap:14px;flex-wrap:wrap;margin-top:22px;border-top:1px solid var(--ink);padding-top:8px;
+  font:400 10px/1.5 var(--sans);letter-spacing:.05em;color:var(--faint)}
+@media(max-width:760px){.main-grid{grid-template-columns:1fr}.fill{padding-right:0}.legend{border-left:0;border-top:1px solid var(--rule);padding-left:0;margin-top:18px}.term{grid-template-columns:52px 1fr}.term .src{grid-column:2;white-space:normal}}
+@media(max-width:560px){
+ .headline{padding:20px 0 16px}.headline .lead{font-size:13px}
+ .fill .grid{grid-template-columns:1fr;gap:11px}.submit button{width:100%}
+ .submit .acts{width:100%}.foot{font-size:9px}
+}
+
+/* 核对意见 */
+.mask{position:fixed;inset:0;z-index:7;background:rgba(30,29,26,.32);opacity:0;pointer-events:none;transition:opacity .4s}
+.mask.show{opacity:1;pointer-events:auto}
+.verdicts{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:88vh;overflow:auto;background:var(--sheet);
+  border-top:1px solid var(--ink);padding:22px 5vw 42px;
+  transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.verdicts.show{transform:translateY(0)}
+@media(min-width:1096px){.verdicts{left:50%;right:auto;width:1080px;transform:translate(-50%,105%);border-left:1px solid var(--rule);border-right:1px solid var(--rule)}.verdicts.show{transform:translate(-50%,0)}}
+.vhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:11px;margin-bottom:14px;flex-wrap:wrap}
+.vhead h2{font:700 21px/1.3 var(--serif);letter-spacing:.05em}
+.vhead .close{border:0;background:transparent;color:var(--muted);font:400 11px/1 var(--sans);cursor:pointer;letter-spacing:.05em}
+.summary{font:400 13px/1.85 var(--serif);margin-bottom:14px}.summary b{color:var(--seal)}
+.vrow{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:13px 0;border-top:1px solid var(--rule)}
+.vrow:last-child{border-bottom:1px solid var(--rule)}
+.stamp{width:var(--stamp-w);height:var(--stamp-h);display:grid;place-items:center;border:var(--stamp-bw) solid var(--seal);color:var(--seal);white-space:nowrap;word-break:keep-all;
+  font:700 var(--stamp-fs)/1.2 var(--serif)}
+.stamp.maybe{border-color:#8a6a1f;color:#8a6a1f}
+.stamp.na{border-color:var(--muted);color:var(--muted)}
+.vrow .policy{font:700 15px/1.45 var(--serif)}
+.vrow .why{font:400 12px/1.75 var(--sans);color:var(--muted);margin-top:5px}
+.vrow .need{font:400 11px/1.7 var(--sans);color:var(--seal);margin-top:4px}
+.vrow .need.amt{color:#8a6a1f;font-weight:700}
+.vrow .src{font:400 10px/1.6 var(--sans);color:var(--muted);margin-top:7px;border-left:2px solid var(--rule);padding-left:9px}
+.vrow .src a{color:var(--seal);text-decoration:underline;text-underline-offset:2px}
+.vrow .more{margin-top:6px;font:400 10px/1.6 var(--sans);color:var(--muted)}
+.vrow .more summary{cursor:pointer;color:var(--seal);list-style:none}
+.vrow .more summary::-webkit-details-marker{display:none}
+.vrow .more summary::before{content:"▸ ";}
+.vrow .more[open] summary::before{content:"▾ ";}
+.vrow .more div{padding:2px 0 2px 10px;border-left:2px solid var(--thin);word-break:break-word}
+.err{color:var(--seal);font:400 13px/1.7 var(--sans);padding:20px 0}
+@media(max-width:560px){.vrow{grid-template-columns:var(--stamp-w) 1fr;gap:11px}}
+</style>
+</head>
+<body>
+<div class="doc" id="doc">
+  <header class="masthead">
+    <div class="mast-top">
+      <div class="brand"><span class="seal">惠</span><h1>惠策通</h1><span class="serial">政策核对件</span></div>
+    </div>
+    <div class="mast-dual"></div>
+    <div class="mast-meta"><span>政策原文来自国务院政策文件库</span></div>
+  </header>
+
+  <section class="headline" id="sheet">
+    <div class="docno">核对件</div>
+    <h2>把企业信息，对到政策原文</h2>
+    <p class="lead">填好企业信息，看看能享哪几条政策、还差什么材料，每条都附原文出处。</p>
+  </section>
+
+  <div class="main-grid">
+    <form class="fill" id="form" onsubmit="return false">
+      <div class="col-label">填报栏 · 企业信息</div>
+      <div class="grid">
+        <div class="f full"><label>企业名称</label><input id="f-name" placeholder="填写企业名称"></div>
+        <div class="f"><label>从业人数</label><input id="f-employees" type="number" min="0" step="1" placeholder="45"></div>
+        <div class="f"><label>行业</label><input id="f-industry" placeholder="软件"></div>
+        <div class="f"><label>资产总额（万元）</label><input id="f-assets" type="number" min="0" placeholder="3000"></div>
+        <div class="f"><label>年销售额（万元）</label><input id="f-sales" type="number" min="0" placeholder="2000"></div>
+        <div class="f"><label>研发费用（万元）</label><input id="f-rd" type="number" min="0" placeholder="150"></div>
+        <div class="f"><label>应纳税所得额（万元）</label><input id="f-taxable" type="number" min="0" placeholder="200"></div>
+        <div class="f"><label>研发是否形成无形资产／成果</label><select id="f-ip"><option value="">未说明</option><option value="true">是</option><option value="false">否</option></select></div>
+        <div class="f"><label>增值税纳税人</label><select id="f-vat"><option value="">未选择</option><option value="小规模">小规模</option><option value="一般纳税人">一般纳税人</option></select></div>
+        <div class="f"><label>集成电路／工业母机</label><select id="f-ic"><option value="">否</option><option value="true">是</option></select></div>
+        <div class="f"><label>创新型中小企业已认定</label><select id="f-innovative"><option value="">未说明</option><option value="true">是</option><option value="false">否</option></select></div>
+      </div>
+      <div class="submit">
+        <div class="tip" id="tip">填好信息后点按钮核对。</div>
+        <div class="acts">
+          <button class="ghost" id="reopen" type="button" hidden>查看核对意见</button>
+          <button id="go" type="button">核对原文</button>
+        </div>
+      </div>
+    </form>
+
+    <aside class="legend">
+      <div class="col-label">判定说明</div>
+      <div class="row"><i>相符</i><div>各项条件都满足，可以申报。</div></div>
+      <div class="row"><i class="maybe">待补</i><div>基本条件符合，还差材料或信息。</div></div>
+      <div class="row"><i class="na">不适用</i><div>不在这项政策的适用范围内。</div></div>
+      <div class="note">每项判定都附政策原文出处。</div>
+    </aside>
+  </div>
+
+  <section class="demo-terms">
+    <div class="cap">政策原文摘录 · 示例</div>
+    <div class="term"><span class="no"><i>所得税</i></span><span class="tx">对小型微利企业减按25%计算应纳税所得额，按20%的税率缴纳企业所得税政策，延续执行至2027年12月31日。</span><span class="src"><a href="https://www.gov.cn/zhengce/zhengceku/202308/content_6896379.htm" target="_blank">财政部 税务总局公告2023年第12号 第三条</a></span></div>
+    <div class="term"><span class="no"><i>增值税</i></span><span class="tx">对月销售额10万元以下（含本数）的增值税小规模纳税人，免征增值税。</span><span class="src"><a href="https://www.gov.cn/zhengce/zhengceku/202308/content_6896287.htm" target="_blank">财政部 税务总局公告2023年第19号 第一条</a></span></div>
+  </section>
+
+  <footer class="foot"><span>政策核对件 · 企业自填信息仅供参考</span></footer>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="verdicts" id="verdicts">
+  <div class="vhead"><h2>核对意见</h2><button class="close" id="close" type="button">收起</button></div>
+  <div id="result"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=$(id).value.trim();if(v==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null;};
+const tri=id=>{const v=$(id).value;return v===''?null:v==='true';};
+const intNum=id=>{const n=num(id);return n===null?null:Math.round(n);};
+const FIELD_CN={name:'企业名称',industry:'所属行业',employees:'从业人数',assets_wan:'资产总额',annual_sales_wan:'年销售额',taxable_income_wan:'应纳税所得额',vat_taxpayer:'增值税纳税人类型',rd_expense_wan:'研发费用',is_ic_or_machine_tool:'集成电路／工业母机情况',ip_formed:'研发是否形成无形资产',innovative_sme_certified:'创新型中小企业认定情况'};
+const fieldCn=k=>FIELD_CN[k]||String(k);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function openPanel(){$('verdicts').classList.add('show');$('mask').classList.add('show');$('close').focus();}
+function closePanel(){$('verdicts').classList.remove('show');$('mask').classList.remove('show');$('go').focus();}
+$('close').onclick=closePanel;
+$('mask').onclick=closePanel;
+addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
+$('reopen').onclick=openPanel;
+
+$('go').onclick=async()=>{
+ const btn=$('go'),box=$('result');
+ // 科技型中小企业身份不再是加计扣除门槛（2023年第7号公告），不在表单采集。
+ const body={name:$('f-name').value.trim(),industry:$('f-industry').value.trim(),employees:intNum('f-employees'),assets_wan:num('f-assets'),annual_sales_wan:num('f-sales'),rd_expense_wan:num('f-rd'),taxable_income_wan:num('f-taxable'),vat_taxpayer:$('f-vat').value||null,is_ic_or_machine_tool:tri('f-ic'),ip_formed:tri('f-ip'),innovative_sme_certified:tri('f-innovative')};
+ openPanel();
+ btn.disabled=true;btn.textContent='核对中';box.innerHTML='<div class="err">正在比对政策原文…</div>';
+ try{
+  const r=await fetch('/api/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('请求未成功');
+  const d=await r.json(),vs=d.verdicts||[];
+  const c={强匹配:0,需确认:0,不适用:0};vs.forEach(v=>{const k=v.level==='强匹配'||v.level==='不适用'?v.level:'需确认';c[k]++;});
+  let h=`<div class="summary">共核对 <b>${vs.length}</b> 条政策，<b>${c['强匹配']}</b> 条现有材料相符，<b>${c['需确认']}</b> 条需补材料，<b>${c['不适用']}</b> 条不适用。</div>`;
+  vs.forEach((v,i)=>{
+   const lv=v.level==='强匹配'||v.level==='不适用'?v.level:'需确认';
+   const cls=lv==='强匹配'?'':lv==='需确认'?'maybe':'na';
+   const tag=lv==='强匹配'?'相符':lv==='需确认'?'待补':'不适用';
+   const miss=(v.missing&&v.missing.length)?'<div class="need">待补：'+esc(v.missing.map(fieldCn).join('、'))+'</div>':'';
+   const amt=(v.level==='强匹配'&&v.amount_wan!=null)?'<div class="need amt">测算：'+esc(Number(v.amount_wan).toLocaleString('zh-CN',{maximumFractionDigits:2}))+' 万元 · '+esc(v.amount_label||'')+'</div>':'';
+   const evs=Array.isArray(v.evidence)?v.evidence:[];
+   const srcOf=e=>{
+     const tx=e&&e.text?String(e.text):'';
+     const cite=String((e&&e.citation)||(e&&e.page_title)||'查看原文');
+     return `${e&&e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(cite)}</a> `:''}${esc(tx)}`;
+   };
+   const src=evs.length?`<div class="src">${srcOf(evs[0])}</div>`:'';
+   const more=evs.length>1?`<details class="more"><summary>其余 ${evs.length-1} 条依据</summary>${evs.slice(1).map(e=>`<div>${srcOf(e)}</div>`).join('')}</details>`:'';
+   h+=`<div class="vrow"><span class="stamp ${cls}">${tag}</span><div><div class="policy">第${i+1}项 ${esc(v.policy_name||v.policy_key||'政策判定')}</div><div class="why">${esc(v.reason||'')}</div>${amt}${miss}${src}${more}</div></div>`;
+  });
+  box.innerHTML=h;
+  $('reopen').hidden=false;
+ }catch(e){console.error('核对失败',e);box.innerHTML='<div class="err">核对暂不可用，请稍后重试或联系经办人。</div>';$('reopen').hidden=false;}
+ finally{btn.disabled=false;btn.textContent='重新核对';}
+};
+</script>
+</body>
+</html>

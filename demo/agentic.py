@@ -1,0 +1,307 @@
+# -*- coding: utf-8 -*-
+"""惠策通 · 智能体运行时
+
+五个角色由模型驱动协作，不再是固定规则函数：
+  调度思考 → 各角色选工具 → 读真实政策原文与判定 → 交叉质疑 → 复核结论
+
+工具全部落在 core.py 的确定性内核上：模型只负责"想清楚该查什么、怎么解释"，
+三值判定、金额、原文锚点都由内核给出，模型无法编造政策数字。
+
+合规：模型地址只从环境变量读（HUICE_LLM_BASE_URL），代码和交付材料里
+都不含内部地址；未配置或调用失败时自动回退离线内核，判定口径完全一致。
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from typing import Any
+
+from core import Corpus, Profile, Matcher, STRONG, CHECK, NA
+from agents import PolicyParser, MaterialComposer, Orchestrator, Tracer
+
+_BASE = os.getenv("HUICE_LLM_BASE_URL", "").rstrip("/")
+_MODEL = os.getenv("HUICE_LLM_MODEL", "your-model-name")
+_TIMEOUT = float(os.getenv("HUICE_LLM_TIMEOUT", "25"))
+_REVIEW_TIMEOUT = 45.0  # 第二次思考（交叉复核）独立超时，避免拖累首轮工具调用
+
+AGENT_ORDER = ("Orchestrator", "PolicyWatcher", "PolicyParser",
+               "PolicyMatcher", "MaterialComposer")
+
+# 每个工具归哪个角色——模型调工具时，trace 就记在这个角色名下。
+OWNER = {
+    "survey_corpus": "PolicyWatcher",
+    "read_policy_clause": "PolicyWatcher",
+    "extract_gates": "PolicyParser",
+    "compare_profile": "PolicyMatcher",
+    "draft_material": "MaterialComposer",
+}
+
+TOOLS = [
+    {"type": "function", "function": {
+        "name": "survey_corpus",
+        "description": "巡查政策原文库，列出本次可查的政府文件编号、标题、条款数。巡库角色用。",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    }},
+    {"type": "function", "function": {
+        "name": "read_policy_clause",
+        "description": "按政策编号和关键词读取原文条款，返回逐字原文和定位锚点。只信工具返回，不要凭记忆。",
+        "parameters": {"type": "object", "properties": {
+            "doc_id": {"type": "string", "description": "政策编号，如 F2023-12"},
+            "keyword": {"type": "string", "description": "条款里要包含的关键词"},
+        }, "required": ["doc_id", "keyword"]},
+    }},
+    {"type": "function", "function": {
+        "name": "extract_gates",
+        "description": "从政策原文抽取全部数值门槛，返回门槛值、原文命中串和锚点。解析角色用。",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    }},
+    {"type": "function", "function": {
+        "name": "compare_profile",
+        "description": "拿企业画像逐条比对门槛，返回确定性三值判定。判定角色用；数字以工具返回为准。",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    }},
+    {"type": "function", "function": {
+        "name": "draft_material",
+        "description": "把强匹配政策整理成申报材料草稿，每条挂原文引用。备料角色用。",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    }},
+]
+
+SYS_PLAN = """你是「惠策通」的多智能体调度核心。五个专业角色协作完成中小企业政策匹配：
+- PolicyWatcher 巡库：先摸清有哪些政策原文可查，必要时逐条读原文
+- PolicyParser 解析：从原文抠出可计算的数值门槛
+- PolicyMatcher 判定：拿企业画像比门槛，给三值判定
+- MaterialComposer 备料：把可申报项写成材料草稿
+- Orchestrator 调度：统筹并复核
+
+规则：
+1. 先在 content 里用两三句话写出你的调度计划（要做几件事、为什么这么做）。
+2. 然后调用工具让角色拿到真实数据。一次可以调多个工具。工具返回的是逐字政策原文和确定性判定，不要凭记忆回答政策数字。
+3. 不要编造工具里没有的政策编号、数字或结论。"""
+
+SYS_REVIEW = """五个角色刚拿到真实数据。现在以每个角色的口吻做交叉复核，输出严格的 JSON（不要多余文字）：
+{
+  "roles": {
+    "PolicyWatcher": "巡库角色基于真实原文的一句判断或提醒",
+    "PolicyParser": "解析角色对某个门槛来源的一句说明或存疑",
+    "PolicyMatcher": "判定角色对三值结论的一句解释或边界质疑",
+    "MaterialComposer": "备料角色对材料可用性的一句判断"
+  },
+  "review": "调度角色一句话总结这次协作有没有需要警惕的地方",
+  "advice": "给企业的一句话建议：该补什么数据、注意什么边界（没有就写无需补充）"
+}
+要求：每一条都必须引用上面工具返回里的真实内容，不许编造政策数字。每条不超过 40 个字，整段回复控制在 350 字以内。"""
+
+
+def available() -> bool:
+    """是否配置了模型。未配置就走离线内核，不暴露任何地址。"""
+    return bool(_BASE)
+
+
+def _llm(messages: list[dict], tools: list[dict] | None = None,
+         temperature: float = 0.3, timeout: float | None = None) -> dict | None:
+    """调 OpenAI 兼容的 chat/completions。失败抛异常，由上层降级。"""
+    if not _BASE:
+        return None
+    payload: dict[str, Any] = {
+        "model": _MODEL, "messages": messages, "temperature": temperature,
+        "max_tokens": 900, "stream": False,
+    }
+    if tools:
+        payload["tools"] = tools
+        payload["tool_choice"] = "auto"
+    req = urllib.request.Request(
+        _BASE + "/chat/completions",
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout or _TIMEOUT) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    return body["choices"][0]["message"]
+
+
+def _brief(result: Any) -> str:
+    """工具结果的短摘要，写进 trace 的'工具返回'。"""
+    if isinstance(result, dict) and "error" in result:
+        return "未命中：" + str(result["error"])
+    if isinstance(result, dict):
+        if "docs" in result:
+            return f"{len(result['docs'])} 份政府文件、{result.get('total_lines', 0)} 条原文条款"
+        if "anchor" in result:
+            text = str(result.get("text", "")).replace("\n", " ")
+            return f"{result['anchor']} 「{text[:90]}…」"
+        if "gates" in result:
+            keys = ", ".join(f"{k}={v.get('value')}" for k, v in list(result["gates"].items())[:6])
+            return f"抽出 {len(result['gates'])} 个门槛：{keys}…"
+        if "counts" in result:
+            c = result["counts"]
+            return f"强匹配 {c[STRONG]} / 需确认 {c[CHECK]} / 不适用 {c[NA]}"
+        if "sections" in result:
+            return f"{len(result['sections'])} 段申报依据、{len(result.get('todo', []))} 条待补"
+    return str(result)[:160]
+
+
+class AgenticOrchestrator:
+    """模型驱动的多智能体运行时。返回形状与离线 Orchestrator 一致。"""
+
+    def __init__(self, corpus: Corpus | None = None) -> None:
+        self.corpus = corpus or Corpus()
+        self.steps: list[dict[str, Any]] = []
+
+    def _add(self, agent: str, action: str, detail: str = "", ms: int = 0) -> None:
+        self.steps.append({"agent": agent, "action": action,
+                           "detail": detail, "ms": ms})
+
+    # ---- 工具：全部读真实内核，不做兜底数字 ----
+    def _tool(self, name: str, args: dict, p: Profile,
+              gates: dict, verdicts: list, material: dict) -> Any:
+        if name == "survey_corpus":
+            docs = [{"doc_id": d, "title": self.corpus.doc_title(d),
+                     "lines": len(self.corpus.lines(d))}
+                    for d in self.corpus.doc_ids()]
+            return {"docs": docs, "total_lines": sum(d["lines"] for d in docs)}
+
+        if name == "read_policy_clause":
+            doc = str(args.get("doc_id", ""))
+            kw = str(args.get("keyword", ""))
+            if doc not in self.corpus.doc_ids():
+                return {"error": f"政策编号不存在：{doc}"}
+            for i, text in enumerate(self.corpus.lines(doc)):
+                if not kw or kw in text:
+                    return {"doc_id": doc, "line_no": i,
+                            "anchor": f"{doc}#L{i}", "text": text}
+            return {"error": f"{doc} 中找不到含「{kw}」的条款"}
+
+        if name == "extract_gates":
+            return {"gates": gates}
+
+        if name == "compare_profile":
+            counts = {lv: sum(1 for v in verdicts if v.level == lv)
+                      for lv in (STRONG, CHECK, NA)}
+            items = [{"policy": v.policy_name, "level": v.level,
+                      "reason": v.reason,
+                      "anchor": v.evidence[0].anchor if v.evidence else ""}
+                     for v in verdicts]
+            return {"counts": counts, "items": items}
+
+        if name == "draft_material":
+            return material
+
+        return {"error": f"未知工具：{name}"}
+
+    def run(self, profile_dict: dict) -> dict:
+        t0 = time.perf_counter()
+        profile = Profile.from_dict(profile_dict)
+
+        # 确定性内核先跑一遍：工具读的就是这些真实结果，模型改不了。
+        gates = PolicyParser(self.corpus, Tracer()).parse()
+        verdicts = Matcher(self.corpus).run_all(profile)
+        material = MaterialComposer(self.corpus, Tracer()).compose(profile, verdicts)
+
+        if not available():
+            return self._offline(profile_dict, gates, verdicts, material, t0)
+
+        try:
+            msg = _llm([
+                {"role": "system", "content": SYS_PLAN},
+                {"role": "user", "content": "企业画像：" + json.dumps(profile_dict, ensure_ascii=False)
+                 + "\n请调度五个智能体完成政策匹配：先写调度计划，再调用工具取真实数据。"},
+            ], tools=TOOLS, temperature=0.35)
+
+            plan = (msg.get("content") or "").strip() if msg else ""
+            self._add("Orchestrator", "💭 调度思考", plan or "按巡库→解析→判定→备料依次调度")
+
+            calls = (msg.get("tool_calls") or []) if msg else []
+            tool_messages: list[dict] = []
+            called: set[str] = set()
+            for call in calls:
+                fn = call.get("function", {})
+                name = fn.get("name", "")
+                try:
+                    args = json.loads(fn.get("arguments") or "{}")
+                except (ValueError, TypeError):
+                    args = {}
+                if name not in OWNER:
+                    continue
+                result = self._tool(name, args, profile, gates, verdicts, material)
+                owner = OWNER[name]
+                preview = (f"{args.get('doc_id', '')} / {args.get('keyword', '')}"
+                           if name == "read_policy_clause" else "")
+                self._add(owner, f"🔧 调用工具 {name}", preview)
+                self._add(owner, "📄 工具返回", _brief(result))
+                tool_messages.append({
+                    "role": "tool", "tool_call_id": call.get("id", name),
+                    "content": json.dumps(result, ensure_ascii=False)[:3000],
+                })
+                called.add(name)
+
+            # 关键工具没被点到就补调：保证五个角色都真的拿到数据，trace 不断链。
+            for name in ("survey_corpus", "extract_gates", "compare_profile", "draft_material"):
+                if name in called:
+                    continue
+                result = self._tool(name, {}, profile, gates, verdicts, material)
+                owner = OWNER[name]
+                self._add(owner, f"🔧 调度器补齐工具 {name}", "模型未点名，调度器按流水线补齐")
+                self._add(owner, "📄 工具返回", _brief(result))
+                tool_messages.append({
+                    "role": "tool", "tool_call_id": f"auto-{name}",
+                    "content": json.dumps(result, ensure_ascii=False)[:3000],
+                })
+
+            review_msg = _llm([
+                {"role": "system", "content": SYS_REVIEW},
+                {"role": "user", "content":
+                 "真实工具结果（摘要）：\n" + "\n".join(m["content"][:320] for m in tool_messages)
+                 + "\n请按系统要求输出复核 JSON。"},
+            ], temperature=0.3, timeout=_REVIEW_TIMEOUT)
+            review_text = (review_msg.get("content") or "").strip() if review_msg else ""
+
+            roles, review, advice = {}, "", ""
+            try:
+                raw = review_text
+                if "```" in raw:
+                    raw = raw.split("```")[1]
+                    if raw.startswith("json"):
+                        raw = raw[4:]
+                obj = json.loads(raw)
+                roles = obj.get("roles", {}) if isinstance(obj, dict) else {}
+                review = str(obj.get("review", "")) if isinstance(obj, dict) else ""
+                advice = str(obj.get("advice", "")) if isinstance(obj, dict) else ""
+            except (ValueError, TypeError):
+                review = review_text[:300]
+
+            for role in AGENT_ORDER[1:]:
+                line = str(roles.get(role, "")).strip()
+                if line:
+                    self._add(role, "🤔 交叉复核", line)
+            if review:
+                self._add("Orchestrator", "✅ 复核结论", review)
+            if advice:
+                self._add("Orchestrator", "📌 企业建议", advice)
+
+            ms = int((time.perf_counter() - t0) * 1000)
+            self._add("Orchestrator", "任务完成", f"多智能体协作端到端 {ms} 毫秒", ms)
+            return {
+                "profile": profile_dict,
+                "watch": self._tool("survey_corpus", {}, profile, gates, verdicts, material),
+                "gates": gates,
+                "verdicts": [v.to_dict() for v in verdicts],
+                "material": material,
+                "trace": self.steps,
+                "elapsed_ms": ms,
+                "runtime": "AgenticOrchestrator (模型+工具)",
+                "agentic": True,
+                "advice": advice,
+            }
+        except Exception:
+            # 模型不可用/超时/返回异常 → 离线内核，判定口径不变。
+            return self._offline(profile_dict, gates, verdicts, material, t0)
+
+    def _offline(self, profile_dict, gates, verdicts, material, t0) -> dict:
+        base = Orchestrator(self.corpus).run(Profile.from_dict(profile_dict))
+        base["runtime"] = "offline.Orchestrator (确定性内核)"
+        base["agentic"] = False
+        return base

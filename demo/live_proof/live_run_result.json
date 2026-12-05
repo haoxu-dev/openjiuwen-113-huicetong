@@ -1,0 +1,19 @@
+{
+  "workspace": "<Agent工作区>",
+  "model": "<模型名>",
+  "api_base": "http://<你的模型端点>/v1",
+  "elapsed_sec": 55.0,
+  "chat_exit": 0,
+  "tool_sequence": [
+    "skill_tool",
+    "list_files",
+    "read_file",
+    "list_files",
+    "read_file",
+    "read_file",
+    "bash",
+    "read_file"
+  ],
+  "skill_invoked": true,
+  "skill_args": "{\"skill_name\": \"huicetong-policy-matcher\"}"
+}

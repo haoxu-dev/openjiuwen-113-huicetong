@@ -1,0 +1,15 @@
+# 惠策通 DEMO 运行依赖
+#
+# 最小可复现路径（离线内核；不需要 GPU / 不联网 / 不调用模型 API）：
+#   python -m pip install -r requirements.txt
+#   python server.py
+# 然后浏览器打开 http://127.0.0.1:8848/
+#
+# 标准库之外只需要 Web 服务两件套；判定内核是纯 Python 正则 + 三值逻辑。
+fastapi>=0.100,<1
+uvicorn>=0.22,<1
+pydantic>=2,<3
+
+# 可选：openJiuwen 官方运行时（WorkflowComponent / Workflow / Runner）。
+# 未安装时 server.py 自动回退到同一套本地规则引擎，判定结果一致，不影响验收。
+# pip install openjiuwen==0.1.21
