@@ -1,12 +1,13 @@
 # GIT_HISTORY — 惠策通公开源码仓真实提交记录
 
-本文件记录公开源码仓 `https://gitcode.com/TurboBrz/openjiuwen-113-huicetong` 的 git 提交历史。
-以下三行由该仓库的 `git log --date=iso-strict --pretty=format:'%H %ad %s'` 原样导出，未倒填、未修改时间：
+公开源码仓：`https://gitcode.com/TurboBrz/openjiuwen-113-huicetong`
+以下由该仓库 `git log --pretty=format:"%H  %aI  %s" -n 4` 原样导出，未倒填、未改时间：
 
 ```text
+290db5093533924218a3e041956bae6b5d6c9a9d  2026-12-05T17:20:06+08:00  Fix review findings: align verdict counts, restore missing refs, add issue evidence
 b04017d3b2c39fdf41128f7acf89264de17e9447  2026-12-05T16:53:21+08:00  Remove local agent state from repo
 894ba7a527c1330189d5cdba451bb7973bfab052  2026-12-05T16:53:09+08:00  Update submission docs, deck and publish evidence
 c4f326bfa7986f332b2e434eb9e9f8f1f56a9f73  2026-12-05T16:37:23+08:00  Initial import of Huicetong openJiuwen demo sources
 ```
 
-三行由该仓库的 `git log --date=iso-strict --pretty=format:'%H %ad %s'` 原样导出，未倒填、未修改时间。短哈希分别为 `b04017d` / `894ba7a` / `c4f326b`。复核时以仓库现场 `git log` 输出为准。
+短哈希依次为 `290db50, b04017d, 894ba7a, c4f326b`。复核时以仓库现场 `git log` 输出为准。
