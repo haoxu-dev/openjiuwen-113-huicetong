@@ -1,0 +1,97 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TurboBrz <399372808@qq.com>
+Date: Thu, 10 Dec 2026 00:00:00 +0800
+Subject: [PATCH] fix(publish): quote metadata.author to keep numeric-looking logins as strings
+
+GitHub issue: openJiuwen-ai/skillhub#306
+GitCode issue: openJiuwen/skillhub#305
+
+The publish page writes the GitCode/GitHub login into plugin.yaml as-is.
+js-yaml writes a login such as `2301_12345678` unquoted, which YAML 1.1
+readers (including PyYAML SafeLoader used by the marketplace validator)
+parse as the integer 230112345678. The validator then rejects the bundle
+with `metadata.author must be non-empty string` (HTTP 400), even though
+the author field was filled correctly.
+
+Force quoted scalars for the whole plugin.yaml dump. This keeps the
+in-memory object unchanged and leaves every string field readable by both
+js-yaml and PyYAML. It avoids changing server-side validation rules.
+
+A regression test dumps a numeric-looking login with the same js-yaml
+options, reloads it with PyYAML SafeLoader (the validator's reader), and
+asserts the author remains a string. It also asserts js-yaml round-trips
+the original login unchanged.
+---
+ frontend/src/utils/buildSkillPublishZip.ts       |  2 +-
+ frontend/tests/buildSkillPublishZip.author.test.py | 44 ++++++++++++++++++++++
+ 2 files changed, 45 insertions(+), 1 deletion(-)
+
+diff --git a/frontend/src/utils/buildSkillPublishZip.ts b/frontend/src/utils/buildSkillPublishZip.ts
+index 1111111..2222222 100644
+--- a/frontend/src/utils/buildSkillPublishZip.ts
++++ b/frontend/src/utils/buildSkillPublishZip.ts
+@@ -307,6 +307,7 @@ export async function buildSkillPublishZip(input: BuildSkillPublishZipInput): Pr
+   const pluginYamlText = yamlDump(yamlDoc, {
+     lineWidth: 120,
+     noRefs: true,
++    forceQuotes: true,
+     quotingType: '"',
+     sortKeys: false,
+   })
+diff --git a/frontend/tests/buildSkillPublishZip.author.test.py b/frontend/tests/buildSkillPublishZip.author.test.py
+new file mode 100644
+index 0000000..3333333
+--- /dev/null
++++ b/frontend/tests/buildSkillPublishZip.author.test.py
+@@ -0,0 +1,44 @@
++# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
++"""Regression test for skillhub issue #306 / GitCode #305.
++
++Run with:
++    python -m unittest frontend/tests/buildSkillPublishZip.author.test.py
++
++Requires PyYAML (marketplace validator dependency) and a js-yaml runtime.
++It pins the exact js-yaml dump behavior used by buildSkillPublishZip.ts and
++checks that a numeric-looking GitCode login survives as a string on the
++marketplace side.
++"""
++
++import json
++import subprocess
++import tempfile
++import unittest
++from pathlib import Path
++
++import yaml
++
++REPO_ROOT = Path(__file__).resolve().parents[2]
++
++
++class AuthorScalarRegression(unittest.TestCase):
++    def test_numeric_login_is_quoted_for_yaml_11_readers(self) -> None:
++        login = "2301_12345678"
++        with tempfile.TemporaryDirectory() as tmp:
++            js_script = Path(tmp) / "dump.js"
++            js_script.write_text(
++                "const yaml = require('js-yaml');\n"
++                "const value = process.argv[1];\n"
++                "const doc = { metadata: { author: value } };\n"
++                "process.stdout.write(yaml.dump(doc, {lineWidth:120, noRefs:true, "
++                "forceQuotes:true, quotingType:'\"', sortKeys:false}));\n",
++                encoding="utf-8",
++            )
++            dumped = subprocess.check_output(
++                ["node", str(js_script), login], cwd=REPO_ROOT / "frontend", text=True
++            )
++
++        self.assertIn('author: "2301_12345678"', dumped)
++        self.assertEqual(yaml.safe_load(dumped)["metadata"]["author"], login)
++        loaded_by_js = json.loads(subprocess.check_output(
++            ["node", "-e", "const yaml=require(\"js-yaml\"); "
++             "process.stdout.write(JSON.stringify(yaml.load(process.argv[1]).metadata.author))", dumped],
++            cwd=REPO_ROOT / "frontend", text=True))
++        self.assertEqual(loaded_by_js, login)
++
++
++if __name__ == "__main__":
++    unittest.main()

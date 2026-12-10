@@ -1,0 +1,12 @@
+skills:
+  - name: huicetong-contrast-auditor
+    source: local
+    required: false
+    purpose: 可选：复用单 Skill 的差异审计内核加速 differ 步骤
+tools:
+  - name: readFile
+    required: true
+    purpose: 读取政策快照 JSON 文件
+  - name: writeFile
+    required: true
+    purpose: 输出结构化 JSON 报告与 Markdown 摘要

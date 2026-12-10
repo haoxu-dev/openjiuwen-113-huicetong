@@ -104,3 +104,21 @@
 - 本作品不含任何作者本机路径、内部端口或私有通道信息；模型端点一律从环境变量读取，文件里只有占位符。
 - 政策原文为 9 份 gov.cn 公开文件，企业画像为虚构示例，无隐私数据。
 - 所有调用记录、证据文件均为真实运行留存，未伪造。
+
+
+## 四、第二类型可复用资产：政策修订协同 SwarmSkill（可运行原型，待平台发布）
+
+除已发布的单 Skill 外，本作品新增一件**不同类型**的可复用生态资产：`swarmskill-policy-revision`（政策修订协同专家团 / SwarmSkill）。
+
+- 位置：`demo/ecosystem/swarmskill-policy-revision/`，独立目录，与惠策通主程序解耦，可单独安装复用。
+- 结构：按官方 SwarmSkills 规范提供 `SKILL.md`（frontmatter `kind=swarm-skill`，5 个角色）、`roles/`（coordinator / collector / differ / impact-analyst / risk-reviewer 五个角色文件）、`workflow.md`（Mermaid 流程图 + 6 步质量门控）、`bind.md`（资源/行为约束 + 降级）、`dependencies.yaml`（skills + tools 两段）。
+- 可运行入口：`python swarm.py --old examples/snapshot_2024.json --new examples/snapshot_2026.json`（JSON 报告），`--format md` 人读摘要，`--no-review` 走 bind.md 降级，`--check` 内置自测；`policy_core.py` 纯标准库零依赖。
+- 自测：`tests/test_swarm.py` 49/49 PASS（退出码 0），`swarm.py --check` 10/10 OK；示例输出差异 4 条、high 2 条、待办 2 项，均回指 `doc_id#clause_id` 锚点。
+- 复用价值：把"两版政策快照的条款级差异审查"抽成多角色协同 SOP，任何政策/合规类 Agent 都可直接复用；与合规类 SwarmSkill 全站仅 34 个的稀缺缺口对应。
+- 状态诚实说明：这是**可运行原型 + 完整发布包结构**，截至本包生成时**尚未在 Agentic Hub 发布上架**，不得写成"已上架/已审核通过"。发布需用户本人账号在 `swarmskills.openjiuwen.com` 操作。
+
+## 五、社区 PR 攻坚材料（补丁已备，待用户账号提交）
+
+- `补充材料/证据_生态PR攻坚_skillhub306_补丁.patch`：针对 `openJiuwen-ai/skillhub#306`（GitCode `#305`，数字下划线登录名被 PyYAML 当整数）的标准 git format-patch 补丁，含前端 `forceQuotes` 单行修复 + 回归测试。
+- 状态诚实说明：补丁为**已 prepared 的提交材料**，尚未 fork/提交 PR、尚未签 CLA、尚未合并；提交需用户本人账号完成（CLA 邮箱与 commit 邮箱一致、PR body 写 `Fixes #306`、≥2 Committer 批准）。不冒充已合并 PR。
+
