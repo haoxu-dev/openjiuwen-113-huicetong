@@ -115,12 +115,12 @@
 - 可运行入口：`python swarm.py --old examples/snapshot_2024.json --new examples/snapshot_2026.json`（JSON 报告），`--format md` 人读摘要，`--no-review` 走 bind.md 降级，`--check` 内置自测；`policy_core.py` 纯标准库零依赖。
 - 自测：`tests/test_swarm.py` 49/49 PASS（退出码 0），`swarm.py --check` 10/10 OK；示例输出差异 4 条、high 2 条、待办 2 项，均回指 `doc_id#clause_id` 锚点。
 - 复用价值：把"两版政策快照的条款级差异审查"抽成多角色协同 SOP，任何政策/合规类 Agent 都可直接复用；与合规类 SwarmSkill 全站仅 34 个的稀缺缺口对应。
-- 状态诚实说明：这是**可运行原型 + 完整发布包结构**，截至本包生成时**尚未在 Agentic Hub 发布上架**，不得写成"已上架/已审核通过"。发布需用户本人账号在 `swarmskills.openjiuwen.com` 操作。
+- 状态更新（2026-12-10）：该 SwarmSkill 已通过 EGO 现有 GitCode 登录态真实提交到 Agentic Hub，状态 `pending_moderation`（审核中·公开），asset_id=`576d6b6989a0445eaf0c1c468b21ad64`，**不是"已上架/已审核通过"**。详见第七节与 `https://agentichub.openjiuwen.com/profile`。
 
 ## 五、社区 PR 攻坚材料（补丁已备，待用户账号提交）
 
 - `补充材料/证据_生态PR攻坚_skillhub306_补丁.patch`：针对 `openJiuwen-ai/skillhub#306`（GitCode `#305`，数字下划线登录名被 PyYAML 当整数）的标准 git format-patch 补丁，含前端 `forceQuotes` 单行修复 + 回归测试。
-- 状态诚实说明：补丁为**已 prepared 的提交材料**，尚未 fork/提交 PR、尚未签 CLA、尚未合并；提交需用户本人账号完成（CLA 邮箱与 commit 邮箱一致、PR body 写 `Fixes #306`、≥2 Committer 批准）。不冒充已合并 PR。
+- 状态更新（2026-12-10）：CLA 已确认签署（bot 在新 PR 自动评论 `openJiuwen-cla/yes`）；#306 专用补丁仍未单独提 PR，但已用同账号对 `jiuwenswarm#3523` 提交真 PR #12151（见第七节）。#306 补丁仍是"已备材料、未提 PR"，不冒充已合并。
 
 
 ## 六、第三类型可复用资产：政策合规 MCP 连接器（可运行原型，待平台发布）
@@ -132,5 +132,35 @@
 - 三个能力（进程内实测可用）：`search_documents` 关键词搜政策条款并返回 `doc_id#行号` 锚点；`extract_thresholds` 抽取金额/比例门槛（实测 300万元/25%/20% 全带锚点）；`resolve_source` 溯源到来源 URL + 原文摘录。
 - 校验状态：官方 `agentichub validate/pack` 已通过（打包产物见 codex/ 工作目录的证据文件）；核心函数本包内实测返回带锚点结果。注：其 stdio 管道冒烟测试在 Windows 上受 `OSError Errno 22` 管道兼容影响，这是本机测试环境问题，不影响三个核心函数实际可用。
 - 数据诚实说明：内置 `corpus.json` 是**示例口径**（作者自述 `Sample records authored for this connector`，URL 指向 gov.cn 公开栏目页），不是逐字政策原文，不构成法律意见；正式使用前需核对最新官方文件——连接器与 README 均已如实标注。
-- 状态诚实说明：这是**可运行原型 + 完整上架形态**，截至本包生成时**尚未在 Agentic Hub 发布上架**，不得写成"已上架"。发布需用户本人账号 Token。
+- 状态更新（2026-12-10）：该 MCP 连接器已通过 EGO 现有 GitCode 登录态真实提交到 Agentic Hub，状态 `pending_moderation`（审核中·公开），asset_id=`c5ff6fb42a924d2f83b2e35e15f3991a`，**不是"已上架"**。详见第七节与 `https://agentichub.openjiuwen.com/profile`。
 
+
+## 七、2026-12-10 真实发布与社区 PR 进展更新（可复核）
+
+本节记录生态资产与社区贡献的最新真实状态，全部来自 EGO 浏览器实时登录态实际操作，不编造链接或回执。
+
+### 1. 三个生态资产已真实提交到 Agentic Hub（状态：审核中，非已上架）
+
+通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 3 条记录，均为"审核中·公开"：
+
+| 资产 | 类型 | 版本 | asset_id / plugin_id | 状态 |
+|---|---|---|---|---|
+| 惠策通政策匹配 | Skill | v1.0.0 | `1c09526b10d24e899446635762f5350a` | 审核中（pending_moderation） |
+| huicetong-policy-revision-swarm | SwarmSkill | v1.0.0 | `576d6b6989a0445eaf0c1c468b21ad64` | 审核中（pending_moderation） |
+| policy-compliance-document-gateway | MCP 连接器（agent-mcp） | v0.1.0 | `c5ff6fb42a924d2f83b2e35e15f3991a` | 审核中（pending_moderation） |
+
+后两件通过 `POST /api/v1/plugins` 提交，HTTP 200，`publish_result=pending_moderation`。**均为已提交、审核中，不冒充已上架/已通过。**
+
+### 2. CLA 已签署（硬门禁已过）
+
+CLA 签署页 `https://clasign.osinfra.cn/sign/68ee0908765718ad08bab9ee` 实测返回"您已签署过这份贡献者许可协议"；新 PR #12151 中 openJiuwen-bot 自动评论"CLA 签署成功 / openJiuwen-cla/yes"。提交邮箱 `399372808@qq.com` 与签署邮箱一致。此前"需用户签 CLA"的判断作废。
+
+### 3. 真 PR 已提交：#12151（修 issue #3523）
+
+- 链接：`https://gitcode.com/openJiuwen/jiuwenswarm/pull/12151`
+- 标题：`docs(contributing): point GitHub contributors to GitHub entrypoints`
+- 源分支：`TurboBrz/jiuwenswarm:docs/fix-github-contribution-links` → 目标：`openJiuwen/jiuwenswarm:develop`
+- 内容：把英文贡献指南 `docs/en/Contributing.md` 的 6 处入口（Issue/Fork/PR/克隆/Releases/联系方式）从 GitCode 改指 GitHub 对应仓库，同时保留 GitCode 镜像入口；新 GitHub URL 实测 HTTP 200。
+- PR body 含 `Fixes #3523`，关联 Issue #3523 已自动挂上；openJiuwen-bot 已添加 `AI-Reviewing`、`openJiuwen-cla/yes` 标签并触发 AI 检视。
+- 状态：**已开启（open），待 2 位 Committer 批准；未合并**。自开 PR 不能自己合（"不允许合并自己创建的PR"为平台正常提示），不冒充已合并/已完成贡献。
+- 操作证据：`C:/Users/haoxu/ego/openjiuwen-direct-20261210/round-*.mjs`；PR 修复 commit `38e5cd1`。
