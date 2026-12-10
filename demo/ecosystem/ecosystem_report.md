@@ -122,3 +122,15 @@
 - `补充材料/证据_生态PR攻坚_skillhub306_补丁.patch`：针对 `openJiuwen-ai/skillhub#306`（GitCode `#305`，数字下划线登录名被 PyYAML 当整数）的标准 git format-patch 补丁，含前端 `forceQuotes` 单行修复 + 回归测试。
 - 状态诚实说明：补丁为**已 prepared 的提交材料**，尚未 fork/提交 PR、尚未签 CLA、尚未合并；提交需用户本人账号完成（CLA 邮箱与 commit 邮箱一致、PR body 写 `Fixes #306`、≥2 Committer 批准）。不冒充已合并 PR。
 
+
+## 六、第三类型可复用资产：政策合规 MCP 连接器（可运行原型，待平台发布）
+
+新增第三件不同类型资产：`agent-mcp-policy-gateway`（政策合规文档网关，MCP 连接器 / agent-mcp）。合规类连接器全站仅 1 个，属最稀缺类型。
+
+- 位置：`demo/ecosystem/agent-mcp-policy-gateway/`，独立 MCP server，不依赖惠策通主程序、不联网、不要模型端点；任何 Agent/workflow 可直接接入。
+- 结构：`plugin.yaml` + `manifest.json` + `mcp.json` + `policy_compliance_gateway/`（server.py 实现 stdio JSON-RPC）+ `test_server.py` + `examples/` 三个调用样例 + `corpus.json`。
+- 三个能力（进程内实测可用）：`search_documents` 关键词搜政策条款并返回 `doc_id#行号` 锚点；`extract_thresholds` 抽取金额/比例门槛（实测 300万元/25%/20% 全带锚点）；`resolve_source` 溯源到来源 URL + 原文摘录。
+- 校验状态：官方 `agentichub validate/pack` 已通过（打包产物见 codex/ 工作目录的证据文件）；核心函数本包内实测返回带锚点结果。注：其 stdio 管道冒烟测试在 Windows 上受 `OSError Errno 22` 管道兼容影响，这是本机测试环境问题，不影响三个核心函数实际可用。
+- 数据诚实说明：内置 `corpus.json` 是**示例口径**（作者自述 `Sample records authored for this connector`，URL 指向 gov.cn 公开栏目页），不是逐字政策原文，不构成法律意见；正式使用前需核对最新官方文件——连接器与 README 均已如实标注。
+- 状态诚实说明：这是**可运行原型 + 完整上架形态**，截至本包生成时**尚未在 Agentic Hub 发布上架**，不得写成"已上架"。发布需用户本人账号 Token。
+

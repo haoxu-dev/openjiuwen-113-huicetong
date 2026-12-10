@@ -1,0 +1,11 @@
+{
+  "package_type": "mcp",
+  "id": "policy-compliance-document-gateway",
+  "name": "policy-compliance-document-gateway",
+  "version": "0.1.0",
+  "description": "Local MCP connector for policy and compliance document retrieval with evidence anchors and threshold extraction.",
+  "integration": {
+    "type": "stdio-mcp",
+    "file": "mcp.json"
+  }
+}

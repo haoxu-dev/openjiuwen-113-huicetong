@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "corpus_name": "public-policy-and-compliance-examples",
+  "license": "Sample records authored for this connector. Source URLs point to public policy pages; no private data.",
+  "documents": [
+    {
+      "id": "POL-SME-001",
+      "title": "小微企业普惠性税收减免示例口径",
+      "url": "https://www.gov.cn/zhengce/",
+      "authority": "Example record derived from publicly published policy style; verify against the live source before official use.",
+      "text": "第一条 对小型微利企业年应纳税所得额不超过300万元的部分，减按25%计入应纳税所得额，按20%的税率缴纳企业所得税。\n第二条 小型微利企业从业人数不超过300人，资产总额不超过5000万元。\n第三条 本示例口径用于连接器演示，不构成法律意见。"
+    },
+    {
+      "id": "POL-RD-002",
+      "title": "研发费用加计扣除示例口径",
+      "url": "https://www.gov.cn/zhengce/",
+      "authority": "Example record derived from publicly published policy style; verify against the live source before official use.",
+      "text": "第一条 企业开展研发活动中实际发生的研发费用，未形成无形资产计入当期损益的，在按规定据实扣除的基础上，再按照实际发生额的一定比例加计扣除。\n第二条 示例比例字段：100%。\n第三条 适用行业负面清单以最新官方文件为准；本连接器不内置行业排除结论。"
+    },
+    {
+      "id": "POL-PROC-003",
+      "title": "财政资金申报材料合规检查示例",
+      "url": "https://www.gov.cn/zhengce/",
+      "authority": "Sample compliance checklist authored for this connector.",
+      "text": "第一条 申报主体需提供营业执照、法定代表人身份证明与近三年财务报表。\n第二条 同一项目不得重复申报同类财政补贴。\n第三条 材料缺失时必须标记为需确认，不得推断补全。\n第四条 金额口径须标注是支出、税额还是扣除基数，不同口径不可相加。"
+    }
+  ]
+}
