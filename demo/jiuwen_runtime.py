@@ -28,6 +28,15 @@ if _SDK and os.path.isdir(_SDK) and _SDK not in sys.path:
 
 from core import Corpus, Profile, Verdict, Clause
 import agents as biz
+import agentic
+
+# 并发观测：记录官方 Runner 执行期间的最大同时在途数。
+# 若判定主体被串行锁包住，max_inflight 恒为 1；这是可失败的证据。
+_CONCURRENCY = {"inflight": 0, "max_inflight": 0}
+
+
+def concurrency_stats() -> dict:
+    return dict(_CONCURRENCY)
 
 
 class _BizComponent(__import__("openjiuwen.core.workflow", fromlist=["WorkflowComponent"]).WorkflowComponent):
@@ -194,20 +203,30 @@ async def run(profile_dict: dict) -> dict:
     from openjiuwen.core.runner.runner import Runner
     from openjiuwen.core.workflow import WorkflowCard as Card
 
-    flow = globals().get("flow")
-    if flow is None:
-        flow, trace, _, _ = build_workflow()
-    else:
-        # 组件持有同一个 Tracer 实例；清空内容即可重置本次请求的轨迹
-        trace = globals().get("trace")
-        if trace is None:
-            trace = biz.Tracer()
-            globals()["trace"] = trace
-        trace.steps.clear()
+    # 每次请求独立建图：组件持有各自的 Tracer，天然避免并发串轨迹。
+    # 官方 Runner 仍负责执行同一张 Workflow 定义，行为与单例路径一致。
+    flow, trace, _, _ = build_workflow()
 
     t0 = time.perf_counter()
     trace.add("Orchestrator", "任务下发", "官方 openJiuwen Workflow 编排四智能体")
-    output = await Runner.run_workflow(flow, {"profile": profile_dict})
+    profile = Profile.from_dict(profile_dict)
+    plan = agentic._rule_plan(profile)
+    trace.add("Orchestrator", "💭 规则规划",
+              f"按企业画像选 {len(plan)} 项政策先读原文（非模型思考）")
+    for item in plan:
+        trace.add("Orchestrator", "📌 规划步骤",
+                  f"{item['doc_id']} / {item['keyword']}：{item['why']}")
+    # 每个请求用独立 session，避免官方图的状态在并发请求间互相覆盖。
+    from openjiuwen.core.workflow import create_workflow_session
+
+    session = create_workflow_session()
+    _CONCURRENCY["inflight"] += 1
+    _CONCURRENCY["max_inflight"] = max(_CONCURRENCY["max_inflight"],
+                                       _CONCURRENCY["inflight"])
+    try:
+        output = await Runner.run_workflow(flow, {"profile": profile_dict}, session=session)
+    finally:
+        _CONCURRENCY["inflight"] -= 1
     ms = int((time.perf_counter() - t0) * 1000)
 
     result = None
@@ -220,6 +239,28 @@ async def run(profile_dict: dict) -> dict:
 
     if not result or "verdicts" not in result:
         raise RuntimeError(f"官方 Workflow 未返回完整结果：{str(output)[:300]}")
+
+    vobjs = []
+    for v in result.get("verdicts", []):
+        if isinstance(v, Verdict):
+            vobjs.append(v)
+            continue
+        vobjs.append(Verdict(
+            policy_key=v["policy_key"], policy_name=v["policy_name"],
+            level=v["level"], reason=v["reason"],
+            evidence=[Clause(doc_id=e["doc_id"], line_no=e["line_no"],
+                              text=e["text"], url=e["url"],
+                              page_title=e.get("page_title", ""))
+                      for e in v.get("evidence", [])],
+            missing=v.get("missing", []), amount_wan=v.get("amount_wan"),
+            amount_label=v.get("amount_label"),
+        ))
+    material = result.get("material") or {}
+    roles, review, advice = agentic._rule_review(profile, vobjs, material)
+    for role in agentic.AGENT_ORDER[1:]:
+        trace.add(role, "🤔 交叉复核", roles[role])
+    trace.add("Orchestrator", "✅ 复核结论", review)
+    trace.add("Orchestrator", "📌 企业建议", advice)
 
     trace.add("Orchestrator", "任务完成", f"官方运行时端到端 {ms} 毫秒", ms)
     out = dict(result)

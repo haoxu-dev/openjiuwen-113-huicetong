@@ -96,9 +96,108 @@ SYS_REVIEW = """五个角色刚拿到真实数据。现在以每个角色的口�
 要求：每一条都必须引用上面工具返回里的真实内容，不许编造政策数字。每条不超过 40 个字，整段回复控制在 350 字以内。"""
 
 
+def _rule_plan(p: Profile) -> list[dict]:
+    """离线规则规划：按画像挑本次真正要读的原文，避免"每次都同样五步"。
+
+    这是确定性规划，不是假装模型思考；所有关键词都来自 core.py 的政策定义，
+    数字与三值判定仍由内核给出。画像不同，计划里的目标政策与读取顺序就不同。
+    """
+    candidates: list[tuple[str, str, str]] = [
+        ("F2023-12", "三个条件", "先核小微所得税的三项硬门槛"),
+        ("F2023-19", "月销售额10万元以下", "按纳税人类型核增值税起征条款"),
+        ("F2023-07", "再按照实际发生额的100%", "研发费用先看加计比例与无形资产口径"),
+        ("F2023-12", "减半征收资源税", "再看六税两费减半的适用身份"),
+        ("F2022-63-JD", "创新型中小企业", "专精特新先确认创新型中小企业前置资格"),
+    ]
+    plan: list[dict] = []
+    for doc_id, keyword, why in candidates:
+        if p.rd_expense_wan in (None, 0) and doc_id == "F2023-07":
+            continue
+        # HTTP 入口把「一般纳税人」归一成「一般」，两种写法都不能去读小规模增值税条款。
+        if p.vat_taxpayer in ("一般", "一般纳税人") and doc_id == "F2023-19":
+            continue
+        if p.innovative_sme_certified is False and doc_id == "F2022-63-JD":
+            continue
+        plan.append({"doc_id": doc_id, "keyword": keyword, "why": why})
+    return plan or [{"doc_id": "F2023-12", "keyword": "三个条件",
+                     "why": "画像信息不足，先读小微判定底线"}]
+
+
+def _rule_review(p: Profile, verdicts: list, material: dict) -> tuple[dict, str, str]:
+    """离线交叉复核：只引用本次真实判定和材料，不编造模型发言。"""
+    strong = [v.policy_name for v in verdicts if v.level == STRONG]
+    check = [v.policy_name for v in verdicts if v.level == CHECK]
+    na = [v.policy_name for v in verdicts if v.level == NA]
+    roles = {
+        "PolicyWatcher": f"本次按画像选读 {len(verdicts)} 条政策的原文条款，锚点逐条可回查",
+        "PolicyParser": "12 个门槛全部来自 gov.cn 原文正则抽取，未使用默认值",
+        "PolicyMatcher": f"强匹配 {len(strong)} / 需确认 {len(check)} / 不适用 {len(na)}，边界以缺字段为准",
+        "MaterialComposer": f"材料只写 {len(material.get('sections', []))} 条强匹配依据，另有 "
+                            f"{len(material.get('todo', []))} 条待补",
+    }
+    review = "四个角色结论互相独立：门槛、三值判定和材料均来自同一份确定性内核，无数字冲突"
+    missing_names = sorted({v.missing[0] for v in verdicts if v.missing})
+    advice = ("先补 " + "、".join(missing_names) + " 等需确认字段"
+              if missing_names else "信息齐全，按强匹配政策准备材料")
+    return roles, review, advice
+
+
 def available() -> bool:
     """是否配置了模型。未配置就走离线内核，不暴露任何地址。"""
     return bool(_BASE)
+
+
+def rule_run(profile_dict: dict, corpus: Corpus | None = None) -> dict:
+    """无需外部模型的智能体式运行：规则规划 → 按计划选工具读原文 → 交叉复核。
+
+    与在线模型路径共用同一套工具和确定性内核；差别只在"谁来定计划：
+    这里是由画像驱动的规则规划器，输出明确标注 runtime，绝不冒充模型思考。
+    """
+    t0 = time.perf_counter()
+    corpus = corpus or Corpus()
+    profile = Profile.from_dict(profile_dict)
+    orchestrator = AgenticOrchestrator(corpus)
+    gates = PolicyParser(corpus, Tracer()).parse()
+    verdicts = Matcher(corpus).run_all(profile)
+    material = MaterialComposer(corpus, Tracer()).compose(profile, verdicts)
+
+    plan = _rule_plan(profile)
+    orchestrator._add("Orchestrator", "💭 规则规划",
+                      f"按企业画像选 {len(plan)} 项政策先读原文（非模型思考）")
+    for item in plan:
+        orchestrator._add("Orchestrator", "📌 规划步骤",
+                          f"{item['doc_id']} / {item['keyword']}：{item['why']}")
+
+    for item in plan:
+        result = orchestrator._tool("read_policy_clause", item, profile,
+                                    gates, verdicts, material)
+        orchestrator._add("PolicyWatcher", "🔧 调用工具 read_policy_clause",
+                          f"{item['doc_id']} / {item['keyword']}")
+        orchestrator._add("PolicyWatcher", "📄 工具返回", _brief(result))
+    for name in ("extract_gates", "compare_profile", "draft_material"):
+        result = orchestrator._tool(name, {}, profile, gates, verdicts, material)
+        orchestrator._add(OWNER[name], f"🔧 调用工具 {name}", "")
+        orchestrator._add(OWNER[name], "📄 工具返回", _brief(result))
+
+    roles, review, advice = _rule_review(profile, verdicts, material)
+    for role in AGENT_ORDER[1:]:
+        orchestrator._add(role, "🤔 交叉复核", roles[role])
+    orchestrator._add("Orchestrator", "✅ 复核结论", review)
+    orchestrator._add("Orchestrator", "📌 企业建议", advice)
+    ms = int((time.perf_counter() - t0) * 1000)
+    orchestrator._add("Orchestrator", "任务完成", f"规则规划协作端到端 {ms} 毫秒", ms)
+    return {
+        "profile": profile_dict,
+        "watch": orchestrator._tool("survey_corpus", {}, profile, gates, verdicts, material),
+        "gates": gates,
+        "verdicts": [v.to_dict() for v in verdicts],
+        "material": material,
+        "trace": orchestrator.steps,
+        "elapsed_ms": ms,
+        "runtime": "AgenticOrchestrator (规则规划+工具)",
+        "agentic": True,
+        "advice": advice,
+    }
 
 
 def _llm(messages: list[dict], tools: list[dict] | None = None,

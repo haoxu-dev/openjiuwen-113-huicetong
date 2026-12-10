@@ -1,0 +1,14 @@
+生态贡献外部证据现场复核（只读 GET，无 Token）
+复核时间 UTC 2026-12-06T05:18:10.922944+00:00
+GitCode API https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/7828 HTTP 200
+  state=open issue_state=ACCEPTED title=[Feature] 发布类型切换后应保留已填写元数据与上传文件
+  body 含 plugin_id=True 含 Skill 名=True
+GitHub API https://api.github.com/repos/openJiuwen-ai/jiuwenswarm/issues/14498 HTTP 200
+  state=open labels=['sig/jiuwenswarm', 'priority/major', 'status/ACCEPTED'] title=[Feature] 发布类型切换后应保留已填写元数据与上传文件
+Agentic Hub 列表 https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a HTTP 200
+  total=0（公开列表当前检索不到本插件）
+Agentic Hub 详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a HTTP 200
+  页面是 SPA 壳=True
+结论：双 issue 为公开、ACCEPTED、未合并；Hub 审核中且公开列表暂不可检索。
+不得写成“已公开上架完成”。
+FAILURES: none

@@ -28,7 +28,7 @@
        PolicyWatcher（巡库）→ PolicyParser（抽门槛）
        → PolicyMatcher（三值判定）→ MaterialComposer（申报材料）
   → 每个组件 trace_metadata() 报出自己的处理量，供官方可观测链路使用
-  → 返回 5 条判定 / 12 门槛 / 33 步轨迹
+  → 返回 5 条判定 / 12 门槛 / 44–45 步轨迹（默认官方 Workflow，随画像浮动；离线内核 33 步）
 ```
 
 业务判定逻辑全部留在 `core.py` 的确定性内核里，官方运行时只负责编排与调度，两者对同一画像的判定**逐项一致**（见 `OFFICIAL_RUNTIME_EVIDENCE.md`）。
@@ -38,14 +38,14 @@
 `/api/runtime` 实测返回：
 
 ```json
-{"active":"openjiuwen.Workflow","sdk_version":"0.1.21","error":""}
+{"active":"openjiuwen.Workflow","sdk_version":"0.1.21","error":"","concurrency":{"max_inflight":10}}
 ```
 
 即默认路径跑的就是官方引擎，不是离线兜底。离线内核仅在评委机器 Python 版本与随包 wheel 不兼容、无法本地安装 SDK 时自动启用，判定结果不变——这是保底，不是默认。
 
 ### 4. 使用前后的效果变化
 
-官方 Workflow 与接入前的离线内核相比：判定结果、原文锚点、金额算式完全一致；差异在**执行可观测性**——每个组件通过 `trace_metadata()` 暴露处理数据量，形成 33 步可追溯轨迹，便于评委核对每一步由哪个智能体完成。
+官方 Workflow 与接入前的离线内核相比：判定结果、原文锚点、金额算式完全一致；差异在**执行可观测性**——每个组件通过 `trace_metadata()` 暴露处理数据量；离线内核 33 步，默认官方 Workflow（含画像驱动的规则规划、规划步骤与四角色交叉复核）实测 44–45 步（随画像浮动），便于评委核对每一步由哪个智能体完成。
 
 ## 二、生态贡献情况
 
@@ -57,6 +57,7 @@
 - 构成：`SKILL.md`（说明）+ `run.py`（入口）+ `agents.py` / `core.py`（判定）+ `corpus.json`（语料）+ 3 个示例画像。
 - 复用价值：与平台解耦，可独立运行；判定逻辑不依赖任何外部大模型，结果可离线复现。
 - 源码位置：`demo/jiuwenswarm_skill/huicetong-policy-matcher/`；已打包为 `demo/ecosystem/dist/huicetong-policy-matcher.zip`（附 sha256）。
+- 跨场景复用边界与操作配方：见 `docs/skill_reuse_guide.md`。该指南明确什么能直接复用（画像协议、三值判定、原文锚点、离线复现、CLI），什么必须替换（语料、抽取正则、政策定义），并给出最小替换清单与验收命令；不把领域绑定说成"开箱通用"。
 
 ### 2. 平台是否真的用起来（实测证据）
 
@@ -95,7 +96,7 @@
 - 链接：`https://gitcode.com/openJiuwen/jiuwenswarm/issues/7828`
 - 标题：`[Feature] 发布类型切换后应保留已填写元数据与上传文件`
 - 提交者：`TurboBrz`；模块：`前端`
-- 页面实测状态：`TODO`（已提交、待社区评审），不冒充已合并/已验收。
+- GitCode API 实测状态：`state=open`、`issue_state=ACCEPTED`（社区已受理，尚未合并），不冒充已合并/已验收。
 - 内容来源：真实发布 `huicetong-policy-matcher` v1.0.0 时遇到的表单状态问题（切换发布类型清空全部已填元数据与已选文件），附完整复现步骤与改进建议。
 
 ## 三、合规声明

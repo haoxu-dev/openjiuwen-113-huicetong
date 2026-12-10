@@ -1,15 +1,75 @@
 # 惠策通 DEMO 运行依赖
 #
-# 最小可复现路径（离线内核；不需要 GPU / 不联网 / 不调用模型 API）：
+# Python 版本：>=3.11,<3.14（与随包官方 SDK 的 Requires-Python 一致）。
+# 默认可复现路径（官方 openJiuwen 运行时；不联网、不调用模型 API）：
 #   python -m pip install -r requirements.txt
+#   python setup_official_runtime.py   # 从随包 wheel 解包 SDK 到 .sdk/，幂等，不依赖 pip 临时目录
 #   python server.py
 # 然后浏览器打开 http://127.0.0.1:8848/
 #
-# 标准库之外只需要 Web 服务两件套；判定内核是纯 Python 正则 + 三值逻辑。
+# 说明：setup_official_runtime.py 只把 SDK 代码解到 .sdk/，不会安装它的第三方依赖；
+# 下面这份清单已从随包 wheel 的 METADATA（Requires-Dist，排除 extra 项）逐条提取，
+# 保证按 README 装完 requirements.txt 后官方引擎可直接 import，不会静默回退离线内核。
+# 判定内核仍是纯 Python 正则 + 三值逻辑，不调用任何模型 API。
+
+# Web 服务
 fastapi>=0.100,<1
 uvicorn>=0.22,<1
 pydantic>=2,<3
+pypdf>=4,<7
 
-# 可选：openJiuwen 官方运行时（WorkflowComponent / Workflow / Runner）。
-# 未安装时 server.py 自动回退到同一套本地规则引擎，判定结果一致，不影响验收。
-# pip install openjiuwen==0.1.21
+# 官方 openJiuwen 0.1.21 运行时的传递依赖（来源：vendor wheel METADATA）
+aiohttp>=3.11.12
+requests>=2.32.3
+python-dateutil>=2.9.0.post0
+filelock>=3.25.0,<4
+portalocker>=3.2.0
+aiofiles>=25.1.0
+sqlalchemy[asyncio]>=2.0.41
+sqlmodel>=0.0.37
+agentdescent==0.4.6
+anthropic>=0.120.2
+openai>=1.108.0
+transformers>=4.52.4
+tiktoken>=0.12.0
+dashscope>=1.25.6
+intelli-router==0.1.0b1
+pymilvus>=2.6.2,<2.6.10
+fastmcp>=2.14.2,<4.0
+mcp>=1.26.0
+beautifulsoup4>=4.12.0
+markdown-it-py>=3.0.0
+trafilatura>=1.6.0
+docx2txt>=0.8
+python-docx>=1.2.0
+pdfplumber>=0.11.8
+openpyxl>=3.1.0
+python-pptx>=1.0.2
+xlrd>=2.0.1
+markdownify>=1.2.0
+pyxlsb>=1.0.10
+numpy!=2.4.0
+cacheout>=0.16.0
+mermaid-py>=0.8.0,<0.9
+pycryptodome>=3.23.0
+charset-normalizer>=3.4.4
+pysbd>=0.3.4
+oauthlib>=3.3.1
+python-dotenv>=1.2.1
+json-repair>=0.55.0
+PyYAML>=6.0.2
+tenacity>=9.1.2
+alembic>=1.13.1
+anyio>=4.0.0
+loguru>=0.7.3
+gitcode-api>=1.2.20
+pyoxigraph>=0.5.8
+matplotlib>=3.11.1
+opentelemetry-sdk>=1.25.0
+opentelemetry-instrumentation-httpx>=0.44b0
+opentelemetry-instrumentation-requests>=0.44b0
+opentelemetry-instrumentation-aiohttp-client>=0.44b0
+opentelemetry-instrumentation-fastapi>=0.44b0
+
+# 保底路径：若确实无法安装 SDK（如 Python 版本不符），server.py 会显式报告
+# /api/runtime.active="offline.Orchestrator"，判定结果逐项一致；这不是默认路径。

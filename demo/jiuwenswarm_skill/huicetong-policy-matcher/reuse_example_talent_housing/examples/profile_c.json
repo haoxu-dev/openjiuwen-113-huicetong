@@ -1,0 +1,10 @@
+{
+  "name": "示例人才C",
+  "age": 29,
+  "education": "本科",
+  "title": null,
+  "social_months": null,
+  "employ_months": 20,
+  "contract_years": 2,
+  "skill_level": null
+}

@@ -1,0 +1,11 @@
+{
+  "name": "示例企业B",
+  "above_scale": true,
+  "no_major_incident": true,
+  "energy_ton": 6100,
+  "energy_per_output": 0.4,
+  "factory_level": "省级",
+  "saving_ton": 80,
+  "investment_wan": 260,
+  "audited": true
+}

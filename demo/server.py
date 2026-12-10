@@ -7,11 +7,11 @@
 """
 from __future__ import annotations
 
-import asyncio
 import math
 import os
 import pathlib
 import sys
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -21,10 +21,22 @@ from pydantic import BaseModel, field_validator
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
+# 官方 openJiuwen SDK：必须在任何依赖它的模块实例化之前注入 sys.path。
+# 优先用项目自带的隔离目录（.sdk/），评委开箱即是官方引擎；也接受
+# OPENJIUWEN_SDK_PATH 覆盖；两者都没有才退回离线内核。
+for _sdk_path in (
+    os.getenv("OPENJIUWEN_SDK_PATH"),
+    str(pathlib.Path(__file__).parent / ".sdk"),
+):
+    if _sdk_path and os.path.isdir(_sdk_path) and _sdk_path not in sys.path:
+        sys.path.insert(0, _sdk_path)
+
 from agents import Orchestrator
+from agentic import rule_run
 from chat import answer as chat_answer
 from core import Corpus, Profile
 from memory_layers import MemoryLayers
+from official_memory import OfficialExperienceMemory
 
 WEB = pathlib.Path(__file__).parent / "web"
 app = FastAPI(title="惠策通")
@@ -55,19 +67,19 @@ async def _validation_handler(request: Request, exc: RequestValidationError):
 _orch = Orchestrator()
 # 经验层跨请求复用：上次缺过的字段，本次同画像再判定能给出真实提示。
 _memory = MemoryLayers()
-
-# 官方 openJiuwen SDK：优先用项目自带的隔离目录（.sdk/），评委开箱即是官方引擎；
-# 也接受 OPENJIUWEN_SDK_PATH 覆盖；两者都没有才退回离线内核。
-for _sdk_path in (
-    os.getenv("OPENJIUWEN_SDK_PATH"),
-    str(pathlib.Path(__file__).parent / ".sdk"),
-):
-    if _sdk_path and os.path.isdir(_sdk_path) and _sdk_path not in sys.path:
-        sys.path.insert(0, _sdk_path)
+# 官方 long-term memory：同画像跨请求复用真实缺失字段，不预置主观结论。
+_official_memory = OfficialExperienceMemory()
 
 # 官方 openJiuwen 运行时：优先使用；SDK 不在时退回原 Orchestrator，保证离线可跑。
+# SDK 存在但 import 失败（多半是 requirements.txt 未装全）时，不静默伪装成保底路径：
+# _runtime_error 会保留异常类型，/api/runtime 的 error 字段会据此提示补依赖。
 _runtime = None
 _runtime_error = ""
+_sdk_present = any(
+    os.path.isdir(pathlib.Path(p) / "openjiuwen")
+    for p in (os.getenv("OPENJIUWEN_SDK_PATH"), pathlib.Path(__file__).parent / ".sdk")
+    if p
+)
 try:
     import jiuwen_runtime as _jr
 
@@ -81,10 +93,17 @@ try:
 except Exception as _exc:  # pragma: no cover - 离线环境兜底
     # 异常原文可能带本机绝对路径；只留类型供排障，不回显给评委（Q41）。
     _runtime_error = type(_exc).__name__
+    # SDK 代码已在 .sdk/ 或 OPENJIUWEN_SDK_PATH 里，却仍导入失败 = 依赖缺失/版本不符。
+    # 这是部署缺陷，不是"没装 SDK 的保底场景"，必须在启动日志和 /api/runtime 显式暴露。
+    if _sdk_present:
+        print(
+            f"[FATAL-RUNTIME] 官方 SDK 已安装但初始化失败（{_runtime_error}）。"
+            "请按 README 重新执行 python -m pip install -r requirements.txt "
+            "补齐 SDK 传递依赖；当前运行在离线保底内核，不是官方路径。",
+            file=sys.stderr,
+        )
 
-# 官方引擎的 flow/trace 是全局单例，并发调用会互相踩踏（trace 串数据、result=None 报 500）。
-# 单词判定仅 9~11ms，串行化对体验无影响，但能杜绝评委连点两下就崩的问题。
-_RUN_LOCK = asyncio.Lock()
+# 每次请求独立建图、独立 Tracer、独立官方 session，判定主体可并发执行。
 
 
 class ProfileIn(BaseModel):
@@ -173,15 +192,17 @@ def _strip_internal(result: dict) -> dict:
     return result
 
 
-def _postprocess(payload: dict, result: dict, runtime_name: str) -> dict:
+async def _postprocess(payload: dict, result: dict, runtime_name: str) -> dict:
     """两分支公共出口：统一 runtime 标记、注入三层记忆、剥离内部字段。"""
     result = _strip_internal(result)
     result["runtime"] = runtime_name
     profile_obj = Profile.from_dict(payload)
-    result["memory"] = _memory.build(
-        {k: getattr(profile_obj, k) for k in profile_obj.__dataclass_fields__},
-        result.get("verdicts", []),
-    )
+    profile_dict = {k: getattr(profile_obj, k) for k in profile_obj.__dataclass_fields__}
+    result["memory"] = _memory.build(profile_dict, result.get("verdicts", []))
+    official = await _official_memory.build(profile_dict, result.get("verdicts", []))
+    if official is not None:
+        result["memory"]["official"] = official
+        result["trace"].extend(official["trace"])
     return result
 
 
@@ -189,15 +210,15 @@ def _postprocess(payload: dict, result: dict, runtime_name: str) -> dict:
 async def match(p: ProfileIn):
     payload = p.model_dump()
     if _runtime is not None:
-        # 全局 flow/trace 不能并发：串行执行，保证连点/多请求不串数据不 500。
-        async with _RUN_LOCK:
-            result = await _runtime.run(payload)
-        result = _postprocess(payload, result, result.get("runtime") or "openjiuwen.Workflow")
+        # jiuwen_runtime.run() 每次请求独立建图、独立 Tracer、独立官方 session，
+        # 判定主体不串行；官方 Runner 与图结构保持真实执行。
+        result = await _runtime.run(payload)
+        result = await _postprocess(payload, result, result.get("runtime") or "openjiuwen.Workflow")
         return JSONResponse(result)
     # 每次请求都用新的 Orchestrator，trace 才不会串
     orch = Orchestrator(Corpus())
     result = orch.run(Profile.from_dict(payload))
-    result = _postprocess(payload, result, "offline.Orchestrator")
+    result = await _postprocess(payload, result, "offline.Orchestrator")
     return JSONResponse(result)
 
 
@@ -208,6 +229,55 @@ class AnalyzeIn(BaseModel):
     verdicts: list[dict] = []
     gates: dict = {}
     profile: dict = {}
+
+
+@app.post("/api/agentic/run")
+async def agentic_run(p: ProfileIn, mode: str = "rule"):
+    """现场可验的多智能体轨迹。
+
+    mode=rule（默认）：规则规划 → 按画像选原文 → 交叉复核，不依赖外部模型，
+        runtime 明确标注为规则规划，不冒充模型思考。
+    mode=model：由平台配置的模型端点驱动五角色自主调度 + 工具调用，
+        runtime 标注为「AgenticOrchestrator (模型+工具)」。端点只从服务端环境变量
+        HUICE_LLM_BASE_URL 读取，不随包交付、不写死地址；未配置时明确返回 503，
+        绝不静默用规则轨迹冒充模型思考。
+    两条路径的判定、金额、锚点都来自与 /api/match 相同的确定性内核。
+    """
+    if mode == "model":
+        import agentic as _agentic
+        if not _agentic.available():
+            return JSONResponse({
+                "error": "MODEL_ENDPOINT_NOT_CONFIGURED",
+                "hint": "服务端需设置 HUICE_LLM_BASE_URL / HUICE_LLM_MODEL 才能现场重跑模型驱动协作；"
+                        "规则规划轨迹请用默认 mode=rule，历史实录见 /static/agentic_proof.json。",
+            }, status_code=503)
+        try:
+            result = _agentic.AgenticOrchestrator(Corpus()).run(p.model_dump())
+        except Exception as exc:
+            return JSONResponse({
+                "error": "MODEL_RUN_FAILED",
+                "detail": type(exc).__name__,
+            }, status_code=502)
+        result = await _postprocess(p.model_dump(), result, result["runtime"])
+        return JSONResponse(result)
+    result = rule_run(p.model_dump(), Corpus())
+    result = await _postprocess(p.model_dump(), result, result["runtime"])
+    return JSONResponse(result)
+
+
+@app.get("/api/agentic/capability")
+def agentic_capability():
+    """现场自证：模型驱动路径是否已配置、规则路径是否可用。不暴露任何地址或凭证。"""
+    import agentic as _agentic
+    return {
+        "model_available": _agentic.available(),
+        "model_mode": "configured" if _agentic.available() else "not_configured",
+        "rule_mode": "always_available",
+        "model_endpoint_in_package": False,
+        "hint": ("可 POST /api/agentic/run?mode=model 现场重跑模型驱动协作"
+                 if _agentic.available() else
+                 "未配置模型端点；默认 mode=rule 现场可重跑，历史模型实录见 /static/agentic_proof.json"),
+    }
 
 
 @app.post("/api/analyze")
@@ -233,10 +303,19 @@ async def chat(req: ChatIn):
 @app.get("/api/runtime")
 def runtime_status():
     # Q41 合规：不回显本机绝对路径，只给可核验的运行时状态。
+    stats = {}
+    if _runtime is not None and hasattr(_runtime, "concurrency_stats"):
+        stats = _runtime.concurrency_stats()
     return {
         "active": "openjiuwen.Workflow" if _runtime else "offline.Orchestrator",
         "sdk_version": _runtime.sdk_version() if _runtime else "",
-        "error": _runtime_error,
+        "sdk_installed": _sdk_present,
+        "error": _runtime_error if _runtime is None else "",
+        "hint": ("" if _runtime else (
+            "官方 SDK 已安装但依赖/版本不满足，请执行 python -m pip install -r requirements.txt"
+            if _sdk_present else "未安装官方 SDK，运行在离线保底内核（判定结果一致）")),
+        "concurrency": stats,
+        "memory": _official_memory.status(),
     }
 
 
@@ -257,8 +336,47 @@ def watchlist(today: str | None = None):
             "reminders": render_reminders(windows)}
 
 
+class BatchIn(BaseModel):
+    profiles: list[dict[str, Any]] = []
+
+
+BatchIn.model_rebuild()
+
+
+@app.post("/api/batch")
+async def batch_endpoint(req: BatchIn):
+    """园区批量版：多家企业共用同一判定内核，逐条带原文锚点。"""
+    from batch import batch_match
+    return batch_match(req.profiles)
+
+
+@app.get("/api/channels")
+def channels():
+    """IM 推送模板与本地向量记忆适配器的可核验样例（不接真实账号）。"""
+    from ecosystem_channels import (build_notification, render_dingtalk_markdown,
+                                    render_feishu_card, render_wecom_markdown,
+                                    vector_memory)
+    c = build_notification("小型微利企业所得税优惠", "2027-12-31", "F2023-12#L7",
+                           "https://www.gov.cn/zhengce/zhengceku/202308/content_6896379.htm")
+    vm = vector_memory()
+    vm.add("F2023-12#L7", "小型微利企业所得税优惠，年度应纳税所得额不超过300万元",
+           {"doc_id": "F2023-12"})
+    return {
+        "payloads": c,
+        "templates": {
+            "wecom": render_wecom_markdown(c),
+            "dingtalk": render_dingtalk_markdown(c),
+            "feishu": render_feishu_card(c),
+        },
+        "vector_hits": vm.search("应纳税所得额 300 万元", top_k=1),
+        "boundary": "仅生成模板与本地适配器，不向真实账号发送消息",
+    }
+
+
 app.mount("/static", StaticFiles(directory=str(WEB)), name="static")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8848, log_level="warning")
+    # 默认 8848；端口冲突时可用 HUICE_PORT 覆盖，无需改代码。
+    port = int(os.environ.get("HUICE_PORT", "8848"))
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")

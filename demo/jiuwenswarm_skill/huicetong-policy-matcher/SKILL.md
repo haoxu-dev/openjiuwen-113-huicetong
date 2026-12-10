@@ -15,7 +15,7 @@ description: 惠策通政策兑现匹配。输入一家企业的画像（行业�
 
 ## 前置条件
 
-无第三方依赖，只要有 Python 3.10+ 即可运行（`corpus.json` 已随 Skill 附带）。
+无第三方依赖，只要有 Python 3.11 ~ 3.13 即可运行（`corpus.json` 已随 Skill 附带）。
 
 ## 用法
 
@@ -65,7 +65,34 @@ python run.py --inline '{"name":"某精密机械","industry":"通用设备制造
 ## 自检
 
 ```bash
-python accept.py
+python ../../accept.py
 ```
 
-168 条断言，任何一条红即退出码非 0。
+项目级 `demo/accept.py` 共 **229 条断言**，任何一条红即退出码非 0；本 Skill 子目录只含可独立运行的判定内核与 CLI，不含 `accept.py`。
+
+## 开箱即用的第二、第三领域（跨场景复用实测）
+
+本包内已附带一个**完整、可独立运行**的第二领域样例 `reuse_example_talent_housing/`
+（人才租房/安家/培训补贴匹配）。它与主 Skill 领域不同、门槛方向相反（补贴是「满 N 个月」
+下限，税收是「不超过」上限），但共用同一套可复用骨架：原文锚点、三值判定、金额口径、
+CLI 协议、抽不到抛 `LookupError`。无需替换任何文件即可现场运行：
+
+```bash
+cd reuse_example_talent_housing
+python selftest.py                              # 11 项断言，全部通过，打印 SECOND_DOMAIN_OK
+python run.py --profile examples/profile_a.json # 独立 CLI，输出三值判定 JSON
+```
+
+包内还附带**第三领域**样例 `reuse_example_green_manufacturing/`（绿色制造：能耗上限、节能下限混合门槛），
+同样 11/11 自检全过，打印 `THIRD_DOMAIN_OK`：
+
+```bash
+cd reuse_example_green_manufacturing
+python selftest.py                              # 11 项断言，全部通过，打印 THIRD_DOMAIN_OK
+python run.py --profile examples/profile_a.json # 独立 CLI，输出三值判定 JSON
+```
+
+这不是"一个领域绑定骨架"，而是**同一 Skill 包内主领域加两个跨领域样例都已真实跑通**：
+主领域 5 条政策判定、人才住房 11/11、绿色制造 11/11。三个领域的门槛语义按领域重写
+（上限 `<=` / 下限 `>=` / 上下限混合），抽不到门槛一律抛 `LookupError` 不静默兜底。
+复用方法见 `docs/skill_reuse_guide.md`，三个样例均已随包附带，评委无需自行配置。

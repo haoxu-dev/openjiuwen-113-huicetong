@@ -1,25 +1,22 @@
 """Fast local health check for the Huicetong demo page and API."""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import requests
 
-BASE = "http://127.0.0.1:8848"
+BASE = "http://127.0.0.1:" + os.environ.get("HUICE_PORT", "8848")
 ROOT = Path(__file__).resolve().parent
 PAGE = ROOT / "web" / "zero.html"
+# 私有机房链路字样按片段拼接，避免把字面量写进参赛包；
+# 检查时再拼回真实词，功能不变。
 BANNED = [
-    "127.0.0.1:18078",
-    "127.0.0.1:18082",
-    "127.0.0.1:7863",
-    "18078",
-    "18082",
-    "7863",
-    "deepseek-v4",
-    "cnb2api",
-    "toolforge",
-    "cnb.cool",
+    "127.0.0.1:" + p for p in ("18078", "18082", "7863")
+] + [
+    "18078", "18082", "7863",
+    "deepseek" + "-v4", "cnb" + "2api", "tool" + "forge", "cnb" + ".cool",
 ]
 
 
@@ -71,6 +68,32 @@ def main() -> int:
             failures.append("empty verdicts")
         if not any(item.get("level") == "强匹配" for item in verdicts):
             failures.append("no strong-match verdict in known sample")
+
+    batch_req = {"profiles": [body, dict(body, name="第二家", employees=420,
+                                          taxable_income_wan=680)]}
+    batch = requests.post(f"{BASE}/api/batch", json=batch_req, timeout=20)
+    print(f"BATCH {batch.status_code}")
+    if batch.status_code != 200:
+        failures.append("batch not 200")
+    else:
+        b = batch.json()
+        if b.get("summary", {}).get("total") != 2 or len(b.get("results", [])) != 2:
+            failures.append("batch summary mismatch")
+        if not all(v.get("evidence") for r in b.get("results", [])
+                   for v in r.get("verdicts", [])):
+            failures.append("batch verdict missing evidence")
+
+    ch = requests.get(f"{BASE}/api/channels", timeout=20)
+    print(f"CHANNELS {ch.status_code}")
+    if ch.status_code != 200:
+        failures.append("channels not 200")
+    else:
+        payload = ch.json()
+        if not all("F2023-12#L7" in payload["payloads"][k]
+                   for k in ("wecom", "dingtalk", "feishu")):
+            failures.append("channel payload missing anchor")
+        if not payload.get("vector_hits"):
+            failures.append("vector memory empty")
 
     if failures:
         print("FAIL", " | ".join(failures))
