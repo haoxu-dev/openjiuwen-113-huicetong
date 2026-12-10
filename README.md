@@ -90,6 +90,12 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 
 
 
+
+- **硬字幕保险版**（推荐评委用浏览器/<video> 直接播放）：
+  - `demo/video/惠策通_DEMO_运行录像_1080p字幕版_硬字幕.mp4`：字幕已烧进画面，无需播放器加载 mov_text 软字幕流；ffprobe 仅 1 条 h264 视频流。
+  - `demo/video/惠策通_JiuwenSwarm平台运行_1080p字幕版_硬字幕.mp4`：同上，平台自主调用实录的硬字幕版。
+  - `demo/demo_video.mp4` 是第一段硬字幕版的副本，方便按官方 4.2 建议目录直接找到演示视频。
+
 两段均为 MP4、1080P、时长小于 5 分钟、大小小于 500 MB、含解说字幕。
 
 

@@ -1,0 +1,106 @@
+# 惠策通 · 生态使用与贡献说明
+
+源代码个人仓地址：https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
+
+> 本文件按官方《生态使用与贡献说明》要求撰写，只陈述可复现事实与磁盘证据，不编造发布链接或调用记录。
+
+## 一句话结论
+
+惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创并真实发布了 Skill `huicetong-policy-matcher` 到 openJiuwen Agentic Hub（生态**贡献**），平台在无人点名时自主调用过它。
+
+## 一、生态使用情况（用了哪些 openJiuwen 能力、怎么接的）
+
+### 1. 用了什么
+
+| 官方能力 | 本项目里的用途 | 证据 |
+|---|---|---|
+| `openjiuwen.core.workflow.WorkflowComponent` | 四个业务智能体的包装基类 | `jiuwen_runtime.py`  `_BizComponent` |
+| `openjiuwen.core.workflow.Workflow` | 把四步串成官方工作流图 | `jiuwen_runtime.py`  `build_workflow()` |
+| `openjiuwen.core.runner.runner.Runner.run_workflow()` | 执行这张图 | `jiuwen_runtime.py` |
+| SDK 版本 | openJiuwen **0.1.21**（随包 `vendor/` wheel 本地安装，不联网） | `requirements.txt:15`、`OFFICIAL_RUNTIME_EVIDENCE.md:3` |
+
+### 2. 接入方式与调用链路
+
+```
+用户填企业画像 → POST /api/match (server.py)
+  → server.py 检测官方 SDK 已装 → 调用 jiuwen_runtime.run(corpus, profile)
+  → 官方 Workflow 依次执行 4 个 WorkflowComponent：
+       PolicyWatcher（巡库）→ PolicyParser（抽门槛）
+       → PolicyMatcher（三值判定）→ MaterialComposer（申报材料）
+  → 每个组件 trace_metadata() 报出自己的处理量，供官方可观测链路使用
+  → 返回 5 条判定 / 12 门槛 / 44–45 步轨迹（默认官方 Workflow，随画像浮动；离线内核 33 步）
+```
+
+业务判定逻辑全部留在 `core.py` 的确定性内核里，官方运行时只负责编排与调度，两者对同一画像的判定**逐项一致**（见 `OFFICIAL_RUNTIME_EVIDENCE.md`）。
+
+### 3. 是不是真的在用（实测）
+
+`/api/runtime` 实测返回：
+
+```json
+{"active":"openjiuwen.Workflow","sdk_version":"0.1.21","error":"","concurrency":{"max_inflight":10}}
+```
+
+即默认路径跑的就是官方引擎，不是离线兜底。离线内核仅在评委机器 Python 版本与随包 wheel 不兼容、无法本地安装 SDK 时自动启用，判定结果不变——这是保底，不是默认。
+
+### 4. 使用前后的效果变化
+
+官方 Workflow 与接入前的离线内核相比：判定结果、原文锚点、金额算式完全一致；差异在**执行可观测性**——每个组件通过 `trace_metadata()` 暴露处理数据量；离线内核 33 步，默认官方 Workflow（含画像驱动的规则规划、规划步骤与四角色交叉复核）实测 44–45 步（随画像浮动），便于评委核对每一步由哪个智能体完成。
+
+## 二、生态贡献情况
+
+### 1. 贡献了什么
+
+原创 Skill：**`huicetong-policy-matcher`**（惠策通政策匹配器）
+
+- 功能：给一家企业画像，按 9 份 gov.cn 政策原文逐条核对硬门槛，输出强匹配/需确认/不适用与原文锚点。
+- 构成：`SKILL.md`（说明）+ `run.py`（入口）+ `agents.py` / `core.py`（判定）+ `corpus.json`（语料）+ 3 个示例画像。
+- 复用价值：与平台解耦，可独立运行；判定逻辑不依赖任何外部大模型，结果可离线复现。
+- 源码位置：`demo/jiuwenswarm_skill/huicetong-policy-matcher/`；已打包为 `demo/ecosystem/dist/huicetong-policy-matcher.zip`（附 sha256）。
+- 跨场景复用边界与操作配方：见 `docs/skill_reuse_guide.md`。该指南明确什么能直接复用（画像协议、三值判定、原文锚点、离线复现、CLI），什么必须替换（语料、抽取正则、政策定义），并给出最小替换清单与验收命令；不把领域绑定说成"开箱通用"。
+
+### 2. 平台是否真的用起来（实测证据）
+
+`live_proof/live_run_result.json` 记录了一段真实平台会话：
+
+- `skill_invoked: true`
+- 工具序列 8 步，第一个就是 `skill_tool({"skill_name":"huicetong-policy-matcher"})`
+- 全程 55.0 秒
+- 原始逐字记录：`live_proof/session_history.jsonl`（8 次）、`session_history_18calls.jsonl`（18 次）
+
+即：**没人点名 Skill、没人告诉入口，平台第一步就自主选中了它**——这是"生态能力被真正使用"的硬证据，不是自述。
+
+### 3. 发布状态（官方市场真实回执）
+
+已通过 GitCode OAuth 登录 Agentic Hub 完成真实发布，未使用匿名发布，也未在仓库中保存任何凭证：
+
+- 平台：openJiuwen Agentic Hub（`https://agentichub.openjiuwen.com/`）
+- Skill 包名：`huicetong-policy-matcher`
+- 显示名：惠策通政策匹配
+- 版本：`v1.0.0`
+- 发布类型：Skill（平台识别结果为 Skill）
+- plugin_id：`1c09526b10d24e899446635762f5350a`
+- 详情页：`https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a`
+- 个人中心：`https://agentichub.openjiuwen.com/profile`
+- 页面实测状态：`v1.0.0 · 审核中`、`上架审核状态：审核中`、`发布者：TurboBrz`、`插件类型：skill`
+- 可见性：公开（审核通过后进入公开市场；当前不冒充已公开上架完成）
+
+发布回执原文：「「huicetong-policy-matcher」v1.0.0 成功上传，已进入审核；私有Skill通过后不会进入公开市场，公开Skill通过后将在市场展示。请前往个人中心查看审核状态。（plugin_id：1c09526b10d24e899446635762f5350a）」
+
+配合上节的源码包、validate/pack 校验和平台自主调用实录，本项贡献既有可运行能力，也有真实市场发布回执。
+
+### 4. 社区 bug fix / feature issue（真实提交）
+
+除 Skill 资产外，已向 openJiuwen 的 `jiuwenswarm` 社区提交一条真实 feature issue：
+
+- 链接：`https://gitcode.com/openJiuwen/jiuwenswarm/issues/7828`
+- 标题：`[Feature] 发布类型切换后应保留已填写元数据与上传文件`
+- 提交者：`TurboBrz`；模块：`前端`
+- GitCode API 实测状态：`state=open`、`issue_state=ACCEPTED`（社区已受理，尚未合并），不冒充已合并/已验收。
+- 内容来源：真实发布 `huicetong-policy-matcher` v1.0.0 时遇到的表单状态问题（切换发布类型清空全部已填元数据与已选文件），附完整复现步骤与改进建议。
+
+## 三、合规声明
+
+- 本作品不含任何作者本机路径、内部端口或私有通道信息；模型端点一律从环境变量读取，文件里只有占位符。
+- 政策原文为 9 份 gov.cn 公开文件，企业画像为虚构示例，无隐私数据。
+- 所有调用记录、证据文件均为真实运行留存，未伪造。
