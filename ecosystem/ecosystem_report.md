@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创并真实发布了 Skill `huicetong-policy-matcher` 到 openJiuwen Agentic Hub（生态**贡献**），平台在无人点名时自主调用过它。
+惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区提交的 PR #12151 已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）；关联 issue #3523 已由社区标记 `issue_state=ACCEPTED`。（生态**贡献**）；平台在无人点名时自主调用过该 Skill。
 
 ## 一、生态使用情况（用了哪些 openJiuwen 能力、怎么接的）
 
@@ -82,8 +82,8 @@
 - plugin_id：`1c09526b10d24e899446635762f5350a`
 - 详情页：`https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a`
 - 个人中心：`https://agentichub.openjiuwen.com/profile`
-- 页面实测状态：`v1.0.0 · 审核中`、`上架审核状态：审核中`、`发布者：TurboBrz`、`插件类型：skill`
-- 可见性：公开（审核通过后进入公开市场；当前不冒充已公开上架完成）
+- 页面实测状态（2026-12-10 19:35 CST 只读复核）：`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`plugin_type=skill`、`latest_version=1.0.0`；公开检索 `total=1`
+- 可见性：公开、已进入公开市场并可被公开检索（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1）；现场指标：装机 5、点赞 0、收藏 0、浏览 1（2026-12-18 02:32 CST 实测）（接口原值，不夸大）
 
 发布回执原文：「「huicetong-policy-matcher」v1.0.0 成功上传，已进入审核；私有Skill通过后不会进入公开市场，公开Skill通过后将在市场展示。请前往个人中心查看审核状态。（plugin_id：1c09526b10d24e899446635762f5350a）」
 
@@ -96,7 +96,8 @@
 - 链接：`https://gitcode.com/openJiuwen/jiuwenswarm/issues/7828`
 - 标题：`[Feature] 发布类型切换后应保留已填写元数据与上传文件`
 - 提交者：`TurboBrz`；模块：`前端`
-- GitCode API 实测状态：`state=open`、`issue_state=ACCEPTED`（社区已受理，尚未合并），不冒充已合并/已验收。
+- GitCode API 实测状态：`state=open`、`issue_state=ACCEPTED`（社区已受理，issue 仍开放）。
+- 状态更新（2026-12-18 02:32 CST 只读复核）：就上游 `issue #3523` 提交的修复 PR `#12151` 已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）；关联 issue #3523 已由社区标记 `issue_state=ACCEPTED`。 见第七节。
 - 内容来源：真实发布 `huicetong-policy-matcher` v1.0.0 时遇到的表单状态问题（切换发布类型清空全部已填元数据与已选文件），附完整复现步骤与改进建议。
 
 ## 三、合规声明
@@ -106,7 +107,7 @@
 - 所有调用记录、证据文件均为真实运行留存，未伪造。
 
 
-## 四、第二类型可复用资产：政策修订协同 SwarmSkill（可运行原型，待平台发布）
+## 四、第二类型可复用资产：政策修订协同 SwarmSkill（可运行原型，已公开上架）
 
 除已发布的单 Skill 外，本作品新增一件**不同类型**的可复用生态资产：`swarmskill-policy-revision`（政策修订协同专家团 / SwarmSkill）。
 
@@ -115,12 +116,15 @@
 - 可运行入口：`python swarm.py --old examples/snapshot_2024.json --new examples/snapshot_2026.json`（JSON 报告），`--format md` 人读摘要，`--no-review` 走 bind.md 降级，`--check` 内置自测；`policy_core.py` 纯标准库零依赖。
 - 自测：`tests/test_swarm.py` 49/49 PASS（退出码 0），`swarm.py --check` 10/10 OK；示例输出差异 4 条、high 2 条、待办 2 项，均回指 `doc_id#clause_id` 锚点。
 - 复用价值：把"两版政策快照的条款级差异审查"抽成多角色协同 SOP，任何政策/合规类 Agent 都可直接复用；与合规类 SwarmSkill 全站仅 34 个的稀缺缺口对应。
-- 状态更新（2026-12-10）：该 SwarmSkill 已通过 EGO 现有 GitCode 登录态真实提交到 Agentic Hub，状态 `pending_moderation`（审核中·公开），asset_id=`576d6b6989a0445eaf0c1c468b21ad64`，**不是"已上架/已审核通过"**。详见第七节与 `https://agentichub.openjiuwen.com/profile`。
+- 状态更新（2026-12-10 20:35 CST）：该 SwarmSkill 已通过 EGO 现有 GitCode 登录态真实提交到 Agentic Hub 并**已公开上架**，asset_id=`576d6b6989a0445eaf0c1c468b21ad64`，`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `publish_success` / `public`，现场指标装机 4、点赞 0、收藏 0、浏览 0（2026-12-18 02:32 CST 实测），回执 `C:/ai/tmp/ojw_swarm_live_verify.txt`。详见第七节。
+
+**状态更新（2026-12-10 20:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`plugin_type=swarmskill`、`latest_version=1.0.0`。即该 SwarmSkill **已在 Agentic Hub 公开上架、可公开检索**。现场指标：装机 4、点赞 0、收藏 0、浏览 0（2026-12-18 02:32 CST 实测）。原始回执 `C:/ai/tmp/ojw_swarm_live_verify.txt`；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/576d6b6989a0445eaf0c1c468b21ad64。合规 MCP 连接器（asset_id=c5ff6fb42a924d2f83b2e35e15f3991a）同期仍 `total=0` 审核中，不冒充已上架。
 
 ## 五、社区 PR 攻坚材料（补丁已备，待用户账号提交）
 
 - `补充材料/证据_生态PR攻坚_skillhub306_补丁.patch`：针对 `openJiuwen-ai/skillhub#306`（GitCode `#305`，数字下划线登录名被 PyYAML 当整数）的标准 git format-patch 补丁，含前端 `forceQuotes` 单行修复 + 回归测试。
 - 状态更新（2026-12-10）：CLA 已确认签署（bot 在新 PR 自动评论 `openJiuwen-cla/yes`）；#306 专用补丁仍未单独提 PR，但已用同账号对 `jiuwenswarm#3523` 提交真 PR #12151（见第七节）。#306 补丁仍是"已备材料、未提 PR"，不冒充已合并。
+- 状态更新（2026-12-18 02:32 CST 只读复核）：PR #12151 已合并、issue #3523 已 ACCEPTED（见第七节第 3 小节）；该问题已由其他贡献者的修复 PR `https://github.com/openJiuwen-ai/skillhub/pull/320`（配对 GitCode !355，2026-12-10 开启，GitCode #305 实测 `state=open`）处理中，我方补丁保留作参考材料。
 
 
 ## 六、第三类型可复用资产：政策合规 MCP 连接器（可运行原型，待平台发布）
@@ -139,28 +143,30 @@
 
 本节记录生态资产与社区贡献的最新真实状态，全部来自 EGO 浏览器实时登录态实际操作，不编造链接或回执。
 
-### 1. 三个生态资产已真实提交到 Agentic Hub（状态：审核中，非已上架）
+### 1. 三个生态资产已真实提交到 Agentic Hub（2 件已公开上架，1 件审核中）
 
-通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 3 条记录，均为"审核中·公开"：
+通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 3 条记录；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器仍审核中：
 
 | 资产 | 类型 | 版本 | asset_id / plugin_id | 状态 |
 |---|---|---|---|---|
-| 惠策通政策匹配 | Skill | v1.0.0 | `1c09526b10d24e899446635762f5350a` | 审核中（pending_moderation） |
-| huicetong-policy-revision-swarm | SwarmSkill | v1.0.0 | `576d6b6989a0445eaf0c1c468b21ad64` | 审核中（pending_moderation） |
+| 惠策通政策匹配 | Skill | v1.0.0 | `1c09526b10d24e899446635762f5350a` | **已公开上架**（APPROVED / public，19:35 实测 total=1） |
+| huicetong-policy-revision-swarm | SwarmSkill | v1.0.0 | `576d6b6989a0445eaf0c1c468b21ad64` | **已公开上架**（APPROVED / public，20:35 实测 total=1） |
 | policy-compliance-document-gateway | MCP 连接器（agent-mcp） | v0.1.0 | `c5ff6fb42a924d2f83b2e35e15f3991a` | 审核中（pending_moderation） |
 
-后两件通过 `POST /api/v1/plugins` 提交，HTTP 200，`publish_result=pending_moderation`。**均为已提交、审核中，不冒充已上架/已通过。**
+合规 MCP 连接器通过 `POST /api/v1/plugins` 提交，HTTP 200，`publish_result=pending_moderation`，**仍为已提交、审核中，不冒充已上架/已通过**。政策匹配 Skill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` → HTTP 200 / total=1 / `APPROVED` / `public`（`C:/ai/tmp/ojw_skill_live_verify.txt`）；政策修订 SwarmSkill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` → HTTP 200 / total=1 / `APPROVED` / `public`（`C:/ai/tmp/ojw_swarm_live_verify.txt`）。
+
+**状态更新（2026-12-10 19:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`latest_version=1.0.0`。即该 Skill **已在 Agentic Hub 公开上架、可公开检索**。现场指标：装机 5、点赞 0、收藏 0、浏览 1（2026-12-18 02:32 CST 实测）。原始回执 `C:/ai/tmp/ojw_skill_live_verify.txt`；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a。SwarmSkill 已于 20:35 CST 复核为已公开上架（见上）；合规 MCP 连接器同期仍 `total=0` 审核中，不冒充已上架。
 
 ### 2. CLA 已签署（硬门禁已过）
 
 CLA 签署页 `https://clasign.osinfra.cn/sign/68ee0908765718ad08bab9ee` 实测返回"您已签署过这份贡献者许可协议"；新 PR #12151 中 openJiuwen-bot 自动评论"CLA 签署成功 / openJiuwen-cla/yes"。提交邮箱 `399372808@qq.com` 与签署邮箱一致。此前"需用户签 CLA"的判断作废。
 
-### 3. 真 PR 已提交：#12151（修 issue #3523）
+### 3. 真 PR 已合并：#12151（修 issue #3523）
 
 - 链接：`https://gitcode.com/openJiuwen/jiuwenswarm/pull/12151`
 - 标题：`docs(contributing): point GitHub contributors to GitHub entrypoints`
 - 源分支：`TurboBrz/jiuwenswarm:docs/fix-github-contribution-links` → 目标：`openJiuwen/jiuwenswarm:develop`
 - 内容：把英文贡献指南 `docs/en/Contributing.md` 的 6 处入口（Issue/Fork/PR/克隆/Releases/联系方式）从 GitCode 改指 GitHub 对应仓库，同时保留 GitCode 镜像入口；新 GitHub URL 实测 HTTP 200。
-- PR body 含 `Fixes #3523`，关联 Issue #3523 已自动挂上；openJiuwen-bot 已添加 `AI-Reviewing`、`openJiuwen-cla/yes` 标签并触发 AI 检视。
-- 状态：**已开启（open），待 2 位 Committer 批准；未合并**。自开 PR 不能自己合（"不允许合并自己创建的PR"为平台正常提示），不冒充已合并/已完成贡献。
+- PR body 含 `Fixes #3523`，关联 Issue #3523 已自动挂上；提交时 openJiuwen-bot 已添加 `AI-Reviewing`、`openJiuwen-cla/yes` 标签并触发 AI 检视（检视结论 PASS，流水线全绿）。
+- 状态：**已合并（merged）**。已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）；关联 issue #3523 已由社区标记 `issue_state=ACCEPTED`。合并由维护者执行（自开 PR 不能自己合，"不允许合并自己创建的PR"为平台正常提示）。
 - 操作证据：`C:/Users/haoxu/ego/openjiuwen-direct-20261210/round-*.mjs`；PR 修复 commit `38e5cd1`。

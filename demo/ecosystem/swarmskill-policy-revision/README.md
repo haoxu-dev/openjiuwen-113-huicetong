@@ -78,7 +78,7 @@ python tests/test_swarm.py
 
 ## 与单 Skill 的关系（不重复建设）
 
-`huicetong-contrast-auditor`（已审核中）回答"政策改了什么"；本 SwarmSkill 回答"改到我头上没有、谁该做什么"。两者共享条款对齐契约，可独立安装、可串联：单 Skill 快速 diff → SwarmSkill 完整影响评估。升级而非并列，避免同质化。
+`huicetong-contrast-auditor`（独立样例，未发布到 Agentic Hub）回答"政策改了什么"；本 SwarmSkill 回答"改到我头上没有、谁该做什么"。两者共享条款对齐契约，可独立安装、可串联：单 Skill 快速 diff → SwarmSkill 完整影响评估。升级而非并列，避免同质化。
 
 ## 自检结果（2026-12-10 实测）
 

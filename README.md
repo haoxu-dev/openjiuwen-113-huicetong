@@ -74,7 +74,7 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 
 | `docs/` | 技术方案、系统架构、部署说明 |
 
-| `presentation/` | 13 页答辩 PPTX |
+| `presentation/` | 14 页答辩 PPTX（第 10 页为生态贡献：已合并 PR、三类型资产与现场指标） |
 
 | `补充材料/` | 8 类补充说明：架构图、创意亮点、需求场景、技术可行性、原型示意、数据合规、参考文档、官方评分口径证据对照 |
 
@@ -114,7 +114,7 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 
 
 
-产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。GitCode / GitHub 双 issue 与 Agentic Hub 当前状态由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`；Hub 公开列表当前查不到本插件，材料只写“审核中”，不写“已公开上架完成”。
+产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献 PR #12151（修 issue #3523）已于 2026-12-11 由 openJiuwen-bot 合并进 develop；GitCode / GitHub 双 issue、已合并 PR 与 Agentic Hub 当前状态由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`；Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）2026-12-10 19:35 CST 实测已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`，现场指标 装机5/点赞0/收藏0/浏览1（2026-12-18 02:32 CST 实测））；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）2026-12-10 20:35 CST 实测也已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，现场指标 装机4/点赞0/收藏0/浏览0（2026-12-18 02:32 CST 实测））；合规 MCP 连接器仍审核中，不冒充已上架。
 
 
 
