@@ -83,7 +83,7 @@
 - 详情页：`https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a`
 - 个人中心：`https://agentichub.openjiuwen.com/profile`
 - 页面实测状态（2026-12-10 19:35 CST 只读复核）：`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`plugin_type=skill`、`latest_version=1.0.0`；公开检索 `total=1`
-- 可见性：公开、已进入公开市场并可被公开检索（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1）；现场指标：装机 6、点赞 0、收藏 0、浏览 1（2026-12-18 16:29 CST 实测）（接口原值，不夸大）
+- 可见性：公开、已进入公开市场并可被公开检索（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1）；现场指标：装机 6、点赞 0、收藏 0、浏览 1（2026-12-19 00:44 CST 实测）（接口原值，不夸大）
 
 发布回执原文：「「huicetong-policy-matcher」v1.0.0 成功上传，已进入审核；私有Skill通过后不会进入公开市场，公开Skill通过后将在市场展示。请前往个人中心查看审核状态。（plugin_id：1c09526b10d24e899446635762f5350a）」
 
@@ -116,9 +116,9 @@
 - 可运行入口：`python swarm.py --old examples/snapshot_2024.json --new examples/snapshot_2026.json`（JSON 报告），`--format md` 人读摘要，`--no-review` 走 bind.md 降级，`--check` 内置自测；`policy_core.py` 纯标准库零依赖。
 - 自测：`tests/test_swarm.py` 49/49 PASS（退出码 0），`swarm.py --check` 10/10 OK；示例输出差异 4 条、high 2 条、待办 2 项，均回指 `doc_id#clause_id` 锚点。
 - 复用价值：把"两版政策快照的条款级差异审查"抽成多角色协同 SOP，任何政策/合规类 Agent 都可直接复用；与合规类 SwarmSkill 全站仅 34 个的稀缺缺口对应。
-- 状态更新（2026-12-10 20:35 CST）：该 SwarmSkill 已通过 EGO 现有 GitCode 登录态真实提交到 Agentic Hub 并**已公开上架**，asset_id=`576d6b6989a0445eaf0c1c468b21ad64`，`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `publish_success` / `public`，现场指标装机 5、点赞 0、收藏 0、浏览 0（2026-12-18 16:29 CST 实测），回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）。详见第七节。
+- 状态更新（2026-12-10 20:35 CST）：该 SwarmSkill 已通过 EGO 现有 GitCode 登录态真实提交到 Agentic Hub 并**已公开上架**，asset_id=`576d6b6989a0445eaf0c1c468b21ad64`，`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `publish_success` / `public`，现场指标装机 5、点赞 0、收藏 0、浏览 0（2026-12-19 00:44 CST 实测），回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）。详见第七节。
 
-**状态更新（2026-12-10 20:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`plugin_type=swarmskill`、`latest_version=1.0.0`。即该 SwarmSkill **已在 Agentic Hub 公开上架、可公开检索**。现场指标：装机 5、点赞 0、收藏 0、浏览 0（2026-12-18 16:29 CST 实测）。原始回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/576d6b6989a0445eaf0c1c468b21ad64。合规 MCP 连接器（asset_id=c5ff6fb42a924d2f83b2e35e15f3991a）同期仍 `total=0` 审核中，不冒充已上架。
+**状态更新（2026-12-10 20:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`plugin_type=swarmskill`、`latest_version=1.0.0`。即该 SwarmSkill **已在 Agentic Hub 公开上架、可公开检索**。现场指标：装机 5、点赞 0、收藏 0、浏览 0（2026-12-19 00:44 CST 实测）。原始回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/576d6b6989a0445eaf0c1c468b21ad64。合规 MCP 连接器（asset_id=c5ff6fb42a924d2f83b2e35e15f3991a）同期仍 `total=0` 审核中，不冒充已上架。
 
 ## 五、社区 PR 攻坚材料（补丁已备，待用户账号提交）
 
@@ -155,7 +155,7 @@
 
 合规 MCP 连接器通过 `POST /api/v1/plugins` 提交，HTTP 200，`publish_result=pending_moderation`，**仍为已提交、审核中，不冒充已上架/已通过**。政策匹配 Skill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` → HTTP 200 / total=1 / `APPROVED` / `public`（`docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写））；政策修订 SwarmSkill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` → HTTP 200 / total=1 / `APPROVED` / `public`（`docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写））。
 
-**状态更新（2026-12-10 19:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`latest_version=1.0.0`。即该 Skill **已在 Agentic Hub 公开上架、可公开检索**。现场指标：装机 6、点赞 0、收藏 0、浏览 1（2026-12-18 16:29 CST 实测）。原始回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a。SwarmSkill 已于 20:35 CST 复核为已公开上架（见上）；合规 MCP 连接器同期仍 `total=0` 审核中，不冒充已上架。
+**状态更新（2026-12-10 19:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`latest_version=1.0.0`。即该 Skill **已在 Agentic Hub 公开上架、可公开检索**。现场指标：装机 6、点赞 0、收藏 0、浏览 1（2026-12-19 00:44 CST 实测）。原始回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a。SwarmSkill 已于 20:35 CST 复核为已公开上架（见上）；合规 MCP 连接器同期仍 `total=0` 审核中，不冒充已上架。
 
 ### 2. CLA 已签署（硬门禁已过）
 

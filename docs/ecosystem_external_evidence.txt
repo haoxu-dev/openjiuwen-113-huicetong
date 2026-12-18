@@ -1,5 +1,5 @@
 生态贡献外部证据现场复核（只读 GET，无 Token）
-复核时间 UTC 2026-12-17T18:32:51.529281+00:00
+复核时间 UTC 2026-12-18T16:44:50.039095+00:00
 GitCode API https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/7828 HTTP 200
   state=open issue_state=ACCEPTED title=[Feature] 发布类型切换后应保留已填写元数据与上传文件
   body 含 plugin_id=True 含 Skill 名=True
@@ -12,11 +12,11 @@ GitCode issue(关联) https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/is
 Agentic Hub 列表 https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a HTTP 200
   total=1 items=1
   moderation_status=APPROVED publish_result=publish_success visibility=public publisher_name=TurboBrz latest_version=1.0.0
-  install_count=5 like_count=0 star_count=0 view_count=1
+  install_count=6 like_count=0 star_count=0 view_count=1
 Agentic Hub 列表(SwarmSkill) https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64 HTTP 200
   total=1 items=1
   moderation_status=APPROVED publish_result=publish_success visibility=public publisher_name=TurboBrz plugin_type=swarmskill
-  install_count=4 like_count=0 star_count=0 view_count=0
+  install_count=5 like_count=0 star_count=0 view_count=0
 Agentic Hub 列表(MCP 连接器) https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=c5ff6fb42a924d2f83b2e35e15f3991a HTTP 200
   total=0 items=0 moderation_status=None
 Agentic Hub 详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a HTTP 200
