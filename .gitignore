@@ -1,0 +1,7 @@
+.omc/
+demo/logs/
+demo/.memory/
+logs/
+__pycache__/
+*.pyc
+.memory/
