@@ -9,6 +9,22 @@
 https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
 
 
+同一仓库的 AtomGit 地址：<https://atomgit.com/TurboBrz/openjiuwen-113-huicetong>（两站内容一致，任选其一可匿名访问）
+
+
+## 项目文档（FAQ Q18 对 README 的要求逐项对应）
+
+| 要求 | 位置 |
+|---|---|
+| 作品名称 | 惠策通 · 政策兑现智能体 |
+| 项目介绍 | 本文件「包内目录」；`作品简介与创意说明.md` |
+| 技术架构 | `docs/architecture.md`；架构图 `补充材料/01_系统架构图.png` |
+| 应用场景 | `作品简介与创意说明.md` 第三节；`补充材料/03_需求与场景分析.md` |
+| 依赖清单 | `demo/requirements.txt`；第三方依赖的来源/版本/协议/用途见 `补充材料/06_数据来源与合规说明.md` 1.3 节 |
+| 部署步骤 | `docs/deployment.md`；本文件「一分钟跑起来」 |
+| 快速上手教程 | `cd demo` → `python -m pip install -r requirements.txt` → `python start.py` → 浏览器打开 <http://127.0.0.1:8848/> |
+
+
 
 ## 一分钟跑起来
 
