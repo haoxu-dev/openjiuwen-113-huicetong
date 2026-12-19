@@ -1,5 +1,5 @@
 生态贡献外部证据现场复核（只读 GET，无 Token）
-复核时间 UTC 2026-12-18T16:44:50.039095+00:00
+复核时间 UTC 2026-12-19T06:16:17.611875+00:00
 GitCode API https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/7828 HTTP 200
   state=open issue_state=ACCEPTED title=[Feature] 发布类型切换后应保留已填写元数据与上传文件
   body 含 plugin_id=True 含 Skill 名=True
@@ -9,6 +9,7 @@ GitCode PR https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/pulls/12151 H
   state=merged merged_at=2026-12-11T20:39:05+08:00 merged_by=openJiuwen-bot title=docs(contributing): point GitHub contributors to GitHub entrypoints
 GitCode issue(关联) https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/3523 HTTP 200
   state=open issue_state=ACCEPTED title=[Bug]: GitHub 版贡献指南的贡献入口错误指向 GitCode
+  author=openjiuwen-sync（issue #3523 为社区既有 issue、非本队提出；state=open 即仍开放，未因 PR 合并而关闭）
 Agentic Hub 列表 https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a HTTP 200
   total=1 items=1
   moderation_status=APPROVED publish_result=publish_success visibility=public publisher_name=TurboBrz latest_version=1.0.0
@@ -21,6 +22,6 @@ Agentic Hub 列表(MCP 连接器) https://agentichub.openjiuwen.com/api/v1/plugi
   total=0 items=0 moderation_status=None
 Agentic Hub 详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a HTTP 200
   页面是 SPA 壳=True
-结论：双 issue 为公开、ACCEPTED、开放中；社区 PR #12151 已合并（state=merged）；政策匹配 Skill 已公开上架（APPROVED/public/publish_success/total>=1）；政策修订 SwarmSkill 已公开上架（APPROVED/public/publish_success/total>=1），现场指标按上列原始值如实引用，不夸大装机；合规 MCP 连接器仍审核中（公开列表 total=0）。
+结论：本队提交的双 issue（GitCode #7828 / GitHub #14498）为公开、ACCEPTED、开放中；就社区既有 issue #3523（非本队提出）提交的文档类修复 PR #12151 已合并（state=merged）；政策匹配 Skill 已公开上架（APPROVED/public/publish_success/total>=1）；政策修订 SwarmSkill 已公开上架（APPROVED/public/publish_success/total>=1），现场指标按上列原始值如实引用，不夸大装机；合规 MCP 连接器已提交（回执 pending_moderation）、公开列表 total=0，匿名无法确认审核状态，不计入已上架。
 本文件即本次现场复核的原始回执，由 verify_ecosystem_evidence.py 生成。
 FAILURES: none

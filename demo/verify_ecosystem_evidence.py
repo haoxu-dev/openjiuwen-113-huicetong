@@ -4,7 +4,7 @@
 只认四组可独立打开的事实：
 1. GitCode issue 7828：HTTP 200 / state=open / issue_state=ACCEPTED / 正文含 plugin_id；
 2. GitHub issue 14498：HTTP 200 / state=open / labels 含 status/ACCEPTED；
-3. GitCode PR 12151：HTTP 200 / state=merged / merged_at 非空；其关联 issue 3523 为 ACCEPTED；
+3. GitCode PR 12151（修复社区既有 issue 3523，非本队提出）：HTTP 200 / state=merged / merged_at 非空；issue 3523 为 ACCEPTED（仍开放，报告注明提出者）；
 4. Agentic Hub 政策匹配 Skill 与政策修订 SwarmSkill 按 asset_id 公开检索 total>=1 且
    APPROVED/publish_success/public——如实记录“已公开上架”，但装机等指标按现场值，不夸大；
    合规 MCP 连接器只记录现场状态，不冒充已上架。
@@ -117,6 +117,9 @@ def main() -> int:
         failures.append("GitCode issue 3523 API 不可用或非 JSON")
     else:
         rows.append(f"  state={data.get('state')} issue_state={data.get('issue_state')} title={data.get('title')}")
+        u = data.get("user") or data.get("author") or {}
+        author = u.get("login") if isinstance(u, dict) else (u or data.get("user_name"))
+        rows.append(f"  author={author}（issue #3523 为社区既有 issue、非本队提出；state=open 即仍开放，未因 PR 合并而关闭）")
         if data.get("issue_state") != "ACCEPTED":
             failures.append("GitCode issue #3523 不是 ACCEPTED，需人工重新核对措辞")
 
@@ -193,7 +196,7 @@ def main() -> int:
 
     listed = isinstance(mcp_total, int) and mcp_total >= 1
     mcp_note = ("合规 MCP 连接器已出现在公开列表（total=%s / %s）" % (mcp_total, mcp_status) if listed
-                else "合规 MCP 连接器仍审核中（公开列表 total=%s）" % mcp_total)
+                else "合规 MCP 连接器已提交（回执 pending_moderation）、公开列表 total=%s，匿名无法确认审核状态，不计入已上架" % mcp_total)
     on_shelf = "已公开上架（APPROVED/public/publish_success/total>=1）"
     report = Path(__file__).resolve().parent.parent / "docs" / "ecosystem_external_evidence.txt"
     report.parent.mkdir(parents=True, exist_ok=True)
@@ -201,7 +204,7 @@ def main() -> int:
         "生态贡献外部证据现场复核（只读 GET，无 Token）",
         f"复核时间 UTC {datetime.now(timezone.utc).isoformat()}",
         *rows,
-        "结论：双 issue 为公开、ACCEPTED、开放中；社区 PR #12151 "
+        "结论：本队提交的双 issue（GitCode #7828 / GitHub #14498）为公开、ACCEPTED、开放中；就社区既有 issue #3523（非本队提出）提交的文档类修复 PR #12151 "
         + ("已合并（state=merged）" if pr_merged else "未处于 merged 状态")
         + "；政策匹配 Skill " + (on_shelf if hub_ok else "未满足公开上架条件，需人工复核")
         + "；政策修订 SwarmSkill " + (on_shelf if swarm_ok else "未满足公开上架条件，需人工复核")
