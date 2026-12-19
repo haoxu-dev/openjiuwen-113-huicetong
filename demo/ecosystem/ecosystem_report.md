@@ -124,7 +124,8 @@
 
 - `补充材料/证据_生态PR攻坚_skillhub306_补丁.patch`：针对 `openJiuwen-ai/skillhub#306`（GitCode `#305`，数字下划线登录名被 PyYAML 当整数）的标准 git format-patch 补丁，含前端 `forceQuotes` 单行修复 + 回归测试。
 - 状态更新（2026-12-10）：CLA 已确认签署（bot 在新 PR 自动评论 `openJiuwen-cla/yes`）；#306 专用补丁仍未单独提 PR，但已用同账号对 `jiuwenswarm#3523` 提交真 PR #12151（见第七节）。#306 补丁仍是"已备材料、未提 PR"，不冒充已合并。
-- 状态更新（2026-12-18 02:32 CST 只读复核）：PR #12151 已合并；issue #3523 已 ACCEPTED、截至 2026-12-19 仍开放（见第七节第 3 小节）；该问题已由其他贡献者的修复 PR `https://github.com/openJiuwen-ai/skillhub/pull/320`（配对 GitCode !355，2026-12-10 开启，GitCode #305 实测 `state=open`）处理中（GitHub #320 截至 2026-12-19 仍开放、未合并），我方补丁保留作参考材料。
+- 状态更新（2026-12-18 02:32 CST 只读复核）：PR #12151 已合并；issue #3523 已 ACCEPTED、截至 2026-12-19 仍开放（见第七节第 3 小节）；该问题已由其他贡献者的修复 PR `https://github.com/openJiuwen-ai/skillhub/pull/320`（配对 GitCode !355，2026-12-10 开启）处理。
+- 状态更新（2026-12-19 晚只读复核，GitHub API）：该 PR #320 已合并（`merged=true`，`merged_at=2026-12-19T08:10:40Z`），skillhub#306 这一问题由社区先行修复；我方针对同一问题的补丁未单独提交 PR，保留作参考材料，不计入本队贡献。
 
 
 ## 六、第三类型可复用资产：政策合规 MCP 连接器（可运行原型，待平台发布）

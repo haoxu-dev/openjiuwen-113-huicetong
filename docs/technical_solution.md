@@ -70,7 +70,7 @@
 
 - `python accept.py`：229 项断言全过（HTTP 状态、锚点逐字、金额算式、门槛抽取、默认路径规划与交叉复核、无端点深度分析、真并发隔离）。
 
-- `python selftest*.py`：分层自测（记忆层 8 项、盯窗 11 项）。
+- `python selftest*.py`：分层自测（记忆层：事实层 7 项 / 条款层 12 锚点 / 经验层 1 条；盯窗与经验回写 25 项；官方 `LongTermMemory` 经验层自检），全部通过。
 
 - `/api/runtime`：实测返回 `{"active":"openjiuwen.Workflow","sdk_version":"0.1.21","error":"","concurrency":{"max_inflight":10}}`。
 
