@@ -1,0 +1,169 @@
+{
+  "submitted_at": "2026-12-21",
+  "publisher": "TurboBrz",
+  "hub_profile_total_records": 23,
+  "new_assets": [
+    {
+      "name": "huicetong-policy-article-lookup",
+      "type": "skill",
+      "display_name": "惠策通·政策原文条款检索",
+      "plugin_id": "efcc5c0f70cf40bf8ad316a19fc2a24d",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-enterprise-profile-extractor",
+      "type": "skill",
+      "display_name": "惠策通·企业画像抽取",
+      "plugin_id": "b4902a95f85d40be932e8fa5f6d6fdf2",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-material-checklist",
+      "type": "skill",
+      "display_name": "惠策通·申报材料清单生成",
+      "plugin_id": "05c7d69081fa4fa1b2e3ba22a3ad00a0",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-policy-change-diff",
+      "type": "skill",
+      "display_name": "惠策通·政策文本变更比对",
+      "plugin_id": "046af871c5424712a6c79f3a99075886",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-policy-citation-auditor",
+      "type": "skill",
+      "display_name": "惠策通·回答引用审计",
+      "plugin_id": "f42da7b72ab6416d81b4d91ec017385e",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-tax-incentive-calculator",
+      "type": "skill",
+      "display_name": "惠策通·税费优惠金额测算",
+      "plugin_id": "d393b2bd21ff415ca53c3de5fa42a6bd",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-policy-application-swarm",
+      "type": "swarmskill",
+      "display_name": "惠策通·政策申报清单专家团",
+      "plugin_id": "1f47229640064ef2a822a210d611903f",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-tax-risk-review-swarm",
+      "type": "swarmskill",
+      "display_name": "惠策通·税费优惠风险复核专家团",
+      "plugin_id": "335eeb7623714f0ab2188e670a9478a6",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-application-material-coach",
+      "type": "expert",
+      "display_name": "惠策通·申报材料整理教练",
+      "plugin_id": "1fb70cf3bded4b948db1f2fbd4e2c5b4",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-park-policy-desk",
+      "type": "expert",
+      "display_name": "惠策通·园区政策咨询员",
+      "plugin_id": "4346fe0a7a1a445d88f4df10bdef1bf1",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-policy-answer-auditor",
+      "type": "expert",
+      "display_name": "惠策通·政策回答审校员",
+      "plugin_id": "8167a6ffb91e4b858cd48817a8f501a4",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-rd-super-deduction-advisor",
+      "type": "expert",
+      "display_name": "惠策通·研发费用加计扣除顾问",
+      "plugin_id": "8b94f303041b4efa85daf158999070f1",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-six-taxes-two-fees-advisor",
+      "type": "expert",
+      "display_name": "惠策通·六税两费减半顾问",
+      "plugin_id": "368b8aa9fea043aab9fc1f498bb6bae6",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-small-profit-tax-advisor",
+      "type": "expert",
+      "display_name": "惠策通·小型微利企业所得税优惠顾问",
+      "plugin_id": "5b5eaf6b33304c63964242318d44d661",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-specialized-sme-advisor",
+      "type": "expert",
+      "display_name": "惠策通·专精特新中小企业认定顾问",
+      "plugin_id": "637e7aa7ba394360b576d62838af29b6",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-vat-small-scale-advisor",
+      "type": "expert",
+      "display_name": "惠策通·增值税小规模纳税人减免顾问",
+      "plugin_id": "ba2852049fc74075a36fc8b061c58b1f",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-application-material-team",
+      "type": "expert_group",
+      "display_name": "惠策通·申报材料整理专家团",
+      "plugin_id": "57f4ce0f384b403a96563e2057068510",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    },
+    {
+      "name": "huicetong-tax-incentive-review-team",
+      "type": "expert_group",
+      "display_name": "惠策通·税费优惠适用性审阅专家团",
+      "plugin_id": "5ca0b9258e194b2e94827931955d8c10",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed."
+    }
+  ]
+}

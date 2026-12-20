@@ -27,6 +27,8 @@ Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validatio
 专家资产（审核中）：`huicetong-policy-advisor`（惠策通·政策申报核对专家）v1.0.0，plugin_id `763e6f4a63de4679b2ac9899457ee7c9`；`agentichub validate` 通过，2026-12-20 18:5x 提交，个人中心实读「审核中 · 公开」（公开接口 total=0，通过前不计入已上架）。
 专家团资产（审核中）：`huicetong-policy-team`（惠策通·政策申报核对专家团）v1.0.0，plugin_id `f6a7dc14b0bf4598919996120b66c29c`；`agentichub validate` 通过，2026-12-20 20:59 提交，个人中心实读「审核中 · 公开」（公开接口 total=0，通过前不计入已上架）；4 个角色（巡库 / 画像匹配 / 材料草稿 / 合规复核）+ 配套 `huicetong-policy-matcher` Skill。
 
+批量新增（2026-12-21，18 件，均审核中 · 公开）：6 个 Skill（`huicetong-policy-article-lookup`、`huicetong-enterprise-profile-extractor`、`huicetong-material-checklist`、`huicetong-policy-change-diff`、`huicetong-policy-citation-auditor`、`huicetong-tax-incentive-calculator`）、2 个 SwarmSkill（`huicetong-policy-application-swarm`、`huicetong-tax-risk-review-swarm`）、8 个专家（`huicetong-small-profit-tax-advisor` 等 8 个细分领域顾问）、2 个专家团（`huicetong-application-material-team`、`huicetong-tax-incentive-review-team`）；全部 `agentichub validate` 通过并各自 selftest 通过。个人中心共 23 条记录；清单/plugin_id 见 `docs/ecosystem_new_assets_20261221.json`。
+
 ## 可复现的发布前准备
 
 ```bash
