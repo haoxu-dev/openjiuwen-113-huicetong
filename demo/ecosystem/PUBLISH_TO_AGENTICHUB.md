@@ -22,7 +22,9 @@ Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validatio
 
 社区贡献：发布过程中发现的「切换发布类型清空表单」问题已作为 feature issue 提交至 `https://gitcode.com/openJiuwen/jiuwenswarm/issues/7828`（GitCode API 实测 `state=open`、`issue_state=ACCEPTED`，已受理并指派维护者 zhaohengfei，issue 仍开放；截至 2026-12-19 尚无修复 PR；2026-12-20 已提交修复 PR：`https://gitcode.com/openJiuwen/skillhub/pull/381`（GitHub 镜像 `https://github.com/openJiuwen-ai/skillhub/pull/364`），状态 open、待审），未写成已合并。
 社区 PR：就社区既有 issue #3523（提出者非本队）提交的修复 PR `https://gitcode.com/openJiuwen/jiuwenswarm/pull/12151`（1 个文件 +7/−7，文档类改动）已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。
-在审修复 PR：`https://gitcode.com/openJiuwen/skillhub/pull/381` = GitHub `https://github.com/openJiuwen-ai/skillhub/pull/364`（2026-12-20 提交，分支 fix/publish-keep-form-on-type-switch，提交 0541a3e；open、待审，未合并）。
+在审修复 PR：`https://gitcode.com/openJiuwen/skillhub/pull/381` = GitHub `https://github.com/openJiuwen-ai/skillhub/pull/364`（2026-12-20 提交，分支 fix/publish-keep-form-on-type-switch，首版 0541a3e、按 AI 评审意见修订 17176dd；open、待审，未合并）。
+在审修复 PR（2）：`https://gitcode.com/openJiuwen/skillhub/pull/382` = GitHub `https://github.com/openJiuwen-ai/skillhub/pull/365`（2026-12-20 提交，分支 fix/skill-frontmatter-duplicate-role-ids，提交 724d7cc；修复服务端重复角色 id 校验；bot 审查未发现问题；open、待审，未合并）。
+专家资产（审核中）：`huicetong-policy-advisor`（惠策通·政策申报核对专家）v1.0.0，plugin_id `763e6f4a63de4679b2ac9899457ee7c9`；`agentichub validate` 通过，2026-12-20 18:5x 提交，个人中心实读「审核中 · 公开」（公开接口 total=0，通过前不计入已上架）。
 
 ## 可复现的发布前准备
 

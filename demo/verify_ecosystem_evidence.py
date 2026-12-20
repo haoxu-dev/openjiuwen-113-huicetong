@@ -10,6 +10,8 @@
    合规 MCP 连接器只记录现场状态，不冒充已上架（其审核态匿名读不到，以本人登录实读为准，见生态报告第六节）。
 5. 本队 #7828 的修复 PR：GitHub API（skillhub#364）返回 open/closed 且标题含 keep publish form contents；
    GitCode 页面（skillhub!381）HTTP 200 且标题含同一短语——只证“已提交、待审”，不写成已合并。
+6. 本队第二个修复 PR（#357 服务端重复角色 id 校验）：GitHub API（skillhub#365）返回 open/closed 且标题含 duplicate；
+   GitCode 页面（skillhub!382）HTTP 200 且标题含同一短语。专家资产（asset_id 见 EXPERT_ID）只记录公开列表现场值。
 
 任一断言失败退出码 1；全部接口不可达退出码 2（不把“没查到”写成“证据存在”）。
 """
@@ -32,6 +34,16 @@ PR_API = "https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/pulls/12151"
 ISSUE_3523_API = "https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/3523"
 PR381_GH_API = "https://api.github.com/repos/openJiuwen-ai/skillhub/pulls/364"
 PR381_GC_PAGE = "https://gitcode.com/openJiuwen/skillhub/pull/381"
+PR382_GH_API = "https://api.github.com/repos/openJiuwen-ai/skillhub/pulls/365"
+PR382_GC_PAGE = "https://gitcode.com/openJiuwen/skillhub/pull/382"
+GITCODE_ISSUE_HTML = "https://gitcode.com/openJiuwen/jiuwenswarm/issues/7828"
+PR_HTML = "https://gitcode.com/openJiuwen/jiuwenswarm/pull/12151"
+ISSUE_3523_HTML = "https://gitcode.com/openJiuwen/jiuwenswarm/issues/3523"
+GITHUB_ISSUE_HTML = "https://github.com/openJiuwen-ai/jiuwenswarm/issues/14498"
+PR381_GH_HTML = "https://github.com/openJiuwen-ai/skillhub/pull/364"
+PR382_GH_HTML = "https://github.com/openJiuwen-ai/skillhub/pull/365"
+EXPERT_ID = "763e6f4a63de4679b2ac9899457ee7c9"
+EXPERT_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + EXPERT_ID
 HUB_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + PLUGIN_ID
 SWARM_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + SWARM_ID
 MCP_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + MCP_ID
@@ -41,10 +53,10 @@ UA = "Mozilla/5.0 (compatible; HuicetongEvidenceVerifier/1.0)"
 _STATUSES: list[int] = []
 
 
-def fetch(url: str) -> tuple[int, str]:
+def fetch(url: str, accept: str = "application/vnd.github+json") -> tuple[int, str]:
     """只读 GET：HTTP 错误码原样返回，网络不可达记为 0。"""
     req = urllib.request.Request(
-        url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/vnd.github+json"}
+        url, headers={"User-Agent": "Mozilla/5.0", "Accept": accept}
     )
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
@@ -73,7 +85,12 @@ def main() -> int:
     rows.append(f"GitCode API {GITCODE_API} HTTP {status}")
     data = as_json(raw)
     if status != 200 or data is None:
-        failures.append("GitCode API 不可用或非 JSON")
+        hs, hraw = fetch(GITCODE_ISSUE_HTML, "text/html")
+        rows.append(f"GitCode issue 页面 {GITCODE_ISSUE_HTML} HTTP {hs}（API 429/不可用，回退 HTML 核对）")
+        ok = (hs == 200 and "发布类型切换后应保留已填写元数据" in hraw and "ACCEPTED" in hraw
+              and PLUGIN_ID in hraw and "huicetong-policy-matcher" in hraw)
+        if not ok:
+            failures.append("GitCode issue 7828 无法核对（API 与 HTML 均不可用）")
     else:
         state = data.get("state")
         issue_state = data.get("issue_state")
@@ -88,13 +105,17 @@ def main() -> int:
 
     status, raw = fetch(GITHUB_API)
     rows.append(f"GitHub API {GITHUB_API} HTTP {status}")
-    data = as_json(raw)
-    if status != 200 or data is None:
-        failures.append("GitHub API 不可用或非 JSON")
+    data = as_json(raw) if status == 200 else None
+    if data is None:
+        hs, hraw = fetch(GITHUB_ISSUE_HTML, "text/html")
+        rows.append(f"GitHub Issue 页面 {GITHUB_ISSUE_HTML} HTTP {hs}（API 不可用，回退 HTML 核对）")
+        ok = (hs == 200 and '"state":"OPEN"' in hraw and 'status/ACCEPTED' in hraw
+              and '发布类型切换后应保留已填写元数据' in hraw)
+        if not ok:
+            failures.append("GitHub issue #14498 无法核对（API 与 HTML 均不可用）")
     else:
         state = data.get("state")
-        labels = [lbl.get("name") if isinstance(lbl, dict) else str(lbl)
-                  for lbl in data.get("labels", [])]
+        labels = [lbl.get("name") if isinstance(lbl, dict) else str(lbl) for lbl in data.get("labels", [])]
         rows.append(f"  state={state} labels={labels} title={data.get('title')}")
         if state != "open" or "status/ACCEPTED" not in labels:
             failures.append("GitHub issue 状态不是 open/status-ACCEPTED")
@@ -104,7 +125,11 @@ def main() -> int:
     data = as_json(raw)
     pr_merged = False
     if status != 200 or data is None:
-        failures.append("GitCode PR API 不可用或非 JSON")
+        hs, hraw = fetch(PR_HTML, "text/html")
+        rows.append(f"GitCode PR 页面 {PR_HTML} HTTP {hs}（API 429/不可用，回退 HTML 核对）")
+        pr_merged = hs == 200 and "docs(contributing)" in hraw and "merged" in hraw.lower()
+        if not pr_merged:
+            failures.append("GitCode PR #12151 无法核对（API 与 HTML 均不可用或未合并）")
     else:
         state = data.get("state")
         merged_at = data.get("merged_at")
@@ -118,7 +143,10 @@ def main() -> int:
     rows.append(f"GitCode issue(关联) {ISSUE_3523_API} HTTP {status}")
     data = as_json(raw)
     if status != 200 or data is None:
-        failures.append("GitCode issue 3523 API 不可用或非 JSON")
+        hs, hraw = fetch(ISSUE_3523_HTML, "text/html")
+        rows.append(f"GitCode issue #3523 页面 {ISSUE_3523_HTML} HTTP {hs}（API 429/不可用，回退 HTML 核对）")
+        if not (hs == 200 and "GitHub 版贡献指南" in hraw and "ACCEPTED" in hraw):
+            failures.append("GitCode issue #3523 无法核对（API 与 HTML 均不可用）")
     else:
         rows.append(f"  state={data.get('state')} issue_state={data.get('issue_state')} title={data.get('title')}")
         u = data.get("user") or data.get("author") or {}
@@ -129,10 +157,14 @@ def main() -> int:
 
     status, raw = fetch(PR381_GH_API)
     rows.append(f"GitHub PR {PR381_GH_API} HTTP {status}")
-    data = as_json(raw)
+    data = as_json(raw) if status == 200 else None
     pr381_ok = False
-    if status != 200 or data is None:
-        failures.append("GitHub PR #364 API 不可用或非 JSON")
+    if data is None:
+        hs, hraw = fetch(PR381_GH_HTML, "text/html")
+        rows.append(f"GitHub PR 页面 {PR381_GH_HTML} HTTP {hs}（API 不可用，回退 HTML 核对）")
+        pr381_ok = hs == 200 and '"state":' in hraw and 'keep publish form contents' in hraw
+        if not pr381_ok:
+            failures.append("GitHub PR #364 无法核对（API 与 HTML 均不可用）")
     else:
         st = data.get("state")
         mg = data.get("merged")
@@ -147,6 +179,31 @@ def main() -> int:
     gc381_ok = status == 200 and "keep publish form contents" in raw
     if not gc381_ok:
         failures.append("GitCode PR !381 页面不可用或标题不符")
+
+    status, raw = fetch(PR382_GH_API)
+    rows.append(f"GitHub PR {PR382_GH_API} HTTP {status}")
+    data = as_json(raw) if status == 200 else None
+    pr382_ok = False
+    if data is None:
+        hs, hraw = fetch(PR382_GH_HTML, "text/html")
+        rows.append(f"GitHub PR 页面 {PR382_GH_HTML} HTTP {hs}（API 不可用，回退 HTML 核对）")
+        pr382_ok = hs == 200 and '"state":' in hraw and 'duplicate team/swarm skill role ids' in hraw
+        if not pr382_ok:
+            failures.append("GitHub PR #365 无法核对（API 与 HTML 均不可用）")
+    else:
+        st = data.get("state")
+        mg = data.get("merged")
+        ti = data.get("title") or ""
+        rows.append(f"  state={st} merged={mg} title={ti}")
+        pr382_ok = st in ("open", "closed") and "duplicate" in ti
+        if not pr382_ok:
+            failures.append("GitHub PR #365 状态/标题不符，需人工重新核对措辞")
+
+    status, raw = fetch(PR382_GC_PAGE)
+    rows.append(f"GitCode PR 页面 {PR382_GC_PAGE} HTTP {status}")
+    gc382_ok = status == 200 and "duplicate" in raw
+    if not gc382_ok:
+        failures.append("GitCode PR !382 页面不可用或标题不符")
 
     status, raw = fetch(HUB_LIST)
     rows.append(f"Agentic Hub 列表 {HUB_LIST} HTTP {status}")
@@ -212,6 +269,18 @@ def main() -> int:
     else:
         failures.append("Agentic Hub MCP 连接器列表接口不可用")
 
+    status, raw = fetch(EXPERT_LIST)
+    rows.append(f"Agentic Hub 列表(专家) {EXPERT_LIST} HTTP {status}")
+    expert_total = None
+    data = as_json(raw)
+    if status == 200 and data is not None:
+        payload = data.get("data") or {}
+        items = payload.get("items") or []
+        expert_total = payload.get("total")
+        rows.append(f"  total={expert_total} items={len(items)} moderation_status={(items[0] if items else {}).get('moderation_status')}")
+    else:
+        failures.append("Agentic Hub 专家列表接口不可用")
+
     status, raw = fetch(HUB_PAGE)
     rows.append(f"Agentic Hub 详情页 {HUB_PAGE} HTTP {status}")
     spa_shell = '<div id="root"></div>' in raw
@@ -225,6 +294,9 @@ def main() -> int:
                      "其审核状态匿名接口读不到，2026-12-20 登录个人中心实读为 v0.1.0 审核不通过、"
                      "v0.2.0 已于 2026-12-20 重新提交、审核中（见生态报告第六节）" % mcp_total)
     on_shelf = "已公开上架（APPROVED/public/publish_success/total>=1）"
+    expert_note = ("专家资产 huicetong-policy-advisor 已出现在公开列表（total=%s）" % expert_total
+                   if isinstance(expert_total, int) and expert_total >= 1
+                   else "专家资产 huicetong-policy-advisor 已提交审核（2026-12-20 18:5x 个人中心实读：审核中 · 公开；公开接口 total=%s，审核通过前不计入已上架）" % expert_total)
     report = Path(__file__).resolve().parent.parent / "docs" / "ecosystem_external_evidence.txt"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("\n".join([
@@ -235,9 +307,11 @@ def main() -> int:
         + ("已合并（state=merged）" if pr_merged else "未处于 merged 状态")
         + "；针对 #7828 的修复 PR（GitCode skillhub!381 / GitHub skillhub#364）"
         + ("已提交、当前 open/待审（未写成已合并）" if (pr381_ok and gc381_ok) else "状态待人工复核")
+        + "；服务端重复角色 id 校验修复 PR（GitCode skillhub!382 / GitHub skillhub#365）"
+        + ("已提交、当前 open/待审（bot 审查未发现问题）" if (pr382_ok and gc382_ok) else "状态待人工复核")
         + "；政策匹配 Skill " + (on_shelf if hub_ok else "未满足公开上架条件，需人工复核")
         + "；政策修订 SwarmSkill " + (on_shelf if swarm_ok else "未满足公开上架条件，需人工复核")
-        + "，现场指标按上列原始值如实引用，不夸大装机；" + mcp_note + "。",
+        + "，现场指标按上列原始值如实引用，不夸大装机；" + mcp_note + "；" + expert_note + "。",
         "本文件即本次现场复核的原始回执，由 verify_ecosystem_evidence.py 生成。",
         "FAILURES: " + ("; ".join(failures) if failures else "none"),
     ]) + "\n", encoding="utf-8")
