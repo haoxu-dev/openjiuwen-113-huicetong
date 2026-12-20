@@ -1,11 +1,11 @@
 name: policy-compliance-document-gateway
-version: 0.1.0
+version: 0.2.0
 display_name: Policy & Compliance Document Gateway
-description: Local MCP connector for policy and compliance document retrieval. Searches bundled public policy corpora by keyword, extracts numeric thresholds and evidence anchors, and resolves source URLs without network calls. Reusable by any Agent or workflow that needs traceable policy evidence.
+description: 'Local stdio MCP connector for policy and compliance document retrieval. Searches bundled public policy corpora by keyword, extracts numeric thresholds and evidence anchors, and resolves source URLs without network calls. Software requirement: uv on PATH (the server is started with uv run); no third-party Python packages. Reusable by any Agent or workflow that needs traceable policy evidence.'
 runtime:
   type: agent-mcp
 metadata:
-  author: OpenJiuwen-Competition-Team
+  author: TurboBrz
   tags:
   - compliance
   - policy

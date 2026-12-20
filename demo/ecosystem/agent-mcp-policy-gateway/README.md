@@ -8,6 +8,18 @@ document URL plus a line anchor.
 It is deliberately independent of the HuiceTong application: no project-specific
 classes, no model endpoint, no network calls, and no private data.
 
+## Software requirements
+
+| Requirement | Notes |
+|---|---|
+| **uv** on `PATH` | The connector is started with `uv run` (see `mcp.json`), so a host only needs `uv`; it does not depend on whatever `python3` happens to be installed. Install: <https://docs.astral.sh/uv/getting-started/installation/> |
+| Python 3.10 or newer | `uv run` finds or downloads a suitable interpreter automatically; no manual Python setup is required |
+| No third-party Python packages | The server only uses the Python standard library, so the first start needs no package installation and works offline |
+
+The server speaks line-delimited JSON-RPC on stdin/stdout and always uses UTF-8 for
+both directions, so it behaves the same on hosts whose system locale is not UTF-8
+(for example a Chinese Windows machine using GBK).
+
 ## Why this asset type
 
 Agentic Hub category totals on 2026-12-10 (`GET /api/v1/plugins/category-totals`,
@@ -23,7 +35,7 @@ policy-compliance-document-gateway/   # root handed to agentichub
   README.md
   policy-compliance-document-gateway/
     manifest.json                     # package_type: mcp, integration.type: stdio-mcp
-    mcp.json                          # mcpServers entry pointing to the stdio server
+    mcp.json                          # mcpServers entry: uv run --no-project -- python -m ...
     README.md
     policy_compliance_gateway/
       __init__.py
@@ -42,11 +54,11 @@ policy-compliance-document-gateway/   # root handed to agentichub
 
 ```bash
 cd policy-compliance-document-gateway/policy-compliance-document-gateway
-python3 -m policy_compliance_gateway.server
+uv run --no-project -- python -m policy_compliance_gateway.server
 ```
 
-The process speaks line-delimited JSON-RPC on stdin/stdout. To point it at another
-corpus, set `POLICY_CORPUS_PATH` to a JSON file shaped like `corpus.json`.
+To point it at another corpus, set `POLICY_CORPUS_PATH` to a JSON file shaped like
+`corpus.json`.
 
 ## MCP tools
 
@@ -108,8 +120,9 @@ agentichub validate ./policy-compliance-document-gateway
 agentichub pack ./policy-compliance-document-gateway -o ./dist
 ```
 
-The connector's own protocol smoke test (no third-party dependency):
+The connector's own protocol tests (no third-party dependency; they cover both a
+normal environment and one without `PYTHONUTF8` / `PYTHONIOENCODING`):
 
 ```bash
-python3 -m unittest discover -s policy_compliance_gateway -p 'test_*.py'
+uv run --no-project -- python -m unittest discover -s policy_compliance_gateway -p 'test_*.py'
 ```

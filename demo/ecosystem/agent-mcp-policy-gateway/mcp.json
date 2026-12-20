@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "policy-compliance-document-gateway": {
-      "command": "python3",
-      "args": ["-m", "policy_compliance_gateway.server"]
+      "command": "uv",
+      "args": ["run", "--no-project", "--", "python", "-m", "policy_compliance_gateway.server"]
     }
   }
 }

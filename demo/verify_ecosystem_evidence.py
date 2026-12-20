@@ -7,7 +7,7 @@
 3. GitCode PR 12151（修复社区既有 issue 3523，非本队提出）：HTTP 200 / state=merged / merged_at 非空；issue 3523 为 ACCEPTED（仍开放，报告注明提出者）；
 4. Agentic Hub 政策匹配 Skill 与政策修订 SwarmSkill 按 asset_id 公开检索 total>=1 且
    APPROVED/publish_success/public——如实记录“已公开上架”，但装机等指标按现场值，不夸大；
-   合规 MCP 连接器只记录现场状态，不冒充已上架。
+   合规 MCP 连接器只记录现场状态，不冒充已上架（其审核态匿名读不到，以本人登录实读为准，见生态报告第六节）。
 
 任一断言失败退出码 1；全部接口不可达退出码 2（不把“没查到”写成“证据存在”）。
 """
@@ -196,7 +196,9 @@ def main() -> int:
 
     listed = isinstance(mcp_total, int) and mcp_total >= 1
     mcp_note = ("合规 MCP 连接器已出现在公开列表（total=%s / %s）" % (mcp_total, mcp_status) if listed
-                else "合规 MCP 连接器已提交（回执 pending_moderation）、公开列表 total=%s，匿名无法确认审核状态，不计入已上架" % mcp_total)
+                else "合规 MCP 连接器未出现在公开列表（total=%s），不计入已上架；"
+                     "其审核状态匿名接口读不到，2026-12-20 登录个人中心实读为 v0.1.0 审核不通过、"
+                     "v0.2.0 已按驳回意见修订尚未重提（见生态报告第六节）" % mcp_total)
     on_shelf = "已公开上架（APPROVED/public/publish_success/total>=1）"
     report = Path(__file__).resolve().parent.parent / "docs" / "ecosystem_external_evidence.txt"
     report.parent.mkdir(parents=True, exist_ok=True)

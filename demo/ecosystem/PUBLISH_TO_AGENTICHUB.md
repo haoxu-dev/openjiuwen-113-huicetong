@@ -41,5 +41,5 @@ agentichub pack ./jiuwenswarm_skill/huicetong-policy-matcher -o ./ecosystem/dist
 ## 备注
 
 - 提交包中保留 CLI 校验结果、打包产物与个人中心详情页证据，足以核验真实发布链路。
-- 公开检索接口：https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a（HTTP 200 / total=1 / moderation_status=APPROVED）；详情页：https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a。政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）2026-12-10 20:35 CST 实测也已公开上架（total=1 / APPROVED / public）；合规 MCP 连接器已提交（回执 pending_moderation），截至 2026-12-19 公开接口查不到、审核状态未确认，不冒充已上架。
+- 公开检索接口：https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a（HTTP 200 / total=1 / moderation_status=APPROVED）；详情页：https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a。政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）2026-12-10 20:35 CST 实测也已公开上架（total=1 / APPROVED / public）；合规 MCP 连接器v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 尚未提交到 Hub，不计入已上架资产。
 - 本仓库不含任何账号 Token 或私有凭证；登录态仅在浏览器会话中使用。

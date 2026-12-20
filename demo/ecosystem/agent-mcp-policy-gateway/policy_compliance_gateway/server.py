@@ -16,6 +16,7 @@ Supported methods:
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -25,7 +26,7 @@ from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "policy-compliance-document-gateway"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "0.2.0"
 
 THRESHOLD_PATTERN = re.compile(
     r"(?P<number>\d+(?:\.\d+)?)\s*"
@@ -245,13 +246,33 @@ def dispatch(method: str, params: dict[str, Any] | None) -> dict[str, Any]:
     raise ValueError(f"unknown method: {method}")
 
 
+_OUT: io.TextIOBase | None = None
+
+
 def _write(message: dict[str, Any]) -> None:
-    sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
+    # Always emit UTF-8 regardless of the host locale; see _utf8_streams().
+    out = _OUT if _OUT is not None else sys.stdout
+    out.write(json.dumps(message, ensure_ascii=False) + "\n")
+    out.flush()
+
+
+def _utf8_streams() -> tuple[io.TextIOBase, io.TextIOBase]:
+    """Wrap the binary stdin/stdout as UTF-8 text.
+
+    Without this the streams follow the host locale (for example GBK on a
+    Chinese Windows machine that has no PYTHONUTF8 / PYTHONIOENCODING set),
+    and any Chinese policy text breaks the JSON round trip.
+    """
+    stdin = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="strict", newline="")
+    stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="strict", newline="")
+    return stdin, stdout
 
 
 def main() -> int:
-    for raw in sys.stdin:
+    global _OUT
+    stdin, stdout = _utf8_streams()
+    _OUT = stdout
+    for raw in stdin:
         line = raw.strip()
         if not line:
             continue
