@@ -2,7 +2,7 @@
 
 公开源码仓：`https://gitcode.com/TurboBrz/openjiuwen-113-huicetong`
 
-以下 22 条来自公开仓库 `git log --pretty=format:"%H  %aI  %s"`（2026-12-20 导出，截至提交 `801bef1` / v8），按时间升序排列，未倒填、未改时间；本包定版后新增的提交，以仓库现场 `git log` 输出为准：
+以下 24 条来自公开仓库 `git log --pretty=format:"%H  %aI  %s"`（2026-12-20 导出，截至提交 `4947c2c` / v21.15），按时间升序排列，未倒填、未改时间；本包定版后新增的提交，以仓库现场 `git log` 输出为准：
 
 ```text
 c4f326bfa7986f332b2e434eb9e9f8f1f56a9f73  2026-12-05T16:37:23+08:00  Initial import of Huicetong openJiuwen demo sources
@@ -27,8 +27,10 @@ ec9ef0b19f5a1538a80a439cc27a8c48d6440977  2026-12-19T10:25:47+08:00  v21.12.1: �
 69102118f74a016858590d342260ed6db37b5f60  2026-12-20T00:24:10+08:00  v21.13: sync facts before submission - official CLI repack of Skill (24 files, 229 assertions), full 19-commit history, PPT adds team slide (15 pages), #320 merged status, selftest counts to measured values, stale wording fixes
 9bd3c4c413995671bbc0c0863a70fca23f26741d  2026-12-20T00:54:14+08:00  v21.14: PPT second pass (team slide matches house style, slide 10 links PR/issue), README adds FAQ Q18 doc index + AtomGit mirror
 801bef1df8fd45f563d64a965fb7431f7f956458  2026-12-20T10:12:31+08:00  v8: MCP 连接器 v0.2.0 按驳回意见修订并同步包内措辞；PPT 第 10 页边界句更新
+e91eb92ea4aa23890506b6d09ca9c90089a391e5  2026-12-20T10:19:47+08:00  v8.1: 刷新提交历史口径到 22 条（截至 801bef1）；开发日志 2.2 节、06 合规说明、提交说明同步
+4947c2c22f9179ea839c885afd4d36d3639edbe3  2026-12-20T10:21:20+08:00  v21.15: 提交说明版本号对齐最终包（含 v8.1 提交历史刷新）
 ```
 
-短哈希依次为 c4f326b / 894ba7a / b04017d / 290db50 / 0ae736f / d65e197 / ea3c283 / 0ce09e8 / f6383dd / 9004768 / 9e0e45b / 90ed29e / a3fe9aa / 5b9498d / e6d43eb / 85fbf82 / 5105889 / ec9ef0b / 15a6cc8 / 6910211 / 9bd3c4c / 801bef1。
+短哈希依次为 c4f326b / 894ba7a / b04017d / 290db50 / 0ae736f / d65e197 / ea3c283 / 0ce09e8 / f6383dd / 9004768 / 9e0e45b / 90ed29e / a3fe9aa / 5b9498d / e6d43eb / 85fbf82 / 5105889 / ec9ef0b / 15a6cc8 / 6910211 / 9bd3c4c / 801bef1 / e91eb92 / 4947c2c。
 
-2026-12-05 当天 7 条：最早三条（c4f326b / 894ba7a / b04017d）对应「首次把可运行原型与全部源码归档为公开仓 → 同步提交材料、答辩 PPT 与真实发布回执 → 清掉本地 Agent 状态后定版」，同日其余 4 条（290db50 / 0ae736f / d65e197 / ea3c283）是评审整改与定版。其后 15 条（2026-12-10 至 2026-12-20）是晋级复赛后 DEMO 阶段的历次定版提交，其中 14 条提交标题带版本号 v21.1 → v21.14（版本号取自提交标题，非连续编号），最后 1 条为 v8 定版提交。更早的磁盘迭代记录见 `开发日志-原创性举证.md` 2.1 节，未倒填进提交历史。完整历史以仓库现场 `git log` 输出为准。
+2026-12-05 当天 7 条：最早三条（c4f326b / 894ba7a / b04017d）对应「首次把可运行原型与全部源码归档为公开仓 → 同步提交材料、答辩 PPT 与真实发布回执 → 清掉本地 Agent 状态后定版」，同日其余 4 条（290db50 / 0ae736f / d65e197 / ea3c283）是评审整改与定版。其后 17 条（2026-12-10 至 2026-12-20）是晋级复赛后 DEMO 阶段的历次定版提交，其中 15 条提交标题带版本号 v21.1 → v21.15（版本号取自提交标题，非连续编号），另 2 条为 v8 / v8.1 定版提交。更早的磁盘迭代记录见 `开发日志-原创性举证.md` 2.1 节，未倒填进提交历史。完整历史以仓库现场 `git log` 输出为准。
