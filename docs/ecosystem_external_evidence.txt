@@ -1,20 +1,20 @@
 生态贡献外部证据现场复核（只读 GET，无 Token）
-复核时间 UTC 2026-12-20T11:14:19.632720+00:00
+复核时间 UTC 2026-12-20T13:07:10.366012+00:00
 GitCode API https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/7828 HTTP 200
   state=open issue_state=ACCEPTED title=[Feature] 发布类型切换后应保留已填写元数据与上传文件
   body 含 plugin_id=True 含 Skill 名=True
-GitHub API https://api.github.com/repos/openJiuwen-ai/jiuwenswarm/issues/14498 HTTP 403
-GitHub Issue 页面 https://github.com/openJiuwen-ai/jiuwenswarm/issues/14498 HTTP 200（API 不可用，回退 HTML 核对）
+GitHub API https://api.github.com/repos/openJiuwen-ai/jiuwenswarm/issues/14498 HTTP 200
+  state=open labels=['sig/jiuwenswarm', 'priority/major', 'status/ACCEPTED'] title=[Feature] 发布类型切换后应保留已填写元数据与上传文件
 GitCode PR https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/pulls/12151 HTTP 200
   state=merged merged_at=2026-12-11T20:39:05+08:00 merged_by=openJiuwen-bot title=docs(contributing): point GitHub contributors to GitHub entrypoints
 GitCode issue(关联) https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/3523 HTTP 200
   state=open issue_state=ACCEPTED title=[Bug]: GitHub 版贡献指南的贡献入口错误指向 GitCode
   author=openjiuwen-sync（issue #3523 为社区既有 issue、非本队提出；state=open 即仍开放，未因 PR 合并而关闭）
-GitHub PR https://api.github.com/repos/openJiuwen-ai/skillhub/pulls/364 HTTP 403
-GitHub PR 页面 https://github.com/openJiuwen-ai/skillhub/pull/364 HTTP 200（API 不可用，回退 HTML 核对）
+GitHub PR https://api.github.com/repos/openJiuwen-ai/skillhub/pulls/364 HTTP 200
+  state=open merged=False title=fix(frontend): keep publish form contents when switching publish type
 GitCode PR 页面 https://gitcode.com/openJiuwen/skillhub/pull/381 HTTP 200
-GitHub PR https://api.github.com/repos/openJiuwen-ai/skillhub/pulls/365 HTTP 403
-GitHub PR 页面 https://github.com/openJiuwen-ai/skillhub/pull/365 HTTP 200（API 不可用，回退 HTML 核对）
+GitHub PR https://api.github.com/repos/openJiuwen-ai/skillhub/pulls/365 HTTP 200
+  state=open merged=False title=fix(validation): reject duplicate team/swarm skill role ids on server
 GitCode PR 页面 https://gitcode.com/openJiuwen/skillhub/pull/382 HTTP 200
 Agentic Hub 列表 https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a HTTP 200
   total=1 items=1
@@ -28,8 +28,10 @@ Agentic Hub 列表(MCP 连接器) https://agentichub.openjiuwen.com/api/v1/plugi
   total=0 items=0 moderation_status=None
 Agentic Hub 列表(专家) https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=763e6f4a63de4679b2ac9899457ee7c9 HTTP 200
   total=0 items=0 moderation_status=None
+Agentic Hub 列表(专家团) https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=f6a7dc14b0bf4598919996120b66c29c HTTP 200
+  total=0 items=0 moderation_status=None
 Agentic Hub 详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a HTTP 200
   页面是 SPA 壳=True
-结论：本队提交的双 issue（GitCode #7828 / GitHub #14498）为公开、ACCEPTED、开放中；就社区既有 issue #3523（非本队提出）提交的文档类修复 PR #12151 已合并（state=merged）；针对 #7828 的修复 PR（GitCode skillhub!381 / GitHub skillhub#364）已提交、当前 open/待审（未写成已合并）；服务端重复角色 id 校验修复 PR（GitCode skillhub!382 / GitHub skillhub#365）已提交、当前 open/待审（bot 审查未发现问题）；政策匹配 Skill 已公开上架（APPROVED/public/publish_success/total>=1）；政策修订 SwarmSkill 已公开上架（APPROVED/public/publish_success/total>=1），现场指标按上列原始值如实引用，不夸大装机；合规 MCP 连接器未出现在公开列表（total=0），不计入已上架；其审核状态匿名接口读不到，2026-12-20 登录个人中心实读为 v0.1.0 审核不通过、v0.2.0 已于 2026-12-20 重新提交、审核中（见生态报告第六节）；专家资产 huicetong-policy-advisor 已提交审核（2026-12-20 18:5x 个人中心实读：审核中 · 公开；公开接口 total=0，审核通过前不计入已上架）。
+结论：本队提交的双 issue（GitCode #7828 / GitHub #14498）为公开、ACCEPTED、开放中；就社区既有 issue #3523（非本队提出）提交的文档类修复 PR #12151 已合并（state=merged）；针对 #7828 的修复 PR（GitCode skillhub!381 / GitHub skillhub#364）已提交、当前 open/待审（未写成已合并）；服务端重复角色 id 校验修复 PR（GitCode skillhub!382 / GitHub skillhub#365）已提交、当前 open/待审（bot 审查未发现问题）；政策匹配 Skill 已公开上架（APPROVED/public/publish_success/total>=1）；政策修订 SwarmSkill 已公开上架（APPROVED/public/publish_success/total>=1），现场指标按上列原始值如实引用，不夸大装机；合规 MCP 连接器未出现在公开列表（total=0），不计入已上架；其审核状态匿名接口读不到，2026-12-20 登录个人中心实读为 v0.1.0 审核不通过、v0.2.0 已于 2026-12-20 重新提交、审核中（见生态报告第六节）；专家资产 huicetong-policy-advisor 已提交审核（2026-12-20 18:5x 个人中心实读：审核中 · 公开；公开接口 total=0，审核通过前不计入已上架）；专家团资产 huicetong-policy-team 已提交审核（2026-12-20 20:59 个人中心实读：审核中 · 公开；公开接口 total=0，审核通过前不计入已上架）。
 本文件即本次现场复核的原始回执，由 verify_ecosystem_evidence.py 生成。
 FAILURES: none

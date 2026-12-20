@@ -25,6 +25,7 @@ Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validatio
 在审修复 PR：`https://gitcode.com/openJiuwen/skillhub/pull/381` = GitHub `https://github.com/openJiuwen-ai/skillhub/pull/364`（2026-12-20 提交，分支 fix/publish-keep-form-on-type-switch，首版 0541a3e、按 AI 评审意见修订 17176dd；open、待审，未合并）。
 在审修复 PR（2）：`https://gitcode.com/openJiuwen/skillhub/pull/382` = GitHub `https://github.com/openJiuwen-ai/skillhub/pull/365`（2026-12-20 提交，分支 fix/skill-frontmatter-duplicate-role-ids，提交 724d7cc；修复服务端重复角色 id 校验；bot 审查未发现问题；open、待审，未合并）。
 专家资产（审核中）：`huicetong-policy-advisor`（惠策通·政策申报核对专家）v1.0.0，plugin_id `763e6f4a63de4679b2ac9899457ee7c9`；`agentichub validate` 通过，2026-12-20 18:5x 提交，个人中心实读「审核中 · 公开」（公开接口 total=0，通过前不计入已上架）。
+专家团资产（审核中）：`huicetong-policy-team`（惠策通·政策申报核对专家团）v1.0.0，plugin_id `f6a7dc14b0bf4598919996120b66c29c`；`agentichub validate` 通过，2026-12-20 20:59 提交，个人中心实读「审核中 · 公开」（公开接口 total=0，通过前不计入已上架）；4 个角色（巡库 / 画像匹配 / 材料草稿 / 合规复核）+ 配套 `huicetong-policy-matcher` Skill。
 
 ## 可复现的发布前准备
 

@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区就既有 issue #3523 提交修复 PR #12151，已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。（生态**贡献**）；2026-12-20 提交 2 个社区修复 PR：GitCode `openJiuwen/skillhub!381` / GitHub `openJiuwen-ai/skillhub#364`（修复 #7828，首版 0541a3e、评审修订 17176dd，open、待审）与 GitCode `openJiuwen/skillhub!382` / GitHub `openJiuwen-ai/skillhub#365`（服务端重复角色 id 校验，bot 审查未发现问题，open、待审）；同日提交第 4 类资产「专家」`huicetong-policy-advisor` v1.0.0（审核中）；平台在无人点名时自主调用过该 Skill。
+惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区就既有 issue #3523 提交修复 PR #12151，已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。（生态**贡献**）；2026-12-20 提交 2 个社区修复 PR：GitCode `openJiuwen/skillhub!381` / GitHub `openJiuwen-ai/skillhub#364`（修复 #7828，首版 0541a3e、评审修订 17176dd，open、待审）与 GitCode `openJiuwen/skillhub!382` / GitHub `openJiuwen-ai/skillhub#365`（服务端重复角色 id 校验，bot 审查未发现问题，open、待审）；同日提交第 4 类资产「专家」`huicetong-policy-advisor` v1.0.0 与第 5 类资产「专家团」`huicetong-policy-team` v1.0.0（均审核中）；平台在无人点名时自主调用过该 Skill。
 
 ## 一、生态使用情况（用了哪些 openJiuwen 能力、怎么接的）
 
@@ -151,9 +151,9 @@
 
 本节记录生态资产与社区贡献的最新真实状态，全部来自 EGO 浏览器实时登录态实际操作，不编造链接或回执。
 
-### 1. 三个生态资产已真实提交到 Agentic Hub（2 件已公开上架，1 件被驳回后已重新提交、审核中）
+### 1. 五类生态资产已真实提交到 Agentic Hub（2 件已公开上架，3 件审核中）
 
-通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 4 条记录（2026-12-20 18:5x 新增专家资产后）；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器 v0.1.0 被审核驳回、v0.2.0 已于 2026-12-20 重新提交、审核中（2026-12-20 登录个人中心实读）：
+通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 5 条记录（2026-12-20 20:59 新增专家团资产后）；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器 v0.1.0 被审核驳回、v0.2.0 已于 2026-12-20 重新提交、审核中（2026-12-20 登录个人中心实读）：
 
 | 资产 | 类型 | 版本 | asset_id / plugin_id | 状态 |
 |---|---|---|---|---|
@@ -161,6 +161,7 @@
 | huicetong-policy-revision-swarm | SwarmSkill | v1.0.0 | `576d6b6989a0445eaf0c1c468b21ad64` | **已公开上架**（APPROVED / public，20:35 实测 total=1） |
 | policy-compliance-document-gateway | MCP 连接器（agent-mcp） | v0.1.0 被驳回 / v0.2.0 已重新提交、审核中 | `c5ff6fb42a924d2f83b2e35e15f3991a` | v0.1.0 审核不通过（REJECTED，依赖用户环境的 python3）；v0.2.0 已按意见改为 uv run 启动并于 2026-12-20 重新提交，审核通过前不计入已上架 |
 | 惠策通·政策申报核对专家 | 专家（agent-template） | v1.0.0 | `763e6f4a63de4679b2ac9899457ee7c9` | **审核中 · 公开**（2026-12-20 18:5x 提交；个人中心实读；公开接口 total=0，审核通过前不计入已上架） |
+| 惠策通·政策申报核对专家团 | 专家团（agent-group） | v1.0.0 | `f6a7dc14b0bf4598919996120b66c29c` | **审核中 · 公开**（2026-12-20 20:59 提交；个人中心实读；公开接口 total=0，审核通过前不计入已上架） |
 
 合规 MCP 连接器 v0.1.0 通过 `POST /api/v1/plugins` 提交，HTTP 200，`publish_result=pending_moderation`；2026-12-20 登录个人中心实读为**审核不通过（REJECTED）**，驳回意见见第六节。已按意见修订为 v0.2.0 并于 2026-12-20 重新提交，**审核中，不写成已上架/已通过**。政策匹配 Skill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` → HTTP 200 / total=1 / `APPROVED` / `public`（`docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写））；政策修订 SwarmSkill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` → HTTP 200 / total=1 / `APPROVED` / `public`（`docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写））。
 
@@ -185,3 +186,8 @@ CLA 签署页 `https://clasign.osinfra.cn/sign/68ee0908765718ad08bab9ee` 实测�
 - **PR-1：发布类型切换保留表单**：GitCode `https://gitcode.com/openJiuwen/skillhub/pull/381`（GitHub 镜像 `https://github.com/openJiuwen-ai/skillhub/pull/364`），源分支 `TurboBrz/skillhub:fix/publish-keep-form-on-type-switch`，修复 issue #7828。首版 `0541a3e`（3 文件 +128/−14）；按 AI 评审的 2 个 P2（类型切换后 SKILL.md 标签同步覆盖、zip 识别竞态门禁无自愈）与 2 个 P3（类型切换残留 mismatch、状态机缺测试）提交修订 `17176dd`：zip 识别收敛为依赖 `[file, selectedType]` 的 effect 并加请求序号丢弃过期选择；类型切换清空关联 pluginId 时跳过下一次 SKILL.md 标签同步；切换同步清理 detectedType/typeMismatchError；新增 `shouldInspectAgentZip` 与回归用例。验证：`npx tsc --noEmit`、`node --test frontend/tests`（24 项）、`npm run build`、jsdom 真实 `PublishForm` 25 项行为检查全过；CI 静态检查/禁用词/防投毒/开源合规/ruff 均 SUCCESS；状态 open、待审，不写成已合并。
 - **PR-2：服务端重复角色 id 校验**：GitCode `https://gitcode.com/openJiuwen/skillhub/pull/382`（GitHub 镜像 `https://github.com/openJiuwen-ai/skillhub/pull/365`），源分支 `TurboBrz/skillhub:fix/skill-frontmatter-duplicate-role-ids`，修复 skillhub #328 / #357（SwarmSkill `team-skill`/`swarm-skill` 重复角色 id 服务端放行、CLI 拒绝）。提交 `724d7cc`（2 文件）：`validate_skill_frontmatter` 对每个有效 `id` 去首尾空格后查重，重复时抛 `invalid_skill_md` 并给出两处索引（与 CLI `_collect_teamskill_role_errors` 对齐：大小写敏感）；新增 `test_skill_frontmatter_roles.py` 9 项参数化测试。验证：`pytest plugins_market/tests/test_skill_frontmatter_roles.py` 9 passed；`ruff check` 通过；复现矩阵两端一致；bot 代码审查「未发现问题」+ CI 全 SUCCESS；状态 open、待审，不写成已合并。
 - **第 4 类资产（专家）**：Agentic Hub 提交 `huicetong-policy-advisor`（「惠策通·政策申报核对专家」）v1.0.0，`package_type=agent_template`，plugin_id `763e6f4a63de4679b2ac9899457ee7c9`；内容为政策申报前核对 persona（收集画像 → 调 `huicetong-policy-matcher` Skill 三值判定 → 逐条原文锚点 → 金额口径分开 → 列待补 → 边界声明，禁止编造与承诺）；官方 `agentichub validate` 输出 `Plugin validation passed.`、`agentichub pack` 产物 `huicetong-policy-advisor-1.0.0.zip`；网页提交回执「成功上传，已进入审核」，个人中心实读「审核中 · 公开」，公开接口 total=0（审核通过前不计入已上架）。
+
+
+### 5. 2026-12-20 晚：第 5 类资产（专家团）
+
+- **第 5 类资产（专家团）**：Agentic Hub 提交 `huicetong-policy-team`（「惠策通·政策申报核对专家团」）v1.0.0，`package_type=agent_group`，plugin_id `f6a7dc14b0bf4598919996120b66c29c`；4 个角色 `policy-scout / eligibility-analyst / material-drafter / compliance-reviewer`，配套 `huicetong-policy-matcher` Skill，`instruction` 明确四角色顺序协作、缺字段追问、不编造/不承诺/不代提交；官方 `agentichub validate` 输出 `Plugin validation passed.`、`agentichub pack` 产物 `huicetong-policy-team-1.0.0.zip`（sha256 `7f9df36b917880a3cd83a908bf6e2b3d1d2b1bd77fb48b44fdd49b780096c145`）；网页提交回执「成功上传，已进入审核」，个人中心实读「审核中 · 公开」，公开接口 total=0（审核通过前不计入已上架）。

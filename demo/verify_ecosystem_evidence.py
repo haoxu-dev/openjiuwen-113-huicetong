@@ -11,7 +11,7 @@
 5. 本队 #7828 的修复 PR：GitHub API（skillhub#364）返回 open/closed 且标题含 keep publish form contents；
    GitCode 页面（skillhub!381）HTTP 200 且标题含同一短语——只证“已提交、待审”，不写成已合并。
 6. 本队第二个修复 PR（#357 服务端重复角色 id 校验）：GitHub API（skillhub#365）返回 open/closed 且标题含 duplicate；
-   GitCode 页面（skillhub!382）HTTP 200 且标题含同一短语。专家资产（asset_id 见 EXPERT_ID）只记录公开列表现场值。
+   GitCode 页面（skillhub!382）HTTP 200 且标题含同一短语。专家与专家团资产（asset_id 见 EXPERT_ID / GROUP_ID）只记录公开列表现场值。
 
 任一断言失败退出码 1；全部接口不可达退出码 2（不把“没查到”写成“证据存在”）。
 """
@@ -44,6 +44,8 @@ PR381_GH_HTML = "https://github.com/openJiuwen-ai/skillhub/pull/364"
 PR382_GH_HTML = "https://github.com/openJiuwen-ai/skillhub/pull/365"
 EXPERT_ID = "763e6f4a63de4679b2ac9899457ee7c9"
 EXPERT_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + EXPERT_ID
+GROUP_ID = "f6a7dc14b0bf4598919996120b66c29c"
+GROUP_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + GROUP_ID
 HUB_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + PLUGIN_ID
 SWARM_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + SWARM_ID
 MCP_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + MCP_ID
@@ -281,6 +283,18 @@ def main() -> int:
     else:
         failures.append("Agentic Hub 专家列表接口不可用")
 
+    status, raw = fetch(GROUP_LIST)
+    rows.append(f"Agentic Hub 列表(专家团) {GROUP_LIST} HTTP {status}")
+    group_total = None
+    data = as_json(raw)
+    if status == 200 and data is not None:
+        payload = data.get("data") or {}
+        items = payload.get("items") or []
+        group_total = payload.get("total")
+        rows.append(f"  total={group_total} items={len(items)} moderation_status={(items[0] if items else {}).get('moderation_status')}")
+    else:
+        failures.append("Agentic Hub 专家团列表接口不可用")
+
     status, raw = fetch(HUB_PAGE)
     rows.append(f"Agentic Hub 详情页 {HUB_PAGE} HTTP {status}")
     spa_shell = '<div id="root"></div>' in raw
@@ -297,6 +311,9 @@ def main() -> int:
     expert_note = ("专家资产 huicetong-policy-advisor 已出现在公开列表（total=%s）" % expert_total
                    if isinstance(expert_total, int) and expert_total >= 1
                    else "专家资产 huicetong-policy-advisor 已提交审核（2026-12-20 18:5x 个人中心实读：审核中 · 公开；公开接口 total=%s，审核通过前不计入已上架）" % expert_total)
+    group_note = ("专家团资产 huicetong-policy-team 已出现在公开列表（total=%s）" % group_total
+                  if isinstance(group_total, int) and group_total >= 1
+                  else "专家团资产 huicetong-policy-team 已提交审核（2026-12-20 20:59 个人中心实读：审核中 · 公开；公开接口 total=%s，审核通过前不计入已上架）" % group_total)
     report = Path(__file__).resolve().parent.parent / "docs" / "ecosystem_external_evidence.txt"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("\n".join([
@@ -311,7 +328,7 @@ def main() -> int:
         + ("已提交、当前 open/待审（bot 审查未发现问题）" if (pr382_ok and gc382_ok) else "状态待人工复核")
         + "；政策匹配 Skill " + (on_shelf if hub_ok else "未满足公开上架条件，需人工复核")
         + "；政策修订 SwarmSkill " + (on_shelf if swarm_ok else "未满足公开上架条件，需人工复核")
-        + "，现场指标按上列原始值如实引用，不夸大装机；" + mcp_note + "；" + expert_note + "。",
+        + "，现场指标按上列原始值如实引用，不夸大装机；" + mcp_note + "；" + expert_note + "；" + group_note + "。",
         "本文件即本次现场复核的原始回执，由 verify_ecosystem_evidence.py 生成。",
         "FAILURES: " + ("; ".join(failures) if failures else "none"),
     ]) + "\n", encoding="utf-8")
