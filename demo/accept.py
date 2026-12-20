@@ -641,9 +641,9 @@ try:
 
     check("页面有查看模型协作实录的入口", 'id="show-proof"' in html and '查看模型协作实录' in html)
 
-    check("实录入口明确标注历史真实运行、非现场实时模型思考",
+    check("实录入口明确标注历史真实运行、非本次现场实时模型调用",
 
-          '历史真实运行 · 非现场实时模型思考' in html)
+          '历史真实运行 · 非本次现场实时模型调用' in html)
 
     proof_resp = tc.get("/static/agentic_proof.json")
 
