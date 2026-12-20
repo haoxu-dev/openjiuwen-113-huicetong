@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """惠策通 · 界面回归自检（离线，只读 demo/web/index.html）。
 
-每一条都是「改坏就会红」的断言：去 AI 化工具页骨架、单输入框与一行画像摘要、
-结果先于技术折叠区、画像单位、批量说明、渠道中文名、用时格式、原文条数单位、
-否定句解析、判定卡金额行去重、实录口径标注、材料草稿上屏、内联补字段。
+断言：科技主视觉骨架（WebGL/雷达/粒子/HUD）、真实运行时读数读取、单输入框与结果先行、
+技术入口收进折叠区、本地处理声明、数据仪表/判定着色，以及画像单位、批量说明、渠道中文名、
+用时格式、原文条数单位、否定句解析、判定卡金额行去重、增值税文案、实录口径、材料草稿、内联补字段。
 
 运行：python selftest_ui.py
 """
@@ -23,57 +23,58 @@ def check(name: str, cond: bool) -> None:
     (PASS if cond else FAIL).append(name)
 
 
-# ---------------- 去 AI 化 / 工具化骨架 ----------------
+# ---------------- 科技主视觉 / 可用性骨架 ----------------
 check(
-    "首屏是工具页：一句话标题 + 单个输入框 + 结果紧随，不再有口号/徽章",
-    "输入企业情况，查清能申报哪些政策" in html
-    and html.count("<textarea") == 1
-    and 'id="brief"' in html
-    and "2026 复赛 DEMO" not in html
-    and "4 个智能体分工" not in html
-    and "国务院政策文件库 · 逐条核对" not in html
-    and "hero-float" not in html,
-)
-check(
-    "去掉 AI 宣传页装饰：无 WebGL 水波、无玻璃模糊、无渐变标题、无滚动进度条/光晕",
+    "科技主视觉骨架：WebGL 极光画布 + Canvas 政策雷达 + 粒子层 + HUD 读数",
     all(
-        x not in html
+        x in html
         for x in [
-            "@font-face",
-            "zero3d-canvas",
-            "backdrop-filter",
-            "linear-gradient",
-            "scroll-progress",
-            "hero-orb",
-            "topnav",
+            'id="glbg"',
+            'id="radar"',
+            'id="particle-net"',
+            "radar-stage",
+            'id="rt-engine"',
+            "getContext('webgl'",
+            "uMouse",
+            'data-gauge="strong"',
+            'data-count="strong"',
+            'id="ticker-track"',
         ]
-    )
-    and 'class="site-header"' in html,
+    ),
 )
 check(
-    "输入区不再堆 9 个画像 chips 与三个入口：只剩一行“已识别”摘要",
-    '<div class="chips" id="chips">' not in html
-    and '<div class="recognized" id="chips"></div>' in html
-    and "recognized-label" in html
-    and "rec-sep" in html
+    "真实数据联动：运行时读数读取 d.active（openjiuwen.Workflow），显示 153 条原文",
+    "d.active||d.engine" in html
+    and "Radar.setEngine" in html
+    and 'id="fact-lines"' in html
+    and "153 条原文锚点" in html,
 )
 check(
-    "主流程先给结果：结果区在技术细节折叠区之前，流程卡片收进折叠区",
-    html.find('id="results"') < html.find('id="tech-fold"')
-    and all(x in html for x in ['id="process"', 'class="process-steps"', 'id="st-watch"', 'id="st-parse"', 'id="st-match"', 'id="st-compose"'])
-    and 'class="pipeline"' not in html,
+    "首屏仍以输入/结果为主：只有一个 textarea，结果区在技术细节折叠区之前",
+    html.count("<textarea") == 1
+    and 'id="brief"' in html
+    and html.find('id="results"') < html.find('id="tech-fold"')
+    and 'id="chips"' in html
+    and "recognized-label" in html,
 )
 check(
-    "技术入口不占首屏：批量/通知/历史模型协作记录都放在折叠区（静态按钮）",
-    all(x in html for x in ['id="tech-fold"', 'id="chip-batch"', 'id="chip-channels"', 'id="chip-proof"'])
+    "技术入口收在底部折叠区：批量/通知/实录按钮都在 #tech-fold 之后",
+    all(x in html for x in ['id="tech-fold"', 'id="process"', 'id="trace"', 'id="extras"',
+                            'id="chip-batch"', 'id="chip-channels"', 'id="chip-proof"'])
     and html.find('id="chip-batch"') > html.find('id="tech-fold"'),
 )
 check(
-    "页面明确本地处理与免责声明",
-    "数据仅在本机处理，不上传" in html
-    and "政策原文来自 gov.cn 公开文件" in html
+    "页面保留本地处理提示与免责声明",
+    ("本机处理 · 不上传" in html or "数据仅在本机处理，不上传" in html)
     and "不替代主管部门意见" in html
-    and "footer{position:relative;z-index:3;" in html,
+    and "政策原文来自 gov.cn 公开文件" in html,
+)
+check(
+    "判定结果按三档着色，折叠区有流程状态元素",
+    "LEVEL_CLS[v.level]||'na'" in html
+    and ".verdict.check::before" in html
+    and ".badge.na" in html
+    and all(x in html for x in ["st-watch", "st-parse", "st-match", "st-compose"]),
 )
 
 # ---------------- 功能与数据文案 ----------------
@@ -108,7 +109,7 @@ check(
 )
 check(
     "核对结果原文条数带单位（153 条）",
-    "((d.watch&&d.watch.total_lines)||153)+' 条'" in html and '<b id="fact-lines">153 条</b>' in html,
+    "((d.watch&&d.watch.total_lines)||153)+' 条'" in html and '<b id="fact-lines">153</b>' in html,
 )
 check(
     "样例否定句解析不误判：未形成无形资产、不是科技型、未认定创新型",
@@ -126,9 +127,9 @@ check(
     "在免征线以内" in html and "可全额免征；以主管部门口径为准" in html,
 )
 check(
-    "判定卡按档位着色并标注入场索引",
+    "判定卡按档位着色并带入场索引",
     "LEVEL_CLS[v.level]||'na'" in html
-    and ".verdict.check:before" in html
+    and ".verdict.check::before" in html
     and ".badge.na" in html
     and "style=\"--i:'+i+'\"" in html,
 )
