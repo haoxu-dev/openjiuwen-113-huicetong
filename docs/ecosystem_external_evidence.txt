@@ -1,5 +1,5 @@
 生态贡献外部证据现场复核（只读 GET，无 Token）
-复核时间 UTC 2026-12-20T13:07:10.366012+00:00
+复核时间 UTC 2026-12-20T22:39:58.978294+00:00
 GitCode API https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/7828 HTTP 200
   state=open issue_state=ACCEPTED title=[Feature] 发布类型切换后应保留已填写元数据与上传文件
   body 含 plugin_id=True 含 Skill 名=True

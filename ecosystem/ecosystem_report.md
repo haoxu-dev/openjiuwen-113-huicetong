@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区就既有 issue #3523 提交修复 PR #12151，已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。（生态**贡献**）；2026-12-20 提交 2 个社区修复 PR：GitCode `openJiuwen/skillhub!381` / GitHub `openJiuwen-ai/skillhub#364`（修复 #7828，首版 0541a3e、评审修订 17176dd，open、待审）与 GitCode `openJiuwen/skillhub!382` / GitHub `openJiuwen-ai/skillhub#365`（服务端重复角色 id 校验，bot 审查未发现问题，open、待审）；同日提交第 4 类资产「专家」`huicetong-policy-advisor` v1.0.0 与第 5 类资产「专家团」`huicetong-policy-team` v1.0.0（均审核中）；2026-12-21 新增 8 件代码型资产（6 Skill / 2 SwarmSkill，均通过 validate 与自测）；同批 10 件仅人设无代码候选已从 Hub 删除，不凑数量；Hub 个人中心共 13 条记录、五类；平台在无人点名时自主调用过该 Skill。
+惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区就既有 issue #3523 提交修复 PR #12151，已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。（生态**贡献**）；2026-12-20 提交 2 个社区修复 PR：GitCode `openJiuwen/skillhub!381` / GitHub `openJiuwen-ai/skillhub#364`（修复 #7828，首版 0541a3e、评审修订 17176dd，open、待审）与 GitCode `openJiuwen/skillhub!382` / GitHub `openJiuwen-ai/skillhub#365`（服务端重复角色 id 校验，bot 审查未发现问题，open、待审）；同日提交第 4 类资产「专家」`huicetong-policy-advisor` v1.0.0 与第 5 类资产「专家团」`huicetong-policy-team` v1.0.0（均审核中）；2026-12-21 新增 13 件代码型资产（第一批 6 Skill / 2 SwarmSkill + 第二批 3 Skill / 1 SwarmSkill / 1 MCP 连接器，均通过 validate 与自测，合计 231 项断言）；同批 10 件仅人设无代码候选已从 Hub 删除，不凑数量；Hub 个人中心共 18 条记录、五类；另提交第 3 个 skillhub 修复 PR !387（待审）；平台在无人点名时自主调用过该 Skill。
 
 ## 一、生态使用情况（用了哪些 openJiuwen 能力、怎么接的）
 
@@ -151,9 +151,9 @@
 
 本节记录生态资产与社区贡献的最新真实状态，全部来自 EGO 浏览器实时登录态实际操作，不编造链接或回执。
 
-### 1. 五类生态资产已真实提交到 Agentic Hub（截至 2026-12-21 清理后共 13 条记录；2 件有公开上架版本，其余审核中）
+### 1. 五类生态资产已真实提交到 Agentic Hub（截至 2026-12-21 共 18 条记录；2 件有公开上架版本，其余审核中）
 
-通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 13 条记录（2026-12-21 清理后：原 5 条 + 保留的 8 件新增代码型资产；2026-12-20 20:59 时为 5 条；2026-12-21 02:2x 曾批量上传 18 件，随后删除 10 件仅人设无代码候选）；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器 v0.1.0 被审核驳回、v0.2.0 已于 2026-12-20 重新提交、审核中（2026-12-20 登录个人中心实读）：
+通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 18 条记录（2026-12-21 清理并第二批上传后：原 5 条 + 第一批保留的 8 件 + 第二批 5 件代码型资产；2026-12-20 20:59 时为 5 条；2026-12-21 02:2x 曾批量上传 18 件，随后删除 10 件仅人设无代码候选，21 日晨再上传 5 件）；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器 v0.1.0 被审核驳回、v0.2.0 已于 2026-12-20 重新提交、审核中（2026-12-20 登录个人中心实读）：
 
 | 资产 | 类型 | 版本 | asset_id / plugin_id | 状态 |
 |---|---|---|---|---|
@@ -185,6 +185,7 @@ CLA 签署页 `https://clasign.osinfra.cn/sign/68ee0908765718ad08bab9ee` 实测�
 
 - **PR-1：发布类型切换保留表单**：GitCode `https://gitcode.com/openJiuwen/skillhub/pull/381`（GitHub 镜像 `https://github.com/openJiuwen-ai/skillhub/pull/364`），源分支 `TurboBrz/skillhub:fix/publish-keep-form-on-type-switch`，修复 issue #7828。首版 `0541a3e`（3 文件 +128/−14）；按 AI 评审的 2 个 P2（类型切换后 SKILL.md 标签同步覆盖、zip 识别竞态门禁无自愈）与 2 个 P3（类型切换残留 mismatch、状态机缺测试）提交修订 `17176dd`：zip 识别收敛为依赖 `[file, selectedType]` 的 effect 并加请求序号丢弃过期选择；类型切换清空关联 pluginId 时跳过下一次 SKILL.md 标签同步；切换同步清理 detectedType/typeMismatchError；新增 `shouldInspectAgentZip` 与回归用例。验证：`npx tsc --noEmit`、`node --test frontend/tests`（24 项）、`npm run build`、jsdom 真实 `PublishForm` 25 项行为检查全过；CI 静态检查/禁用词/防投毒/开源合规/ruff 均 SUCCESS；状态 open、待审，不写成已合并。
 - **PR-2：服务端重复角色 id 校验**：GitCode `https://gitcode.com/openJiuwen/skillhub/pull/382`（GitHub 镜像 `https://github.com/openJiuwen-ai/skillhub/pull/365`），源分支 `TurboBrz/skillhub:fix/skill-frontmatter-duplicate-role-ids`，修复 skillhub #328 / #357（SwarmSkill `team-skill`/`swarm-skill` 重复角色 id 服务端放行、CLI 拒绝）。提交 `724d7cc`（2 文件）：`validate_skill_frontmatter` 对每个有效 `id` 去首尾空格后查重，重复时抛 `invalid_skill_md` 并给出两处索引（与 CLI `_collect_teamskill_role_errors` 对齐：大小写敏感）；新增 `test_skill_frontmatter_roles.py` 9 项参数化测试。验证：`pytest plugins_market/tests/test_skill_frontmatter_roles.py` 9 passed；`ruff check` 通过；复现矩阵两端一致；bot 代码审查「未发现问题」+ CI 全 SUCCESS；状态 open、待审，不写成已合并。
+- **PR-3：平台注入占位符不被误判为凭据**：GitCode `https://gitcode.com/openJiuwen/skillhub/pull/387`，源分支 `TurboBrz/skillhub:fix/mcp-builtin-entrypoint-placeholder`，修复 skillhub #329 / GitHub 镜像 #358（`${MCP_PACKAGE_ENTRYPOINT}` 为运行时注入的入口占位符，却被 `validate_agent_mcp_layout` 要求提供 token-schema）。修复：将 `MCP_PACKAGE_ENTRYPOINT` 加入平台占位符白名单，其余自定义占位符仍需 token-schema；新增 2 项回归测试。验证：用 issue 原始复现 ZIP（sha256 `d0a11a0e…`）在修复前失败、修复后返回 `agent-mcp` / `stdio-mcp`；`pytest --noconftest test_agent_mcp_platform_placeholder.py` 2 passed；状态 open、待审。
 - **第 4 类资产（专家）**：Agentic Hub 提交 `huicetong-policy-advisor`（「惠策通·政策申报核对专家」）v1.0.0，`package_type=agent_template`，plugin_id `763e6f4a63de4679b2ac9899457ee7c9`；内容为政策申报前核对 persona（收集画像 → 调 `huicetong-policy-matcher` Skill 三值判定 → 逐条原文锚点 → 金额口径分开 → 列待补 → 边界声明，禁止编造与承诺）；官方 `agentichub validate` 输出 `Plugin validation passed.`、`agentichub pack` 产物 `huicetong-policy-advisor-1.0.0.zip`；网页提交回执「成功上传，已进入审核」，个人中心实读「审核中 · 公开」，公开接口 total=0（审核通过前不计入已上架）。
 
 
@@ -192,11 +193,17 @@ CLA 签署页 `https://clasign.osinfra.cn/sign/68ee0908765718ad08bab9ee` 实测�
 
 - **第 5 类资产（专家团）**：Agentic Hub 提交 `huicetong-policy-team`（「惠策通·政策申报核对专家团」）v1.0.0，`package_type=agent_group`，plugin_id `f6a7dc14b0bf4598919996120b66c29c`；4 个角色 `policy-scout / eligibility-analyst / material-drafter / compliance-reviewer`，配套 `huicetong-policy-matcher` Skill，`instruction` 明确四角色顺序协作、缺字段追问、不编造/不承诺/不代提交；官方 `agentichub validate` 输出 `Plugin validation passed.`、`agentichub pack` 产物 `huicetong-policy-team-1.0.0.zip`（sha256 `7f9df36b917880a3cd83a908bf6e2b3d1d2b1bd77fb48b44fdd49b780096c145`）；网页提交回执「成功上传，已进入审核」，个人中心实读「审核中 · 公开」，公开接口 total=0（审核通过前不计入已上架）。
 
-### 6. 2026-12-21：新增 8 件代码型资产并清理 10 件人设型候选（现共 13 条 Hub 记录）
+### 6. 2026-12-21：第一批新增 8 件代码型资产并清理 10 件人设型候选（第一批后 13 条，第二批后现共 18 条）
 
-按用户要求由 AtomCode 批量生成候选、我方逐个验收后提交 18 件；随后按“质量优先、不凑数量”清理掉 10 件只有人设说明、无代码与自测的候选（8 专家 + 2 专家团），保留 8 件代码型资产（6 Skill + 2 SwarmSkill）。保留的 8 件均通过 `agentichub validate`（`Plugin validation passed.`）且自带 selftest 通过；个人中心实读共 13 条记录（五类：7 Skill / 3 SwarmSkill / 1 MCP 连接器 / 1 专家 / 1 专家团）。
+按用户要求由 AtomCode 批量生成候选、我方逐个验收后提交 18 件；随后按“质量优先、不凑数量”清理掉 10 件只有人设说明、无代码与自测的候选（8 专家 + 2 专家团），保留 8 件代码型资产（6 Skill + 2 SwarmSkill）。保留的 8 件均通过 `agentichub validate`（`Plugin validation passed.`）且自带 selftest 通过；个人中心当时实读共 13 条记录（当批后；五类：7 Skill / 3 SwarmSkill / 1 MCP 连接器 / 1 专家 / 1 专家团；第二批后现为 18 条，见第 7 节）。
 
 - **6 个 Skill**：`huicetong-policy-article-lookup`（`efcc5c0f70cf40bf8ad316a19fc2a24d`）、`huicetong-enterprise-profile-extractor`（`b4902a95f85d40be932e8fa5f6d6fdf2`）、`huicetong-material-checklist`（`05c7d69081fa4fa1b2e3ba22a3ad00a0`）、`huicetong-policy-change-diff`（`046af871c5424712a6c79f3a99075886`）、`huicetong-policy-citation-auditor`（`f42da7b72ab6416d81b4d91ec017385e`）、`huicetong-tax-incentive-calculator`（`d393b2bd21ff415ca53c3de5fa42a6bd`）。
 - **2 个 SwarmSkill**：`huicetong-policy-application-swarm`（`1f47229640064ef2a822a210d611903f`）、`huicetong-tax-risk-review-swarm`（`335eeb7623714f0ab2188e670a9478a6`）。
 - 已删除的 10 件人设型候选（仅 README / plugin.yaml，无代码、无自测，不作为有效生态贡献凑数）：8 专家 `huicetong-application-material-coach`、`huicetong-park-policy-desk`、`huicetong-policy-answer-auditor`、`huicetong-rd-super-deduction-advisor`、`huicetong-six-taxes-two-fees-advisor`、`huicetong-small-profit-tax-advisor`、`huicetong-specialized-sme-advisor`、`huicetong-vat-small-scale-advisor`，以及 2 专家团 `huicetong-application-material-team`、`huicetong-tax-incentive-review-team`。
-- 状态：保留的 8 件新增资产均为「审核中 · 公开」（公开接口审核通过前 total=0，不写成已上架）；存证 `docs/ecosystem_new_assets_20261221.json`（含已删除候选项记录）、`docs/hub_profile_13_20261221.png`（个人中心「共 13 条记录」截图）。
+### 7. 2026-12-21 第二批：5 件通用代码型资产（Hub 共 18 条记录）
+
+第二批由 AtomCode 生成候选、我方逐个 `agentichub validate` + selftest 验收后经 ego 浏览器上传；5 件全部为纯 Python 标准库、离线可跑、自带可失败测试（合计 231 项断言），通过 `Plugin validation passed.`：
+- **3 个 Skill**：`gov-policy-doc-parser`（`2ba86285b6dd47af8b4eb27dbae2978b`，政策 TXT/MD/HTML → 0 基行锚点语料，39 项自测）、`policy-rule-dsl`（`26379412217b4f96b3b2bdc781bbba73`，可移植资格规则 DSL + 三值求值 + 安全金额公式，81 项）、`openjiuwen-asset-lint`（`47882bd0405442fcaad2222bb228ce39`，Agentic Hub/JiuwenSwarm 资产发布前离线检查器，29 项）。
+- **1 个 SwarmSkill**：`policy-evidence-review-swarm`（`7b971536663c44b88f83c4eb2615bd49`，四角色政策引用与结论复核，LCS 断章取义检测等 42 项测试）。
+- **1 个 MCP 连接器**：`gov-policy-rulebook-mcp`（`ce117b410c74429f8dfce64204663a7f`，stdio JSON-RPC 四工具：规则求值 / 条款列表 / 引用校验 / 文本差异，40 项协议+单元测试；与既有 `policy-compliance-document-gateway` 互补）。
+- 摘要：Hub 个人中心实读共 18 条记录、五类 = 10 Skill / 4 SwarmSkill / 2 MCP 连接器 / 1 专家 / 1 专家团；新增 13 件代码型资产均「审核中 · 公开」，2 件原有资产已公开上架；存证更新为 `docs/ecosystem_new_assets_20261221.json`（`new_assets` 第一批 8、`batch2_assets` 第二批 5、`removed_assets` 10）、`docs/hub_profile_18_20261221.png`（个人中心「共 18 条记录」截图）。

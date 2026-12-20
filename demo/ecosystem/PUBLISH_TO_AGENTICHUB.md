@@ -27,7 +27,9 @@ Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validatio
 专家资产（审核中）：`huicetong-policy-advisor`（惠策通·政策申报核对专家）v1.0.0，plugin_id `763e6f4a63de4679b2ac9899457ee7c9`；`agentichub validate` 通过，2026-12-20 18:5x 提交，个人中心实读「审核中 · 公开」（公开接口 total=0，通过前不计入已上架）。
 专家团资产（审核中）：`huicetong-policy-team`（惠策通·政策申报核对专家团）v1.0.0，plugin_id `f6a7dc14b0bf4598919996120b66c29c`；`agentichub validate` 通过，2026-12-20 20:59 提交，个人中心实读「审核中 · 公开」（公开接口 total=0，通过前不计入已上架）；4 个角色（巡库 / 画像匹配 / 材料草稿 / 合规复核）+ 配套 `huicetong-policy-matcher` Skill。
 
-批量新增并保留（2026-12-21，8 件代码型资产，均审核中 · 公开）：6 个 Skill（`huicetong-policy-article-lookup`、`huicetong-enterprise-profile-extractor`、`huicetong-material-checklist`、`huicetong-policy-change-diff`、`huicetong-policy-citation-auditor`、`huicetong-tax-incentive-calculator`）、2 个 SwarmSkill（`huicetong-policy-application-swarm`、`huicetong-tax-risk-review-swarm`）；全部 `agentichub validate` 通过并各自 selftest 通过。同批 10 件仅人设说明、无代码与自测的候选（8 专家 / 2 专家团）已从 Hub 主动删除，不凑数量。个人中心现共 13 条记录；清单/plugin_id 见 `docs/ecosystem_new_assets_20261221.json`。
+批量新增并保留（2026-12-21，8 件代码型资产，均审核中 · 公开）：6 个 Skill（`huicetong-policy-article-lookup`、`huicetong-enterprise-profile-extractor`、`huicetong-material-checklist`、`huicetong-policy-change-diff`、`huicetong-policy-citation-auditor`、`huicetong-tax-incentive-calculator`）、2 个 SwarmSkill（`huicetong-policy-application-swarm`、`huicetong-tax-risk-review-swarm`）；全部 `agentichub validate` 通过并各自 selftest 通过。同批 10 件仅人设说明、无代码与自测的候选（8 专家 / 2 专家团）已从 Hub 主动删除，不凑数量。个人中心曾共 13 条记录；2026-12-21 又新增并保留第二批 5 件通用代码型资产（3 Skill：`gov-policy-doc-parser`、`policy-rule-dsl`、`openjiuwen-asset-lint`；1 SwarmSkill：`policy-evidence-review-swarm`；1 MCP 连接器：`gov-policy-rulebook-mcp`），全部 validate + selftest 通过；个人中心现共 18 条记录（10 Skill / 4 SwarmSkill / 2 连接器 / 1 专家 / 1 专家团）；清单/plugin_id 见 `docs/ecosystem_new_assets_20261221.json`。
+
+在审修复 PR（3）：`https://gitcode.com/openJiuwen/skillhub/pull/387`（分支 fix/mcp-builtin-entrypoint-placeholder，修复 #329 `MCP_PACKAGE_ENTRYPOINT` 平台注入占位符被误判为凭据，2 项回归测试，open、待审）。
 
 ## 可复现的发布前准备
 

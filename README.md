@@ -48,7 +48,7 @@ python start.py    # 一键：从随包 wheel 离线装官方 openJiuwen 运行�
 
 
 
-浏览器打开 <http://127.0.0.1:8848/>：界面是近黑墨色的「解码光束 / POLICY DECODER」：背景铺的是 9 份 gov.cn 政策原文的 153 条真实条款文字墙，核对时一道酸性青柠扫描光束自上而下扫过，命中的条款按档位点亮；顶部只有实时读数（OPENJIUWEN WORKFLOW、09 FILES / 153 CLAUSES）；首屏是一句大号衬线标题「153 条政策原文，替你的企业读一遍。」、单个输入框和一行“已识别”摘要。核对结果紧随其下：先给强匹配 / 需确认 / 不适用三档巨大衬线计数，再进入双栏核对台——左栏是逐条判定卡（结论、金额口径、缺字段可点「现在补上」在卡片内补齐后重算、可展开「看政策原文与锚点」）与暖纸色「申报材料草稿」（只汇总强匹配项，需确认项另列「还需补齐」），右栏是 153 条原文扫描器：悬停或点击任一判定卡，右栏自动滚到对应原文锚点并高亮；点击右侧原文条款，左栏对应判定卡反向高亮并滚动到视野。核对流程、执行记录、历史模型协作实录、批量与通知都收在页面底部「系统终端 · 技术细节」折叠区；点「查看模型协作实录」可看一次过往真实模型驱动协作的逐字记录（明确标注为历史真实运行、非本次现场实时模型调用）。页面已经填好一段示例企业情况，打开即自动跑一次核对；也可以点「填入示例企业」重新填入样例，或改成自己的一句话描述，点「开始核对」重跑。
+浏览器打开 <http://127.0.0.1:8848/>：界面是「策林 / THE POLICY GROVE」：月光与极光下的夜土生态——153 条政策是 153 粒带汉字关键词的发光种荚，铺在会呼吸的土壤里，地下根脉与孢子缓慢流动；页面打开先自动播放一段电影感开场（种子裂开→发光根网破土蔓延→点亮 153 粒种荚→光树绽放→孢子回落），随后定格为可玩的活体土壤。首屏左侧是书法标题「策林」+朱印「惠策通」，下方一个半嵌入土的古铜判词台（唯一输入框、撒下判词、填入示例企业、已识别摘要）；鼠标/手指在土壤上拖拽会拉出发光「探根」，划过的种子会亮起；点击任意种子抽出显示真实政策标题、原文片段与 gov.cn 锚点；输入企业情况时相关种子会朝判词台倾斜发光。点「撒下判词」后：强匹配种子破土长成高大发光金树、需确认长成半高玉树+未绽芽苞、不适用缩回土里显示「休眠 · 未触发」；树冠与地下根脉喷出光尘，右上给出 04 成材 / 01 待定 / 00 休眠真实计数；底部升起不透明暖纸「根纸」长卷，根节标签可切换 5 条判定，逐条给出结论、金额口径、缺字段可点「现在补上」（补完当场重算，需确认的玉树会当场长高变成金树）、可展开「看政策原文与锚点」与「申报材料草稿」；点树或「收拢根纸」可回到森林全景。右上「技术根系」进入「探入根系 · 技术细节」：核对流程四步、执行记录、重新跑一次、历史模型协作实录与回放、批量核对、通知渠道与记忆。点「查看模型协作实录」可看一次过往真实模型驱动协作的逐字记录（明确标注为历史真实运行、非本次现场实时模型调用）。页面已预填示例企业，点「撒下判词」即可核对。
 
 
 
@@ -64,7 +64,7 @@ python start.py    # 一键：从随包 wheel 离线装官方 openJiuwen 运行�
 
 python accept.py                 # 229 条验收断言
 
-python selftest_ui.py            # 界面回归 23 项（解码光束视觉/原文墙/光束/双向联动/单输入框/结果先行/单位/文案/解析/材料草稿/内联补字段/判定卡着色）
+python selftest_ui.py            # 界面回归 24 项（策林夜土视觉/种荚与根纸/探根交互/树与根纸联动/补字段树升级/技术根系入口/单位/文案/解析/草稿/内联补字段）
 
 python selftest.py               # 四企业形态判定分布
 
@@ -92,7 +92,7 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 
 | `docs/` | 技术方案、系统架构、部署说明 |
 
-| `presentation/` | 15 页答辩 PPTX（第 10 页为生态贡献：3 个 PR（1 合并 / 2 在审）、五类 13 件资产（7 Skill / 3 SwarmSkill / 1 连接器 / 1 专家 / 1 专家团）与现场指标；第 14 页为团队介绍） |
+| `presentation/` | 15 页答辩 PPTX（第 10 页为生态贡献：4 个 PR（1 合并 / 3 在审）、五类 18 件资产（10 Skill / 4 SwarmSkill / 2 连接器 / 1 专家 / 1 专家团）与现场指标；第 14 页为团队介绍） |
 
 | `补充材料/` | 8 类补充说明：架构图、创意亮点、需求场景、技术可行性、原型示意、数据合规、参考文档、官方评分口径证据对照 |
 
@@ -132,7 +132,7 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 
 
 
-产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献：就社区既有 issue #3523（提出者非本队）提交的文档类修复 PR #12151（1 个文件 +7/−7）已于 2026-12-11 20:39 CST 由 openJiuwen-bot 合并进 develop，该 issue 已受理、截至 2026-12-19 仍开放；GitCode / GitHub 双 issue、已合并 PR、2026-12-20 提交的 2 个 skillhub 修复 PR（GitCode !381/!382 = GitHub #364/#365，待审）与 Agentic Hub 当前状态（五类共 13 条资产记录：7 Skill / 3 SwarmSkill / 1 连接器 / 1 专家 / 1 专家团；2026-12-21 新增 8 件代码型资产（6 Skill / 2 SwarmSkill）均通过 agentichub validate 与各自 selftest，另 10 件仅人设说明、无代码与自测的候选已从 Hub 删除，不凑数量）由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`；Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）2026-12-10 19:35 CST 实测已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`，现场指标 装机6/点赞0/收藏0/浏览1），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）2026-12-10 20:35 CST 实测也已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，现场指标 装机5/点赞0/收藏0/浏览0），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；合规 MCP 连接器v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，审核通过前不计入已上架资产；同日提交政策匹配 Skill v1.1.0（SKILL.md 验收口径更新为 229 条断言、新增两个跨领域复用样例，判定内核未变），审核中，线上公开版仍为 v1.0.0。
+产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献：就社区既有 issue #3523（提出者非本队）提交的文档类修复 PR #12151（1 个文件 +7/−7）已于 2026-12-11 20:39 CST 由 openJiuwen-bot 合并进 develop，该 issue 已受理、截至 2026-12-19 仍开放；GitCode / GitHub 双 issue、已合并 PR、2026-12-20 提交的 2 个 skillhub 修复 PR（GitCode !381/!382 = GitHub #364/#365，待审）与 2026-12-21 提交的第 3 个 skillhub 修复 PR（GitCode !387，修平台注入占位符 MCP_PACKAGE_ENTRYPOINT 被误判为凭据，待审）与 Agentic Hub 当前状态（五类共 18 条资产记录：10 Skill / 4 SwarmSkill / 2 连接器 / 1 专家 / 1 专家团；2026-12-21 新增 13 件代码型资产（9 Skill / 3 SwarmSkill / 1 MCP 连接器）均通过 agentichub validate 与各自 selftest，另 10 件仅人设说明、无代码与自测的候选已从 Hub 删除，不凑数量）由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`；Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）2026-12-10 19:35 CST 实测已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`，现场指标 装机6/点赞0/收藏0/浏览1），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）2026-12-10 20:35 CST 实测也已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，现场指标 装机5/点赞0/收藏0/浏览0），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；合规 MCP 连接器v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，审核通过前不计入已上架资产；同日提交政策匹配 Skill v1.1.0（SKILL.md 验收口径更新为 229 条断言、新增两个跨领域复用样例，判定内核未变），审核中，线上公开版仍为 v1.0.0。
 
 
 

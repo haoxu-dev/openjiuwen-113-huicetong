@@ -1,7 +1,7 @@
 {
   "submitted_at": "2026-12-21",
   "publisher": "TurboBrz",
-  "hub_profile_total_records": 13,
+  "hub_profile_total_records": 18,
   "curation": "2026-12-21 清理：同批上传 18 件，删除 10 件仅人设说明、无代码与自测的候选（8 专家 / 2 专家团），保留 8 件代码型资产（6 Skill / 2 SwarmSkill）。",
   "new_assets": [
     {
@@ -139,5 +139,58 @@
       "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     }
   ],
-  "hub_profile_snapshot": "docs/hub_profile_13_20261221.png"
+  "hub_profile_snapshot": "docs/hub_profile_18_20261221.png",
+  "batch2_note": "2026-12-21 第二批 5 件通用代码型资产（3 Skill / 1 SwarmSkill / 1 MCP 连接器），均通过 agentichub validate 与各自 selftest 后上传，审核中 · 公开。",
+  "batch2_assets": [
+    {
+      "name": "gov-policy-doc-parser",
+      "type": "skill",
+      "display_name": "Gov Policy Doc Parser · 政策文件锚点解析器",
+      "plugin_id": "2ba86285b6dd47af8b4eb27dbae2978b",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed.",
+      "selftest": "39 通过 / 0 失败"
+    },
+    {
+      "name": "policy-rule-dsl",
+      "type": "skill",
+      "display_name": "Policy Rule DSL · 政策资格规则求值器",
+      "plugin_id": "26379412217b4f96b3b2bdc781bbba73",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed.",
+      "selftest": "81 通过 / 0 失败"
+    },
+    {
+      "name": "openjiuwen-asset-lint",
+      "type": "skill",
+      "display_name": "openJiuwen Asset Lint · 资产发布预检",
+      "plugin_id": "47882bd0405442fcaad2222bb228ce39",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed.",
+      "selftest": "29 通过 / 0 失败"
+    },
+    {
+      "name": "policy-evidence-review-swarm",
+      "type": "swarmskill",
+      "display_name": "政策证据复核专家团",
+      "plugin_id": "7b971536663c44b88f83c4eb2615bd49",
+      "version": "1.0.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed.",
+      "selftest": "tests 42 通过 / 0 失败"
+    },
+    {
+      "name": "gov-policy-rulebook-mcp",
+      "type": "agent-mcp",
+      "display_name": "Gov Policy Rulebook MCP",
+      "plugin_id": "ce117b410c74429f8dfce64204663a7f",
+      "version": "0.1.0",
+      "status": "审核中 · 公开",
+      "validate": "Plugin validation passed.",
+      "selftest": "40 通过 / 0 失败"
+    }
+  ]
 }
