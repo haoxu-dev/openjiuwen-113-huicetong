@@ -2,7 +2,7 @@
 """惠策通 · 界面细节回归自检（离线，只读 demo/web/index.html）。
 
 每一条都是「改坏就会红」的断言：字体子集、页脚层级、画像单位、批量说明、渠道中文名、
-用时格式、原文条数单位、否定句解析、判定卡金额行去重、实录口径标注。
+用时格式、原文条数单位、否定句解析、判定卡金额行去重、实录口径标注、首屏视觉结构、判定卡着色与折叠锚点。
 
 运行：python selftest_ui.py
 """
@@ -91,6 +91,35 @@ check(
     and "inline-fix" in html
     and "inline-ok" in html
     and "inline-cancel" in html,
+)
+check(
+    "首屏视觉升级：3D 画布、玻璃顶栏、光晕、政策浮签与滚动进度条",
+    all(
+        x in html
+        for x in [
+            "cv.id='zero3d-canvas'",
+            'class="topbar"',
+            'class="topnav"',
+            'hero-orb orb-a',
+            'class="hero-float"',
+            'id="scroll-progress"',
+            "backdrop-filter:blur(18px)",
+            "font-size:clamp(38px,4.1vw,60px)",
+        ]
+    ),
+)
+check(
+    "判定卡按档位着色并带入场动画索引",
+    "class=\"verdict '+(LEVEL_CLS[v.level]||'na')+'\" style=\"--i:'+i+'\"" in html
+    and ".verdict.check:before" in html
+    and "animation-delay:calc(var(--i,0)*55ms)" in html,
+)
+check(
+    "折叠区锚点导航与滚动进度脚本已接入",
+    'data-open-fold="extras"' in html
+    and 'data-open-fold="trace"' in html
+    and "querySelectorAll('[data-open-fold]')" in html
+    and "bar.style.transform='scaleX('" in html,
 )
 
 print("=" * 60)

@@ -155,7 +155,7 @@ python selftest.py
 # 机器验的：229 条断言，任何一条红即退出码非 0
 python accept.py
 
-# 界面细节回归（字体子集/页脚层级/单位/文案/解析/材料草稿/内联补字段）13 项断言
+# 界面细节回归（字体子集/页脚层级/单位/文案/解析/材料草稿/内联补字段/首屏视觉/判定卡着色/折叠锚点）16 项断言
 python selftest_ui.py
 
 # 产品化链路（巡检/去重/批量/IM 模板/向量记忆）25 项断言
@@ -280,7 +280,7 @@ workswarm-start             # 启动
 
 1. 解压 zip → `cd demo` → `python -m pip install -r requirements.txt` → `python setup_official_runtime.py` → `python server.py` → 浏览器打开 `http://127.0.0.1:8848/`。
    官方 `openjiuwen.Workflow` 是默认路径，断网也能跑，不需要外部模型、不需要 API Key；SDK 装不上时自动回退 `offline.Orchestrator`，判定逐项一致。
-2. 看首屏预填的一句话企业情况 → 页面已自动跑一次核对；改一句话或不改都行，点「开始核对」可现场重跑 → 看「核对结果」的三值判定、原文锚点与待补字段（可点「现在补上」在卡片内直接补字段重算）；判定卡下方是「申报材料草稿」，只汇总强匹配项的申报依据与原文锚点，需确认项另列「还需补齐」；点「重新跑一次核对过程」看执行轨迹（折叠区自动展开）。
+2. 看首屏（深墨绿液态水波 + 玻璃顶栏/输入台，顶部有滚动进度条）预填的一句话企业情况 → 页面已自动跑一次核对；改一句话或不改都行，点「开始核对」可现场重跑 → 看「核对结果」的三值判定、原文锚点与待补字段（可点「现在补上」在卡片内直接补字段重算）；判定卡下方是「申报材料草稿」，只汇总强匹配项的申报依据与原文锚点，需确认项另列「还需补齐」；点「重新跑一次核对过程」看执行轨迹（折叠区自动展开）。
 3. 想核验"真智能体"那一层：点首屏「查看模型协作实录」，看 `web/agentic_proof.json` 里 16 步
    真实模型协作记录（含规划、工具选择、交叉复核）。这是一次预先跑好的**静态实录**，
    展示不需要模型地址；若要现场重跑，运行 `agentic.py` 时通过环境变量 `HUICE_LLM_BASE_URL`
@@ -367,7 +367,7 @@ Skill 自主调用的两份原始会话记录分别在 `live_proof/session_histo
 | `corpus.json` | 政策原文库（9 份文件、153 条条款，现行研发依据 2023 年第 7 号） |
 | `selftest.py` | 命令行演示 |
 | `accept.py` | 229 条验收断言 |
-| `selftest_ui.py` | 界面细节回归（13 项断言，离线只读 index.html） |
+| `selftest_ui.py` | 界面细节回归（16 项断言，离线只读 index.html） |
 | `jiuwenswarm_skill/huicetong-policy-matcher/` | 标准 JiuwenSwarm Skill 包 |
 | `verify_skill.py` | 平台 `SkillManager` 加载验证（10 条断言） |
 | `live_run.py` | 平台自主调用验证（端到端起真服务） |
