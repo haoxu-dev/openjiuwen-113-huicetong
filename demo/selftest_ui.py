@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""惠策通 · 界面细节回归自检（离线，只读 demo/web/index.html）。
+"""惠策通 · 界面回归自检（离线，只读 demo/web/index.html）。
 
-每一条都是「改坏就会红」的断言：字体子集、页脚层级、画像单位、批量说明、渠道中文名、
-用时格式、原文条数单位、否定句解析、判定卡金额行去重、实录口径标注、首屏视觉结构、判定卡着色与折叠锚点。
+每一条都是「改坏就会红」的断言：去 AI 化工具页骨架、单输入框与一行画像摘要、
+结果先于技术折叠区、画像单位、批量说明、渠道中文名、用时格式、原文条数单位、
+否定句解析、判定卡金额行去重、实录口径标注、材料草稿上屏、内联补字段。
 
 运行：python selftest_ui.py
 """
@@ -22,13 +23,60 @@ def check(name: str, cond: bool) -> None:
     (PASS if cond else FAIL).append(name)
 
 
+# ---------------- 去 AI 化 / 工具化骨架 ----------------
 check(
-    "标题字体已内嵌为 WOFF2 子集（未装 Noto 的机器也能保持标题字重）",
-    'data:font/woff2;base64,' in html
-    and 'font-family:"Huicetong Serif"' in html
-    and '--display:"Huicetong Serif","Noto Serif SC","Songti SC","Source Han Serif SC",serif;' in html,
+    "首屏是工具页：一句话标题 + 单个输入框 + 结果紧随，不再有口号/徽章",
+    "输入企业情况，查清能申报哪些政策" in html
+    and html.count("<textarea") == 1
+    and 'id="brief"' in html
+    and "2026 复赛 DEMO" not in html
+    and "4 个智能体分工" not in html
+    and "国务院政策文件库 · 逐条核对" not in html
+    and "hero-float" not in html,
 )
-check("页脚位于固定水波画布之上（position:relative;z-index:3）", 'footer{position:relative;z-index:3;' in html)
+check(
+    "去掉 AI 宣传页装饰：无 WebGL 水波、无玻璃模糊、无渐变标题、无滚动进度条/光晕",
+    all(
+        x not in html
+        for x in [
+            "@font-face",
+            "zero3d-canvas",
+            "backdrop-filter",
+            "linear-gradient",
+            "scroll-progress",
+            "hero-orb",
+            "topnav",
+        ]
+    )
+    and 'class="site-header"' in html,
+)
+check(
+    "输入区不再堆 9 个画像 chips 与三个入口：只剩一行“已识别”摘要",
+    '<div class="chips" id="chips">' not in html
+    and '<div class="recognized" id="chips"></div>' in html
+    and "recognized-label" in html
+    and "rec-sep" in html
+)
+check(
+    "主流程先给结果：结果区在技术细节折叠区之前，流程卡片收进折叠区",
+    html.find('id="results"') < html.find('id="tech-fold"')
+    and all(x in html for x in ['id="process"', 'class="process-steps"', 'id="st-watch"', 'id="st-parse"', 'id="st-match"', 'id="st-compose"'])
+    and 'class="pipeline"' not in html,
+)
+check(
+    "技术入口不占首屏：批量/通知/历史模型协作记录都放在折叠区（静态按钮）",
+    all(x in html for x in ['id="tech-fold"', 'id="chip-batch"', 'id="chip-channels"', 'id="chip-proof"'])
+    and html.find('id="chip-batch"') > html.find('id="tech-fold"'),
+)
+check(
+    "页面明确本地处理与免责声明",
+    "数据仅在本机处理，不上传" in html
+    and "政策原文来自 gov.cn 公开文件" in html
+    and "不替代主管部门意见" in html
+    and "footer{position:relative;z-index:3;" in html,
+)
+
+# ---------------- 功能与数据文案 ----------------
 check(
     "画像字段带单位（人数/资产/销售额/所得额/研发费）",
     all(
@@ -77,6 +125,13 @@ check(
     "增值税免征文案带免税额、免征线与主管部门口径",
     "在免征线以内" in html and "可全额免征；以主管部门口径为准" in html,
 )
+check(
+    "判定卡按档位着色并标注入场索引",
+    "LEVEL_CLS[v.level]||'na'" in html
+    and ".verdict.check:before" in html
+    and ".badge.na" in html
+    and "style=\"--i:'+i+'\"" in html,
+)
 check("实录入口标注「历史真实运行 · 非本次现场实时模型调用」", "'历史真实运行 · 非本次现场实时模型调用 · '" in html)
 check(
     "备料智能体草稿上屏：结果区渲染「申报材料草稿」与待补清单",
@@ -91,35 +146,6 @@ check(
     and "inline-fix" in html
     and "inline-ok" in html
     and "inline-cancel" in html,
-)
-check(
-    "首屏视觉升级：3D 画布、玻璃顶栏、光晕、政策浮签与滚动进度条",
-    all(
-        x in html
-        for x in [
-            "cv.id='zero3d-canvas'",
-            'class="topbar"',
-            'class="topnav"',
-            'hero-orb orb-a',
-            'class="hero-float"',
-            'id="scroll-progress"',
-            "backdrop-filter:blur(18px)",
-            "font-size:clamp(38px,4.1vw,60px)",
-        ]
-    ),
-)
-check(
-    "判定卡按档位着色并带入场动画索引",
-    "class=\"verdict '+(LEVEL_CLS[v.level]||'na')+'\" style=\"--i:'+i+'\"" in html
-    and ".verdict.check:before" in html
-    and "animation-delay:calc(var(--i,0)*55ms)" in html,
-)
-check(
-    "折叠区锚点导航与滚动进度脚本已接入",
-    'data-open-fold="extras"' in html
-    and 'data-open-fold="trace"' in html
-    and "querySelectorAll('[data-open-fold]')" in html
-    and "bar.style.transform='scaleX('" in html,
 )
 
 print("=" * 60)
