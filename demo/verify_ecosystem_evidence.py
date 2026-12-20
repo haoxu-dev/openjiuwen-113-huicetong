@@ -8,6 +8,8 @@
 4. Agentic Hub 政策匹配 Skill 与政策修订 SwarmSkill 按 asset_id 公开检索 total>=1 且
    APPROVED/publish_success/public——如实记录“已公开上架”，但装机等指标按现场值，不夸大；
    合规 MCP 连接器只记录现场状态，不冒充已上架（其审核态匿名读不到，以本人登录实读为准，见生态报告第六节）。
+5. 本队 #7828 的修复 PR：GitHub API（skillhub#364）返回 open/closed 且标题含 keep publish form contents；
+   GitCode 页面（skillhub!381）HTTP 200 且标题含同一短语——只证“已提交、待审”，不写成已合并。
 
 任一断言失败退出码 1；全部接口不可达退出码 2（不把“没查到”写成“证据存在”）。
 """
@@ -28,6 +30,8 @@ GITCODE_API = "https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/78
 GITHUB_API = "https://api.github.com/repos/openJiuwen-ai/jiuwenswarm/issues/14498"
 PR_API = "https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/pulls/12151"
 ISSUE_3523_API = "https://gitcode.com/api/v5/repos/openJiuwen/jiuwenswarm/issues/3523"
+PR381_GH_API = "https://api.github.com/repos/openJiuwen-ai/skillhub/pulls/364"
+PR381_GC_PAGE = "https://gitcode.com/openJiuwen/skillhub/pull/381"
 HUB_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + PLUGIN_ID
 SWARM_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + SWARM_ID
 MCP_LIST = "https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=" + MCP_ID
@@ -123,6 +127,27 @@ def main() -> int:
         if data.get("issue_state") != "ACCEPTED":
             failures.append("GitCode issue #3523 不是 ACCEPTED，需人工重新核对措辞")
 
+    status, raw = fetch(PR381_GH_API)
+    rows.append(f"GitHub PR {PR381_GH_API} HTTP {status}")
+    data = as_json(raw)
+    pr381_ok = False
+    if status != 200 or data is None:
+        failures.append("GitHub PR #364 API 不可用或非 JSON")
+    else:
+        st = data.get("state")
+        mg = data.get("merged")
+        ti = data.get("title") or ""
+        rows.append(f"  state={st} merged={mg} title={ti}")
+        pr381_ok = st in ("open", "closed") and "keep publish form contents" in ti
+        if not pr381_ok:
+            failures.append("GitHub PR #364 状态/标题不符，需人工重新核对措辞")
+
+    status, raw = fetch(PR381_GC_PAGE)
+    rows.append(f"GitCode PR 页面 {PR381_GC_PAGE} HTTP {status}")
+    gc381_ok = status == 200 and "keep publish form contents" in raw
+    if not gc381_ok:
+        failures.append("GitCode PR !381 页面不可用或标题不符")
+
     status, raw = fetch(HUB_LIST)
     rows.append(f"Agentic Hub 列表 {HUB_LIST} HTTP {status}")
     data = as_json(raw)
@@ -208,6 +233,8 @@ def main() -> int:
         *rows,
         "结论：本队提交的双 issue（GitCode #7828 / GitHub #14498）为公开、ACCEPTED、开放中；就社区既有 issue #3523（非本队提出）提交的文档类修复 PR #12151 "
         + ("已合并（state=merged）" if pr_merged else "未处于 merged 状态")
+        + "；针对 #7828 的修复 PR（GitCode skillhub!381 / GitHub skillhub#364）"
+        + ("已提交、当前 open/待审（未写成已合并）" if (pr381_ok and gc381_ok) else "状态待人工复核")
         + "；政策匹配 Skill " + (on_shelf if hub_ok else "未满足公开上架条件，需人工复核")
         + "；政策修订 SwarmSkill " + (on_shelf if swarm_ok else "未满足公开上架条件，需人工复核")
         + "，现场指标按上列原始值如实引用，不夸大装机；" + mcp_note + "。",

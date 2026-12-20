@@ -48,7 +48,7 @@ python start.py    # 一键：从随包 wheel 离线装官方 openJiuwen 运行�
 
 
 
-浏览器打开 <http://127.0.0.1:8848/>：页面已经填好一段示例企业情况，打开即自动跑一次核对；也可以点「填入示例企业」重新填入样例，或改成自己的一句话描述，点「开始核对」重跑。整页就是一条流程，没有单独的结果页：首屏下方是四张智能体卡片（巡检 / 解析 / 匹配 / 备料，各带运行状态）；「核对结果」区先给强匹配 / 需确认 / 不适用三个计数，再逐条给出判定卡——结论、金额口径、还缺什么字段（可点「现在补上」补一个字段后自动重算）、可展开的「看政策原文与锚点」（逐字原文 + gov.cn 链接）。执行轨迹默认收在折叠区「核对过程与模型协作实录（技术细节，评审可看）」里：点「重新跑一次核对过程」可按本次画像现场看到规划—读原文—交叉复核全过程（规则规划，明确标注），备料智能体生成的材料草稿也在这一段轨迹里；点「查看模型协作实录」可看一次过往真实模型驱动协作的逐字记录（明确标注为历史真实运行、非本次现场实时模型调用）。首屏的「一次核对多家企业」「通知与记忆」两个入口分别展开园区批量核对与 IM 通知模板。
+浏览器打开 <http://127.0.0.1:8848/>：页面已经填好一段示例企业情况，打开即自动跑一次核对；也可以点「填入示例企业」重新填入样例，或改成自己的一句话描述，点「开始核对」重跑。整页就是一条流程，没有单独的结果页：首屏下方是四张智能体卡片（巡检 / 解析 / 匹配 / 备料，各带运行状态）；「核对结果」区先给强匹配 / 需确认 / 不适用三个计数，再逐条给出判定卡——结论、金额口径、还缺什么字段（可点「现在补上」在卡片内直接补一个字段后自动重算）、可展开的「看政策原文与锚点」（逐字原文 + gov.cn 链接）。执行轨迹默认收在折叠区「核对过程与模型协作实录（技术细节，评审可看）」里：点「重新跑一次核对过程」可按本次画像现场看到规划—读原文—交叉复核全过程（规则规划，明确标注），判定卡下方另有一块「申报材料草稿」，只汇总强匹配项的申报依据与原文锚点，需确认项单列「还需补齐」；备料智能体的草稿内容也在这一段轨迹里；点「查看模型协作实录」可看一次过往真实模型驱动协作的逐字记录（明确标注为历史真实运行、非本次现场实时模型调用）。首屏的「一次核对多家企业」「通知与记忆」两个入口分别展开园区批量核对与 IM 通知模板。
 
 
 
@@ -64,7 +64,7 @@ python start.py    # 一键：从随包 wheel 离线装官方 openJiuwen 运行�
 
 python accept.py                 # 229 条验收断言
 
-python selftest_ui.py            # 界面细节回归 11 项（字体子集/页脚层级/单位/文案/解析）
+python selftest_ui.py            # 界面细节回归 13 项（字体子集/页脚层级/单位/文案/解析/材料草稿/内联补字段）
 
 python selftest.py               # 四企业形态判定分布
 
@@ -132,7 +132,7 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 
 
 
-产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献：就社区既有 issue #3523（提出者非本队）提交的文档类修复 PR #12151（1 个文件 +7/−7）已于 2026-12-11 20:39 CST 由 openJiuwen-bot 合并进 develop，该 issue 已受理、截至 2026-12-19 仍开放；GitCode / GitHub 双 issue、已合并 PR 与 Agentic Hub 当前状态由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`；Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）2026-12-10 19:35 CST 实测已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`，现场指标 装机6/点赞0/收藏0/浏览1），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）2026-12-10 20:35 CST 实测也已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，现场指标 装机5/点赞0/收藏0/浏览0），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；合规 MCP 连接器v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，审核通过前不计入已上架资产；同日提交政策匹配 Skill v1.1.0（SKILL.md 验收口径更新为 229 条断言、新增两个跨领域复用样例，判定内核未变），审核中，线上公开版仍为 v1.0.0。
+产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献：就社区既有 issue #3523（提出者非本队）提交的文档类修复 PR #12151（1 个文件 +7/−7）已于 2026-12-11 20:39 CST 由 openJiuwen-bot 合并进 develop，该 issue 已受理、截至 2026-12-19 仍开放；GitCode / GitHub 双 issue、已合并 PR、2026-12-20 提交的 skillhub 修复 PR（GitCode !381 / GitHub #364，待审）与 Agentic Hub 当前状态由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`；Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）2026-12-10 19:35 CST 实测已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`，现场指标 装机6/点赞0/收藏0/浏览1），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）2026-12-10 20:35 CST 实测也已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，现场指标 装机5/点赞0/收藏0/浏览0），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；合规 MCP 连接器v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，审核通过前不计入已上架资产；同日提交政策匹配 Skill v1.1.0（SKILL.md 验收口径更新为 229 条断言、新增两个跨领域复用样例，判定内核未变），审核中，线上公开版仍为 v1.0.0。
 
 
 

@@ -78,6 +78,20 @@ check(
     "在免征线以内" in html and "可全额免征；以主管部门口径为准" in html,
 )
 check("实录入口标注「历史真实运行 · 非本次现场实时模型调用」", "'历史真实运行 · 非本次现场实时模型调用 · '" in html)
+check(
+    "备料智能体草稿上屏：结果区渲染「申报材料草稿」与待补清单",
+    "const mat=d.material||{}" in html
+    and "申报材料草稿" in html
+    and "draft-todo" in html
+    and "还需补齐（补齐通过核对后才写进草稿）" in html,
+)
+check(
+    "「现在补上」改为页内内联输入，不再弹 window.prompt",
+    "window.prompt(" not in html
+    and "inline-fix" in html
+    and "inline-ok" in html
+    and "inline-cancel" in html,
+)
 
 print("=" * 60)
 for n in PASS:

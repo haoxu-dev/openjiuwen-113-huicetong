@@ -20,8 +20,9 @@ Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validatio
 
 > 「huicetong-policy-matcher」v1.0.0 成功上传，已进入审核；私有Skill通过后不会进入公开市场，公开Skill通过后将在市场展示。请前往个人中心查看审核状态。（plugin_id：1c09526b10d24e899446635762f5350a）
 
-社区贡献：发布过程中发现的「切换发布类型清空表单」问题已作为 feature issue 提交至 `https://gitcode.com/openJiuwen/jiuwenswarm/issues/7828`（GitCode API 实测 `state=open`、`issue_state=ACCEPTED`，已受理并指派维护者 zhaohengfei，issue 仍开放；截至 2026-12-19 尚无修复 PR），未写成已合并。
+社区贡献：发布过程中发现的「切换发布类型清空表单」问题已作为 feature issue 提交至 `https://gitcode.com/openJiuwen/jiuwenswarm/issues/7828`（GitCode API 实测 `state=open`、`issue_state=ACCEPTED`，已受理并指派维护者 zhaohengfei，issue 仍开放；截至 2026-12-19 尚无修复 PR；2026-12-20 已提交修复 PR：`https://gitcode.com/openJiuwen/skillhub/pull/381`（GitHub 镜像 `https://github.com/openJiuwen-ai/skillhub/pull/364`），状态 open、待审），未写成已合并。
 社区 PR：就社区既有 issue #3523（提出者非本队）提交的修复 PR `https://gitcode.com/openJiuwen/jiuwenswarm/pull/12151`（1 个文件 +7/−7，文档类改动）已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。
+在审修复 PR：`https://gitcode.com/openJiuwen/skillhub/pull/381` = GitHub `https://github.com/openJiuwen-ai/skillhub/pull/364`（2026-12-20 提交，分支 fix/publish-keep-form-on-type-switch，提交 0541a3e；open、待审，未合并）。
 
 ## 可复现的发布前准备
 

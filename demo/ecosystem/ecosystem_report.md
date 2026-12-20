@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区就既有 issue #3523 提交修复 PR #12151，已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。（生态**贡献**）；平台在无人点名时自主调用过该 Skill。
+惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区就既有 issue #3523 提交修复 PR #12151，已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。（生态**贡献**）；2026-12-20 又就本队提交的 skillhub 发布表单清空问题（issue #7828）提交修复 PR：GitCode `openJiuwen/skillhub!381` / GitHub `openJiuwen-ai/skillhub#364`（open、待审）；平台在无人点名时自主调用过该 Skill。
 
 ## 一、生态使用情况（用了哪些 openJiuwen 能力、怎么接的）
 
@@ -101,6 +101,7 @@
 - GitCode API 实测状态：`state=open`、`issue_state=ACCEPTED`（社区已受理并指派维护者 zhaohengfei、优先级 major；issue 仍开放，截至 2026-12-19 无修复 PR、无人工回复）。
 - 状态更新（2026-12-18 02:32 CST 只读复核）：就上游 `issue #3523` 提交的修复 PR `#12151` 已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。 见第七节。
 - 内容来源：真实发布 `huicetong-policy-matcher` v1.0.0 时遇到的表单状态问题（切换发布类型清空全部已填元数据与已选文件），附完整复现步骤与改进建议。
+- 状态更新（2026-12-20 17:00 CST）：已就 #7828 提交修复 PR——GitCode `https://gitcode.com/openJiuwen/skillhub/pull/381`（GitHub 镜像 `https://github.com/openJiuwen-ai/skillhub/pull/364`），fork `TurboBrz/skillhub` 分支 `fix/publish-keep-form-on-type-switch`（提交 `0541a3e`，3 文件 +128/−14），修复发布抽屉切换类型时清空元数据/文件的问题；验证：`npx tsc --noEmit`、`node --test frontend/tests` 23 项、`npm run build` 通过，jsdom 行为验证 25/25（修复前同一套检查失败 13 项）；当前 state=open、待审，不写成已合并。
 
 ## 三、合规声明
 

@@ -125,6 +125,17 @@ summary{cursor:pointer;font-size:12px;color:var(--teal);font-weight:700}
 .stat b{display:block;font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}
 .stat span{font-size:11px;color:var(--muted)}
 .memory{font-size:12px;color:var(--muted);line-height:1.8;border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.draft{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.draft-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.draft-head h3{font-size:15px;margin:0;color:var(--navy)}
+.draft-head span{font-size:12px;color:var(--muted);line-height:1.6}
+.draft-item{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:12px 14px;margin-top:8px}
+.draft-item b{display:block;font-size:13px;color:var(--navy);border:0;margin-bottom:4px}
+.draft-item p{font-size:12px;line-height:1.7;color:#44565e;margin:0 0 6px}
+.draft-anchors{display:flex;flex-wrap:wrap;gap:6px}
+.draft-anchors a{font-size:11px;color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+.draft-todo{font-size:12px;line-height:1.7;color:#8a5a08;background:var(--amber-soft);border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:8px 10px;margin-top:10px}
+.inline-fix{font:inherit;font-size:12px;padding:3px 7px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink);margin:0 4px;max-width:260px}
 
 .trace-row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
 .trace-row:last-child{border-bottom:0}
@@ -163,30 +174,11 @@ footer b{color:#d5e4e8}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* ---------------- 首屏数字顾问舞台（3D 高级交互 v2） ---------------- */
-.hero-stage{position:relative;margin:20px auto 16px;width:calc(100% - 56px);max-width:1280px;height:clamp(420px,58vh,600px);border-radius:18px;overflow:hidden;background:radial-gradient(120% 95% at 50% 30%,#173055 0%,#0b1a30 52%,#060f1d 100%);box-shadow:0 22px 60px rgba(11,26,48,.28);border:1px solid rgba(255,255,255,.08)}
-.hero-stage canvas{display:block;width:100%;height:100%}
-.hero-stage .stage-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(115% 85% at 50% 40%,transparent 42%,rgba(3,8,16,.6) 100%)}
-.hero-copy{position:absolute;left:0;right:0;top:26px;z-index:2;text-align:center;pointer-events:none}
-.hero-copy .kicker{font-size:11px;letter-spacing:.28em;color:#8fb4ff;font-weight:600;text-transform:uppercase}
-.hero-copy h2{margin:8px 0 0;font-size:clamp(22px,3.1vw,34px);font-weight:600;color:#eaf2ff;letter-spacing:.02em;font-family:var(--sans)}
-.hero-copy .sub{margin:8px auto 0;font-size:13px;color:#a9bdd6;letter-spacing:.03em}
-.hero-cap{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:3;width:min(660px,calc(100% - 40px));text-align:center;pointer-events:none}
-.hero-cap .say{display:inline-block;padding:12px 20px;border-radius:14px;background:rgba(8,18,32,.82);border:1px solid rgba(160,190,230,.18);color:#eaf2ff;font-size:15px;line-height:1.7;letter-spacing:.01em;box-shadow:0 16px 50px rgba(0,0,0,.4);backdrop-filter:blur(8px);max-height:150px;overflow:auto}
-.hero-cap .say:empty,.hero-cap[hidden]{display:none}
-.hero-foot{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;gap:8px}
-.hero-foot a{font-size:12px;color:#cfe0ff;text-decoration:none;border:1px solid rgba(160,190,230,.28);border-radius:999px;padding:7px 13px;background:rgba(16,32,54,.6)}
-.hero-foot a:hover{background:rgba(28,52,86,.85)}
-.hero-stage .stage-msg{position:absolute;inset:0;z-index:5;display:grid;place-items:center;color:#a9bdd6;font-size:13px;letter-spacing:.05em;transition:opacity .5s}
-.hero-stage .stage-msg.done{opacity:0;pointer-events:none;visibility:hidden}
-.hero-stage .stage-badge{position:absolute;left:18px;bottom:18px;z-index:4;display:flex;gap:8px;align-items:center;color:#a9bdd6;font-size:12px}
-.hero-stage .stage-badge i{width:7px;height:7px;border-radius:50%;background:#55d6b4;box-shadow:0 0 0 5px rgba(85,214,180,.13)}
-@media(max-width:640px){.hero-stage{height:400px;margin-bottom:20px;width:calc(100% - 28px)}.hero-copy h2{font-size:22px}.hero-cap .say{font-size:13px;padding:10px 14px}}
 
 /* ---------------- 3D 液态水波背景（前景文字凸显） ---------------- */
 #zero3d-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
 #zero3d-trail{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.hero,.hero-stage,.main-wrap{position:relative}
+.hero,.main-wrap{position:relative}
 .hero{z-index:3;background:linear-gradient(180deg,rgba(8,42,31,.62),rgba(8,42,31,.78))!important}
 .hero .kicker,.hero .lede,.hero .hero-note,.hero .summary{color:#e9fbe9}
 .hero .summary-item{background:rgba(8,38,28,.5);border-color:rgba(255,255,255,.22)}
@@ -203,7 +195,6 @@ footer b{color:#d5e4e8}
 .hero .chip.link::after{color:#c8ff43}
 .hero .chip.link:hover{background:rgba(255,255,255,.24)!important;border-color:rgba(255,255,255,.55)!important}
 .hero .primary{background:#b6fe00!important;color:#102b1f!important;border-color:#b6fe00!important;font-weight:800}
-.hero-stage{display:none!important}
 body:before{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 85% at 50% 8%,transparent 40%,rgba(4,26,18,.45) 100%)}
 @media(max-width:640px){.hero{background:rgba(8,42,31,.8)!important}}
 
@@ -340,19 +331,28 @@ function renderResult(d){
     const missing=(v.missing||[]).length?'<div class="missing-tip">还需确认：'+esc(v.missing.map(fieldCN).join('、'))+'。补齐后才能判断是否符合这条政策。<button class="text-link missing-fix" type="button" data-field="'+esc(v.missing[0])+'">现在补上</button></div>':'';
     return '<article class="verdict"><div class="verdict-top"><h4>'+esc(v.policy_name||'')+'</h4><span class="badge '+LEVEL_CLS[v.level]+'">'+esc(v.level||'')+'</span></div><p class="plain-result">'+verdictValue(v)+'</p>'+(v.amount_wan==null?'':'<p class="reason">'+esc(v.reason||'')+'</p>')+amount+missing+'<details><summary>看政策原文与锚点（'+ev.length+'）</summary>'+(quotes||'<div class="quote">本项没有附带原文片段。</div>')+'</details></article>';
   }).join('');
+  const mat=d.material||{},secs=mat.sections||[],todo=mat.todo||[];
+  const draftHtml='<div class="draft"><div class="draft-head"><h3>申报材料草稿</h3><span>只按强匹配项整理；需确认、不适用不写入。每条依据都对着政策原文。</span></div>'+(secs.length?secs.map(sec=>{
+    const cs=(sec.citations||[]).map(c=>'<a href="'+esc(c.url||'#')+'" target="_blank" rel="noopener">'+esc(c.anchor||'原文')+'</a>').join('');
+    return '<div class="draft-item"><b>'+esc(sec.title||'')+'</b>'+(sec.basis?'<p>'+esc(sec.basis)+'</p>':'')+(cs?'<div class="draft-anchors">'+cs+'</div>':'')+'</div>';
+  }).join(''):'<div class="empty">本次没有强匹配项，材料草稿为空。</div>')+(todo.length?'<div class="draft-todo"><b>还需补齐（补齐通过核对后才写进草稿）：</b>'+todo.map(t=>esc(t.policy||'')+'（'+esc((t.need||[]).map(fieldCN).join('、'))+'）').join('；')+'</div>':'')+'</div>';
   const mem=d.memory||{};
   const layers=(mem.layers||[]).map(x=>esc(x.layer||x.name||'')+'：'+esc(x.summary||x.value||'')).join('<br>');
-  $('result').innerHTML='<div class="card"><div class="stats"><div class="stat"><b>'+counts.strong+'</b><span>强匹配</span></div><div class="stat"><b>'+counts.check+'</b><span>需确认</span></div><div class="stat"><b>'+counts.na+'</b><span>不适用</span></div></div>'+(body||'<div class="empty">本次没有判定结果。</div>')+(layers?'<div class="memory"><b>三层记忆</b><br>'+layers+'</div>':'')+'</div>';
-  $('result').querySelectorAll('.missing-fix').forEach(btn=>btn.onclick=()=>fillMissingField(btn.dataset.field));
+  $('result').innerHTML='<div class="card"><div class="stats"><div class="stat"><b>'+counts.strong+'</b><span>强匹配</span></div><div class="stat"><b>'+counts.check+'</b><span>需确认</span></div><div class="stat"><b>'+counts.na+'</b><span>不适用</span></div></div>'+(body||'<div class="empty">本次没有判定结果。</div>')+(vs.length?draftHtml:'')+(layers?'<div class="memory"><b>三层记忆</b><br>'+layers+'</div>':'')+'</div>';
+  $('result').querySelectorAll('.missing-fix').forEach(btn=>btn.onclick=()=>fillMissingField(btn.dataset.field,btn));
 }
 const FIELD_HINTS={employees:'人数（例如：86 人）',assets_wan:'资产总额（例如：资产 3120 万）',annual_sales_wan:'年销售额（例如：年销售额 96 万）',taxable_income_wan:'应纳税所得额（例如：应纳税所得额 268 万）',rd_expense_wan:'研发费用（例如：研发费用 142 万）',vat_taxpayer:'纳税人身份（写“小规模”或“一般纳税人”）',is_tech_sme:'是否是科技型中小企业（写“是”或“不是”）',ip_formed:'研发费用是否形成无形资产（写“未形成无形资产”或“已形成无形资产”）',is_ic_or_machine_tool:'是否做集成电路或工业母机（写“是”或“不是”）',industry:'行业（例如：精密机械厂、软件公司）',innovative_sme_certified:'是否已认定创新型中小企业（写“已认定”或“未认定”）',high_tech_certified:'是否是高新技术企业（写“是”或“不是”）'};
-function fillMissingField(field){
-  const tip=FIELD_HINTS[field]||fieldCN(field);
-  const val=window.prompt('请补充：'+tip,'');
-  if(val==null)return;
-  const old=$('brief').value.trim();
-  $('brief').value=old+(old?'，':'')+val;chips(currentProfile());callMatch();
-  $('brief').scrollIntoView({behavior:'smooth',block:'center'});
+function fillMissingField(field,btn){
+  const box=btn&&btn.closest?btn.closest('.missing-tip'):null;
+  if(!box)return;
+  const saved=box.innerHTML,label=fieldCN(field);
+  box.innerHTML='<span>补「'+esc(label)+'」：</span><input class="inline-fix" type="text" aria-label="'+esc(label)+'" placeholder="'+esc(FIELD_HINTS[field]||label)+'"><button class="text-link inline-ok" type="button">确定</button><button class="text-link inline-cancel" type="button">取消</button>';
+  const inp=box.querySelector('.inline-fix');inp.focus();
+  const back=()=>{box.innerHTML=saved;const b=box.querySelector('.missing-fix');if(b)b.onclick=()=>fillMissingField(b.dataset.field,b)};
+  const apply=()=>{const val=inp.value.trim();if(!val){inp.focus();return}const old=$('brief').value.trim().replace(/[。，,;；]+$/,'');$('brief').value=old+(old?'，':'')+val;chips(currentProfile());callMatch();$('brief').scrollIntoView({behavior:'smooth',block:'center'})};
+  box.querySelector('.inline-ok').onclick=apply;
+  box.querySelector('.inline-cancel').onclick=back;
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}else if(e.key==='Escape'){e.preventDefault();back()}};
 }
 function fmtMs(ms){ms=Number(ms);if(!ms||ms<1)return '不足 1 毫秒';return ms>=1000?(ms/1000).toFixed(1)+' 秒':ms+' 毫秒'}
 function renderTrace(d,proof){
@@ -450,6 +450,7 @@ async function loadCapability(){
     const r=await fetch('/api/agentic/capability');if(!r.ok)throw new Error('HTTP '+r.status);
     const d=await r.json();const on=!!d.model_available;
     $('run-agentic-model').disabled=!on;
+    $('run-agentic-model').title=on?'用已配置的模型端点现场跑一次自主决策（模型+工具）':'未配置模型端点，当前用规则规划重跑；评委可用 README 里的 verify_model_mode.py 自备端点验证模型模式';
     $('capability-pill').textContent=on?'模型端点已配置 · 可用模型重跑':'模型端点未配置 · 可用规则重跑';
     $('capability-pill').title=d.hint||'';
   }catch(e){$('capability-pill').textContent='模型端点检测失败'}
