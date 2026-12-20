@@ -174,6 +174,26 @@ def corpus_list():
     return {"docs": docs, "total_lines": total}
 
 
+@app.get("/api/corpus/full")
+def corpus_full():
+    """全部政策原文条款（供前端原文墙/扫描器真实联动，只读）。"""
+    docs = []
+    total = 0
+    for did in _orch.corpus.doc_ids():
+        lines = _orch.corpus.lines(did)
+        total += len(lines)
+        docs.append({
+            "doc_id": did,
+            "title": _orch.corpus.doc_title(did),
+            "url": _orch.corpus.doc_url(did),
+            "lines": [
+                {"line_no": i, "anchor": f"{did}#L{i}", "text": txt}
+                for i, txt in enumerate(lines)
+            ],
+        })
+    return {"docs": docs, "total_lines": total}
+
+
 @app.get("/api/corpus/line")
 def corpus_line(doc_id: str, line: int):
     lines = _orch.corpus.lines(doc_id)

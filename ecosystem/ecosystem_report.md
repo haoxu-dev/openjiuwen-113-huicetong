@@ -6,7 +6,7 @@
 
 ## 一句话结论
 
-惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区就既有 issue #3523 提交修复 PR #12151，已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。（生态**贡献**）；2026-12-20 提交 2 个社区修复 PR：GitCode `openJiuwen/skillhub!381` / GitHub `openJiuwen-ai/skillhub#364`（修复 #7828，首版 0541a3e、评审修订 17176dd，open、待审）与 GitCode `openJiuwen/skillhub!382` / GitHub `openJiuwen-ai/skillhub#365`（服务端重复角色 id 校验，bot 审查未发现问题，open、待审）；同日提交第 4 类资产「专家」`huicetong-policy-advisor` v1.0.0 与第 5 类资产「专家团」`huicetong-policy-team` v1.0.0（均审核中）；2026-12-21 批量新增 18 件资产（6 Skill / 2 SwarmSkill / 8 专家 / 2 专家团，均通过 validate），Hub 个人中心共 23 条记录、五类；平台在无人点名时自主调用过该 Skill。
+惠策通把四个业务智能体包装成 **openJiuwen 官方 WorkflowComponent**，用官方 `Workflow + Runner` 编排执行（生态**使用**）；同时原创发布 Skill `huicetong-policy-matcher` 与 SwarmSkill `huicetong-policy-revision-swarm` 到 openJiuwen Agentic Hub（均已公开上架），并向 `openJiuwen/jiuwenswarm` 社区就既有 issue #3523 提交修复 PR #12151，已于 2026-12-11 20:39 CST 由维护者 openJiuwen-bot 合并进 develop（GitCode API 实测 `state=merged`、`merged_at=2026-12-11T20:39:05+08:00`；GitHub 镜像 PR #15048 同日合并）。该 issue 已受理，截至 2026-12-19 仍开放。（生态**贡献**）；2026-12-20 提交 2 个社区修复 PR：GitCode `openJiuwen/skillhub!381` / GitHub `openJiuwen-ai/skillhub#364`（修复 #7828，首版 0541a3e、评审修订 17176dd，open、待审）与 GitCode `openJiuwen/skillhub!382` / GitHub `openJiuwen-ai/skillhub#365`（服务端重复角色 id 校验，bot 审查未发现问题，open、待审）；同日提交第 4 类资产「专家」`huicetong-policy-advisor` v1.0.0 与第 5 类资产「专家团」`huicetong-policy-team` v1.0.0（均审核中）；2026-12-21 新增 8 件代码型资产（6 Skill / 2 SwarmSkill，均通过 validate 与自测）；同批 10 件仅人设无代码候选已从 Hub 删除，不凑数量；Hub 个人中心共 13 条记录、五类；平台在无人点名时自主调用过该 Skill。
 
 ## 一、生态使用情况（用了哪些 openJiuwen 能力、怎么接的）
 
@@ -151,9 +151,9 @@
 
 本节记录生态资产与社区贡献的最新真实状态，全部来自 EGO 浏览器实时登录态实际操作，不编造链接或回执。
 
-### 1. 五类生态资产已真实提交到 Agentic Hub（截至 2026-12-21 共 23 条记录；2 件有公开上架版本，其余审核中）
+### 1. 五类生态资产已真实提交到 Agentic Hub（截至 2026-12-21 清理后共 13 条记录；2 件有公开上架版本，其余审核中）
 
-通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 23 条记录（2026-12-21 02:2x 批量新增 18 件后；2026-12-20 20:59 时为 5 条）；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器 v0.1.0 被审核驳回、v0.2.0 已于 2026-12-20 重新提交、审核中（2026-12-20 登录个人中心实读）：
+通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 13 条记录（2026-12-21 清理后：原 5 条 + 保留的 8 件新增代码型资产；2026-12-20 20:59 时为 5 条；2026-12-21 02:2x 曾批量上传 18 件，随后删除 10 件仅人设无代码候选）；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器 v0.1.0 被审核驳回、v0.2.0 已于 2026-12-20 重新提交、审核中（2026-12-20 登录个人中心实读）：
 
 | 资产 | 类型 | 版本 | asset_id / plugin_id | 状态 |
 |---|---|---|---|---|
@@ -192,12 +192,11 @@ CLA 签署页 `https://clasign.osinfra.cn/sign/68ee0908765718ad08bab9ee` 实测�
 
 - **第 5 类资产（专家团）**：Agentic Hub 提交 `huicetong-policy-team`（「惠策通·政策申报核对专家团」）v1.0.0，`package_type=agent_group`，plugin_id `f6a7dc14b0bf4598919996120b66c29c`；4 个角色 `policy-scout / eligibility-analyst / material-drafter / compliance-reviewer`，配套 `huicetong-policy-matcher` Skill，`instruction` 明确四角色顺序协作、缺字段追问、不编造/不承诺/不代提交；官方 `agentichub validate` 输出 `Plugin validation passed.`、`agentichub pack` 产物 `huicetong-policy-team-1.0.0.zip`（sha256 `7f9df36b917880a3cd83a908bf6e2b3d1d2b1bd77fb48b44fdd49b780096c145`）；网页提交回执「成功上传，已进入审核」，个人中心实读「审核中 · 公开」，公开接口 total=0（审核通过前不计入已上架）。
 
-### 6. 2026-12-21 凌晨：批量新增 18 件资产（共 23 条 Hub 记录）
+### 6. 2026-12-21：新增 8 件代码型资产并清理 10 件人设型候选（现共 13 条 Hub 记录）
 
-按用户要求由 AtomCode 批量生成候选、我方逐个验收后提交；每件均通过 `agentichub validate`（`Plugin validation passed.`）且自带 selftest 通过，个人中心实读共 23 条记录（五类：7 Skill / 3 SwarmSkill / 1 MCP 连接器 / 9 专家 / 3 专家团）。
+按用户要求由 AtomCode 批量生成候选、我方逐个验收后提交 18 件；随后按“质量优先、不凑数量”清理掉 10 件只有人设说明、无代码与自测的候选（8 专家 + 2 专家团），保留 8 件代码型资产（6 Skill + 2 SwarmSkill）。保留的 8 件均通过 `agentichub validate`（`Plugin validation passed.`）且自带 selftest 通过；个人中心实读共 13 条记录（五类：7 Skill / 3 SwarmSkill / 1 MCP 连接器 / 1 专家 / 1 专家团）。
 
-- **6 个Skill**：`huicetong-policy-article-lookup`（`efcc5c0f70cf40bf8ad316a19fc2a24d`）、`huicetong-enterprise-profile-extractor`（`b4902a95f85d40be932e8fa5f6d6fdf2`）、`huicetong-material-checklist`（`05c7d69081fa4fa1b2e3ba22a3ad00a0`）、`huicetong-policy-change-diff`（`046af871c5424712a6c79f3a99075886`）、`huicetong-policy-citation-auditor`（`f42da7b72ab6416d81b4d91ec017385e`）、`huicetong-tax-incentive-calculator`（`d393b2bd21ff415ca53c3de5fa42a6bd`）。
-- **2 个SwarmSkill**：`huicetong-policy-application-swarm`（`1f47229640064ef2a822a210d611903f`）、`huicetong-tax-risk-review-swarm`（`335eeb7623714f0ab2188e670a9478a6`）。
-- **8 个专家**：`huicetong-application-material-coach`（`1fb70cf3bded4b948db1f2fbd4e2c5b4`）、`huicetong-park-policy-desk`（`4346fe0a7a1a445d88f4df10bdef1bf1`）、`huicetong-policy-answer-auditor`（`8167a6ffb91e4b858cd48817a8f501a4`）、`huicetong-rd-super-deduction-advisor`（`8b94f303041b4efa85daf158999070f1`）、`huicetong-six-taxes-two-fees-advisor`（`368b8aa9fea043aab9fc1f498bb6bae6`）、`huicetong-small-profit-tax-advisor`（`5b5eaf6b33304c63964242318d44d661`）、`huicetong-specialized-sme-advisor`（`637e7aa7ba394360b576d62838af29b6`）、`huicetong-vat-small-scale-advisor`（`ba2852049fc74075a36fc8b061c58b1f`）。
-- **2 个专家团**：`huicetong-application-material-team`（`57f4ce0f384b403a96563e2057068510`）、`huicetong-tax-incentive-review-team`（`5ca0b9258e194b2e94827931955d8c10`）。
-- 状态：18 件新资产均为「审核中 · 公开」（公开接口审核通过前 total=0，不写成已上架）；存证 `docs/ecosystem_new_assets_20261221.json`、`docs/hub_profile_23_20261221.png`。
+- **6 个 Skill**：`huicetong-policy-article-lookup`（`efcc5c0f70cf40bf8ad316a19fc2a24d`）、`huicetong-enterprise-profile-extractor`（`b4902a95f85d40be932e8fa5f6d6fdf2`）、`huicetong-material-checklist`（`05c7d69081fa4fa1b2e3ba22a3ad00a0`）、`huicetong-policy-change-diff`（`046af871c5424712a6c79f3a99075886`）、`huicetong-policy-citation-auditor`（`f42da7b72ab6416d81b4d91ec017385e`）、`huicetong-tax-incentive-calculator`（`d393b2bd21ff415ca53c3de5fa42a6bd`）。
+- **2 个 SwarmSkill**：`huicetong-policy-application-swarm`（`1f47229640064ef2a822a210d611903f`）、`huicetong-tax-risk-review-swarm`（`335eeb7623714f0ab2188e670a9478a6`）。
+- 已删除的 10 件人设型候选（仅 README / plugin.yaml，无代码、无自测，不作为有效生态贡献凑数）：8 专家 `huicetong-application-material-coach`、`huicetong-park-policy-desk`、`huicetong-policy-answer-auditor`、`huicetong-rd-super-deduction-advisor`、`huicetong-six-taxes-two-fees-advisor`、`huicetong-small-profit-tax-advisor`、`huicetong-specialized-sme-advisor`、`huicetong-vat-small-scale-advisor`，以及 2 专家团 `huicetong-application-material-team`、`huicetong-tax-incentive-review-team`。
+- 状态：保留的 8 件新增资产均为「审核中 · 公开」（公开接口审核通过前 total=0，不写成已上架）；存证 `docs/ecosystem_new_assets_20261221.json`（含已删除候选项记录）、`docs/hub_profile_13_20261221.png`（个人中心「共 13 条记录」截图）。

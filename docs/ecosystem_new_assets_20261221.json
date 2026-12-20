@@ -1,7 +1,8 @@
 {
   "submitted_at": "2026-12-21",
   "publisher": "TurboBrz",
-  "hub_profile_total_records": 23,
+  "hub_profile_total_records": 13,
+  "curation": "2026-12-21 清理：同批上传 18 件，删除 10 件仅人设说明、无代码与自测的候选（8 专家 / 2 专家团），保留 8 件代码型资产（6 Skill / 2 SwarmSkill）。",
   "new_assets": [
     {
       "name": "huicetong-policy-article-lookup",
@@ -74,96 +75,69 @@
       "version": "1.0.0",
       "status": "审核中 · 公开",
       "validate": "Plugin validation passed."
-    },
+    }
+  ],
+  "removed_assets": [
     {
       "name": "huicetong-application-material-coach",
       "type": "expert",
-      "display_name": "惠策通·申报材料整理教练",
       "plugin_id": "1fb70cf3bded4b948db1f2fbd4e2c5b4",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-park-policy-desk",
       "type": "expert",
-      "display_name": "惠策通·园区政策咨询员",
       "plugin_id": "4346fe0a7a1a445d88f4df10bdef1bf1",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-policy-answer-auditor",
       "type": "expert",
-      "display_name": "惠策通·政策回答审校员",
       "plugin_id": "8167a6ffb91e4b858cd48817a8f501a4",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-rd-super-deduction-advisor",
       "type": "expert",
-      "display_name": "惠策通·研发费用加计扣除顾问",
       "plugin_id": "8b94f303041b4efa85daf158999070f1",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-six-taxes-two-fees-advisor",
       "type": "expert",
-      "display_name": "惠策通·六税两费减半顾问",
       "plugin_id": "368b8aa9fea043aab9fc1f498bb6bae6",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-small-profit-tax-advisor",
       "type": "expert",
-      "display_name": "惠策通·小型微利企业所得税优惠顾问",
       "plugin_id": "5b5eaf6b33304c63964242318d44d661",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-specialized-sme-advisor",
       "type": "expert",
-      "display_name": "惠策通·专精特新中小企业认定顾问",
       "plugin_id": "637e7aa7ba394360b576d62838af29b6",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-vat-small-scale-advisor",
       "type": "expert",
-      "display_name": "惠策通·增值税小规模纳税人减免顾问",
       "plugin_id": "ba2852049fc74075a36fc8b061c58b1f",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-application-material-team",
       "type": "expert_group",
-      "display_name": "惠策通·申报材料整理专家团",
       "plugin_id": "57f4ce0f384b403a96563e2057068510",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     },
     {
       "name": "huicetong-tax-incentive-review-team",
       "type": "expert_group",
-      "display_name": "惠策通·税费优惠适用性审阅专家团",
       "plugin_id": "5ca0b9258e194b2e94827931955d8c10",
-      "version": "1.0.0",
-      "status": "审核中 · 公开",
-      "validate": "Plugin validation passed."
+      "reason": "仅 README/plugin.yaml 人设说明，无可执行代码与 selftest，删除不凑数量"
     }
-  ]
+  ],
+  "hub_profile_snapshot": "docs/hub_profile_13_20261221.png"
 }
