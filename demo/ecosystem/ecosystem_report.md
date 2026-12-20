@@ -87,6 +87,8 @@
 
 发布回执原文：「「huicetong-policy-matcher」v1.0.0 成功上传，已进入审核；私有Skill通过后不会进入公开市场，公开Skill通过后将在市场展示。请前往个人中心查看审核状态。（plugin_id：1c09526b10d24e899446635762f5350a）」
 
+- 状态更新（2026-12-20）：已关联既有条目提交 **v1.1.0**——SKILL.md 验收口径由 168 条更新为 229 条断言（与公开仓 `demo/accept.py` 一致；本 Skill 子目录只含判定内核与 CLI）；新增两个可独立运行的跨领域复用样例 `reuse_example_talent_housing/`（人才租房补贴，下限门槛，自检 11/11）与 `reuse_example_green_manufacturing/`（绿色制造，上下限混合门槛，自检 11/11）；Python 版本要求写明 3.11～3.13；判定内核（`core.py` / `agents.py` / `run.py` / `corpus.json`）未变。登录个人中心实读为「惠策通政策匹配 v1.1.0 · 审核中 · 公开」；线上公开版本仍为 v1.0.0，审核通过前不把 v1.1.0 写成已上架。
+
 配合上节的源码包、validate/pack 校验和平台自主调用实录，本项贡献既有可运行能力，也有真实市场发布回执。
 
 ### 4. 社区 bug fix / feature issue（真实提交）
@@ -118,7 +120,7 @@
 - 复用价值：把"两版政策快照的条款级差异审查"抽成多角色协同 SOP，任何政策/合规类 Agent 都可直接复用；同类资产不多（2026-12-19 遍历公开市场 13336 件实测：「合规与法律」类共 140 件，其中 SwarmSkill 35 件；全站 SwarmSkill 848 件）。注：本资产在 Hub 上目前归入「生活与健康」类目，未归合规类。
 - 状态更新（2026-12-10 20:35 CST）：该 SwarmSkill 已通过 EGO 现有 GitCode 登录态真实提交到 Agentic Hub 并**已公开上架**，asset_id=`576d6b6989a0445eaf0c1c468b21ad64`，`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `publish_success` / `public`，现场指标装机 5、点赞 0、收藏 0、浏览 0（以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准），回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）。详见第七节。
 
-**状态更新（2026-12-10 20:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`plugin_type=swarmskill`、`latest_version=1.0.0`。即该 SwarmSkill **已在 Agentic Hub 公开上架、出现在公开列表中**。现场指标：装机 5、点赞 0、收藏 0、浏览 0（以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准）。原始回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/576d6b6989a0445eaf0c1c468b21ad64。合规 MCP 连接器（asset_id=c5ff6fb42a924d2f83b2e35e15f3991a）2026-12-20 登录个人中心实读为「发布失败（审核不通过）」，v0.2.0 已按驳回意见修订、尚未提交，不计入已上架。
+**状态更新（2026-12-10 20:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`plugin_type=swarmskill`、`latest_version=1.0.0`。即该 SwarmSkill **已在 Agentic Hub 公开上架、出现在公开列表中**。现场指标：装机 5、点赞 0、收藏 0、浏览 0（以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准）。原始回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/576d6b6989a0445eaf0c1c468b21ad64。合规 MCP 连接器（asset_id=c5ff6fb42a924d2f83b2e35e15f3991a）2026-12-20 登录个人中心实读为「发布失败（审核不通过）」，v0.2.0 已按驳回意见修订并于同日重新提交，登录个人中心实读为「审核中」，审核通过前不计入已上架。
 
 ## 五、社区 PR 攻坚材料（补丁已备，待用户账号提交）
 
@@ -128,7 +130,7 @@
 - 状态更新（2026-12-19 晚只读复核，GitHub API）：该 PR #320 已合并（`merged=true`，`merged_at=2026-12-19T08:10:40Z`），skillhub#306 这一问题由社区先行修复；我方针对同一问题的补丁未单独提交 PR，保留作参考材料，不计入本队贡献。
 
 
-## 六、第三类型可复用资产：政策合规 MCP 连接器（v0.1.0 被驳回，已修订为 v0.2.0 待重提）
+## 六、第三类型可复用资产：政策合规 MCP 连接器（v0.1.0 被驳回，v0.2.0 已于 2026-12-20 重新提交、审核中）
 
 新增第三件不同类型资产：`agent-mcp-policy-gateway`（政策合规文档网关，MCP 连接器 / agent-mcp）。（说明：原句「合规类连接器全站仅 1 个，属最稀缺类型」为提交前的观察；2026-12-19 复核全站 agent-mcp 连接器共 97 件，原说法已无法对照，故删去，不作为稀缺性依据。）
 
@@ -140,26 +142,27 @@
 - 状态更新（2026-12-10）：该 MCP 连接器已通过 EGO 现有 GitCode 登录态真实提交到 Agentic Hub，状态 `pending_moderation`（提交回执；2026-12-19 公开接口查不到、状态未确认），asset_id=`c5ff6fb42a924d2f83b2e35e15f3991a`，**不是"已上架"**。详见第七节与 `https://agentichub.openjiuwen.com/profile`。
 - 状态更新（2026-12-19 复核）：提交回执为 `pending_moderation`；截至 2026-12-19 公开接口按 asset_id 查询 `total=0`，匿名无法读取审核态/私有状态，当时未能确认其审核状态。
 - 状态更新（2026-12-20，登录个人中心实读）：v0.1.0 为「发布失败（审核不通过）」，`moderation_status=REJECTED`。驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」
-- 已按驳回意见修订为 v0.2.0（`mcp.json` 启动改为 `uv run --no-project -- python -m policy_compliance_gateway.server`；README、`plugin.yaml` 与 `manifest.json` 的描述写明「需 PATH 上有 uv、无第三方 Python 包」；服务器固定 UTF-8 收发；版本号与自测同步升级）。安装包由官方 `agentichub pack` 生成、校验通过。**v0.2.0 尚未提交到 Hub**，不计入已上架资产。
+- 已按驳回意见修订为 v0.2.0（`mcp.json` 启动改为 `uv run --no-project -- python -m policy_compliance_gateway.server`；README、`plugin.yaml` 与 `manifest.json` 的描述写明「需 PATH 上有 uv、无第三方 Python 包」；服务器固定 UTF-8 收发；版本号与自测同步升级）。安装包由官方 `agentichub pack` 生成、校验通过；v0.2.0 已于同日重新提交，见下一条。
+- 状态更新（2026-12-20，重新提交）：v0.2.0 已在 Hub 发布页关联既有条目重新提交（上传官方 `agentichub pack` 生成的安装包），登录个人中心实读为「Policy & Compliance Document Gateway v0.2.0 · 审核中 · 公开」；公开接口按 asset_id 查询仍为 `total=0`（审核中的版本不进公开列表）。**审核通过前不计入已上架资产。**
 
 
 ## 七、2026-12-10 真实发布与社区 PR 进展更新（可复核）
 
 本节记录生态资产与社区贡献的最新真实状态，全部来自 EGO 浏览器实时登录态实际操作，不编造链接或回执。
 
-### 1. 三个生态资产已真实提交到 Agentic Hub（2 件已公开上架，1 件被驳回后已修订待重提）
+### 1. 三个生态资产已真实提交到 Agentic Hub（2 件已公开上架，1 件被驳回后已重新提交、审核中）
 
-通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 3 条记录；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器 v0.1.0 被审核驳回、v0.2.0 已按意见修订尚未重提（2026-12-20 登录个人中心实读）：
+通过 EGO 内的 GitCode 会话完成 Agentic Hub OAuth 登录（未使用匿名发布、未在仓库保存任何凭证）。个人中心 `https://agentichub.openjiuwen.com/profile` 实测 3 条记录；2026-12-10 20:35 CST 只读复核：政策匹配 Skill 与政策修订 SwarmSkill 均已 `APPROVED`/公开上架，合规 MCP 连接器 v0.1.0 被审核驳回、v0.2.0 已于 2026-12-20 重新提交、审核中（2026-12-20 登录个人中心实读）：
 
 | 资产 | 类型 | 版本 | asset_id / plugin_id | 状态 |
 |---|---|---|---|---|
-| 惠策通政策匹配 | Skill | v1.0.0 | `1c09526b10d24e899446635762f5350a` | **已公开上架**（APPROVED / public，19:35 实测 total=1） |
+| 惠策通政策匹配 | Skill | v1.0.0（公开版）/ v1.1.0（2026-12-20 提交，审核中） | `1c09526b10d24e899446635762f5350a` | **已公开上架**（APPROVED / public，19:35 实测 total=1；v1.1.0 审核中，线上公开版仍为 v1.0.0） |
 | huicetong-policy-revision-swarm | SwarmSkill | v1.0.0 | `576d6b6989a0445eaf0c1c468b21ad64` | **已公开上架**（APPROVED / public，20:35 实测 total=1） |
-| policy-compliance-document-gateway | MCP 连接器（agent-mcp） | v0.1.0 被驳回 / v0.2.0 已修订待重提 | `c5ff6fb42a924d2f83b2e35e15f3991a` | v0.1.0 审核不通过（REJECTED，依赖用户环境的 python3）；v0.2.0 已按意见改为 uv run 启动，尚未提交，不计入已上架 |
+| policy-compliance-document-gateway | MCP 连接器（agent-mcp） | v0.1.0 被驳回 / v0.2.0 已重新提交、审核中 | `c5ff6fb42a924d2f83b2e35e15f3991a` | v0.1.0 审核不通过（REJECTED，依赖用户环境的 python3）；v0.2.0 已按意见改为 uv run 启动并于 2026-12-20 重新提交，审核通过前不计入已上架 |
 
-合规 MCP 连接器 v0.1.0 通过 `POST /api/v1/plugins` 提交，HTTP 200，`publish_result=pending_moderation`；2026-12-20 登录个人中心实读为**审核不通过（REJECTED）**，驳回意见见第六节。已按意见修订为 v0.2.0，**尚未重提，不写成已上架/已通过**。政策匹配 Skill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` → HTTP 200 / total=1 / `APPROVED` / `public`（`docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写））；政策修订 SwarmSkill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` → HTTP 200 / total=1 / `APPROVED` / `public`（`docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写））。
+合规 MCP 连接器 v0.1.0 通过 `POST /api/v1/plugins` 提交，HTTP 200，`publish_result=pending_moderation`；2026-12-20 登录个人中心实读为**审核不通过（REJECTED）**，驳回意见见第六节。已按意见修订为 v0.2.0 并于 2026-12-20 重新提交，**审核中，不写成已上架/已通过**。政策匹配 Skill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` → HTTP 200 / total=1 / `APPROVED` / `public`（`docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写））；政策修订 SwarmSkill 公开上架回执：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` → HTTP 200 / total=1 / `APPROVED` / `public`（`docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写））。
 
-**状态更新（2026-12-10 19:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`latest_version=1.0.0`。即该 Skill **已在 Agentic Hub 公开上架、出现在公开列表中**。现场指标：装机 6、点赞 0、收藏 0、浏览 1（以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准）。原始回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a。SwarmSkill 已于 20:35 CST 复核为已公开上架（见上）；合规 MCP 连接器 v0.1.0 已被驳回，v0.2.0 已修订、尚未重提，不冒充已上架。
+**状态更新（2026-12-10 19:35 CST，只读复核）**：`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / `total=1` / `items=1`，`moderation_status=APPROVED`、`publish_result=publish_success`、`visibility=public`、`publisher_name=TurboBrz`、`latest_version=1.0.0`。即该 Skill **已在 Agentic Hub 公开上架、出现在公开列表中**。现场指标：装机 6、点赞 0、收藏 0、浏览 1（以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准）。原始回执 `docs/ecosystem_external_evidence.txt`（由 `demo/verify_ecosystem_evidence.py` 现场复核重写）；公开详情页 https://agentichub.openjiuwen.com/profile/plugins/1c09526b10d24e899446635762f5350a。SwarmSkill 已于 20:35 CST 复核为已公开上架（见上）；合规 MCP 连接器 v0.1.0 已被驳回，v0.2.0 已于 2026-12-20 重新提交、审核中，不冒充已上架。
 
 ### 2. CLA 已签署（硬门禁已过）
 

@@ -227,7 +227,8 @@ async def run(profile_dict: dict) -> dict:
         output = await Runner.run_workflow(flow, {"profile": profile_dict}, session=session)
     finally:
         _CONCURRENCY["inflight"] -= 1
-    ms = int((time.perf_counter() - t0) * 1000)
+    exact_ms = (time.perf_counter() - t0) * 1000
+    ms = int(exact_ms)
 
     result = None
     if hasattr(output, "result"):
@@ -262,7 +263,7 @@ async def run(profile_dict: dict) -> dict:
     trace.add("Orchestrator", "✅ 复核结论", review)
     trace.add("Orchestrator", "📌 企业建议", advice)
 
-    trace.add("Orchestrator", "任务完成", f"官方运行时端到端 {ms} 毫秒", ms)
+    trace.add("Orchestrator", "任务完成", f"官方运行时端到端 {agentic.fmt_ms(exact_ms)} 毫秒", ms)
     out = dict(result)
     out["trace"] = trace.to_list()
     out["elapsed_ms"] = ms

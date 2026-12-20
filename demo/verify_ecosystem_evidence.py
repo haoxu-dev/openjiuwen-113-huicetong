@@ -198,7 +198,7 @@ def main() -> int:
     mcp_note = ("合规 MCP 连接器已出现在公开列表（total=%s / %s）" % (mcp_total, mcp_status) if listed
                 else "合规 MCP 连接器未出现在公开列表（total=%s），不计入已上架；"
                      "其审核状态匿名接口读不到，2026-12-20 登录个人中心实读为 v0.1.0 审核不通过、"
-                     "v0.2.0 已按驳回意见修订尚未重提（见生态报告第六节）" % mcp_total)
+                     "v0.2.0 已于 2026-12-20 重新提交、审核中（见生态报告第六节）" % mcp_total)
     on_shelf = "已公开上架（APPROVED/public/publish_success/total>=1）"
     report = Path(__file__).resolve().parent.parent / "docs" / "ecosystem_external_evidence.txt"
     report.parent.mkdir(parents=True, exist_ok=True)

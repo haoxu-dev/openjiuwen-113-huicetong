@@ -131,6 +131,7 @@ summary{cursor:pointer;font-size:12px;color:var(--teal);font-weight:700}
 .trace-row .what b{display:block;color:var(--navy);margin-bottom:2px}
 .trace-row.replaying{background:#e8f6f4;box-shadow:inset 3px 0 0 var(--teal)}
 .replay-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:10px;background:#e8f6f4;border:1px solid var(--rule);border-radius:6px;font-size:12px;color:#3c4d55}
+.replay-bar[hidden]{display:none}
 .replay-bar #replay-status{font-weight:800;color:var(--teal)}
 .replay-bar #replay-progress{flex:1}
 .replay-bar button{padding:4px 10px;font-size:11px}
@@ -189,9 +190,16 @@ footer b{color:#d5e4e8}
 .hero .summary-item{background:rgba(8,38,28,.5);border-color:rgba(255,255,255,.22)}
 .hero .summary-item b{color:#c8ff43}
 .hero .intake{background:rgba(8,38,28,.76)!important;border-color:rgba(255,255,255,.24)!important;backdrop-filter:blur(14px)}
-.hero .intake-title,.hero .mini-btn{color:#fff}
+.hero .intake-title{color:#fff}
+.hero .intake-title span,.hero .tip{color:#bcd9cb}
+.hero .mini-btn{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34)}
+.hero .mini-btn:hover{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.6)}
 .hero textarea{background:rgba(255,255,255,.96)!important}
 .hero .chip{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+.hero .chip b{color:#fff}
+.hero .chip.link{color:#c8ff43!important}
+.hero .chip.link::after{color:#c8ff43}
+.hero .chip.link:hover{background:rgba(255,255,255,.24)!important;border-color:rgba(255,255,255,.55)!important}
 .hero .primary{background:#b6fe00!important;color:#102b1f!important;border-color:#b6fe00!important;font-weight:800}
 .hero-stage{display:none!important}
 body:before{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 85% at 50% 8%,transparent 40%,rgba(4,26,18,.45) 100%)}
@@ -209,7 +217,7 @@ body:before{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;back
     <section>
       <p class="kicker">国务院政策文件库 · 逐条核对</p>
       <h1>写下企业情况，逐条核对你能不能申报</h1>
-      <p class="lede">不用填表，照着右边改几个数字就行。页面下方直接给出能申报哪几条、还差什么材料；拿不准的标“需确认”，不替主管部门下结论。</p>
+      <p class="lede">不用填表，照着示例改几个数字就行。页面下方直接给出能申报哪几条、还差什么材料；拿不准的标“需确认”，不替主管部门下结论。</p>
       <div class="summary">
         <div class="summary-item"><b>4 个</b><span>智能体分工</span></div>
         <div class="summary-item"><b id="fact-lines">153 条</b><span>政策原文条款</span></div>
@@ -294,13 +302,15 @@ function parseBrief(text){
   };
 }
 function currentProfile(){return parseBrief($('brief').value)}
+// 批量、通知、轨迹三块都在默认折叠的技术细节区里：入口点下去要展开并滚到位置，否则页面上看不到变化
+function openFold(id){$('tech-fold').open=true;document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
 function chips(p){
   const items=[['名称',p.name||'未填'],['行业',p.industry||'未填'],['人数',p.employees??'未填'],['资产',p.assets_wan??'未填'],['销售额',p.annual_sales_wan??'未填'],['所得额',p.taxable_income_wan??'未填'],['研发费',p.rd_expense_wan??'未填'],['纳税人',p.vat_taxpayer||'未填'],['科技型',p.is_tech_sme==null?'未填':(p.is_tech_sme?'是':'否')]];
   const links=[['chip-batch','一次核对多家企业'],['chip-channels','通知与记忆'],['chip-proof','查看模型协作实录']];
   $('chips').innerHTML=items.map(([k,v])=>'<span class="chip">'+esc(k)+' <b>'+esc(v)+'</b></span>').join('')+links.map(([id,label])=>'<span class="chip link" id="'+id+'" role="button" tabindex="0">'+label+'</span>').join('');
   links.forEach(([id])=>{
     const el=$(id);
-    el.onclick=()=>({'chip-batch':showBatch,'chip-channels':showChannels,'chip-proof':()=>{showProof();document.getElementById('trace').scrollIntoView({behavior:'smooth',block:'start'})}})[id]();
+    el.onclick=()=>({'chip-batch':()=>{showBatch();openFold('extras')},'chip-channels':()=>{showChannels();openFold('extras')},'chip-proof':()=>{showProof();openFold('trace')}})[id]();
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};
   });
 }
@@ -343,7 +353,7 @@ function fillMissingField(field){
 function renderTrace(d,proof){
   const rows=(d.trace||[]).map(s=>'<div class="trace-row"><div class="who">'+esc(s.agent||'')+'</div><div class="what"><b>'+esc(s.action||'')+'</b>'+esc(s.detail||'').replace(/\n/g,'<br>')+'</div></div>').join('');
   $('trace-list').innerHTML=rows||'<div class="empty">本次没有轨迹记录。</div>';
-  $('trace-meta').textContent=(proof?'历史真实运行 · 非现场实时模型思考 · ':'运行方式：')+(d.runtime||'未知')+' · '+(d.elapsed_ms||0)+' 毫秒'+(proof?'':' · 判定与上方核对一致');
+  $('trace-meta').textContent=(proof?'历史真实运行 · 非现场实时模型思考 · ':'运行方式：')+(d.runtime||'未知')+' · '+(d.elapsed_ms?d.elapsed_ms+' 毫秒':'不足 1 毫秒')+(proof?'':' · 判定与上方核对一致');
 }
 async function showProof(){
   const b=$('show-proof'),box=$('trace-list');
@@ -422,7 +432,7 @@ async function runAgentic(mode){
   const model=mode==='model';
   const b=$(model?'run-agentic-model':'run-agentic'),box=$('trace-list'),body=currentProfile();
   const label=model?'用模型自主决策重跑':'重新跑一次核对过程';
-  b.disabled=true;b.textContent='正在重跑';box.innerHTML='<div class="empty">正在重新规划、读原文、交叉复核…</div>';
+  b.disabled=true;b.textContent='正在重跑';box.innerHTML='<div class="empty">正在重新规划、读原文、交叉复核…</div>';openFold('trace');
   try{
     const r=await fetch('/api/agentic/run?mode='+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.hint||e.error||('HTTP '+r.status))}
@@ -447,7 +457,7 @@ async function showBatch(){
     if(!r.ok)throw new Error('HTTP '+r.status);
     const d=await r.json();
     const list=(d.results||[]).map((x,i)=>{
-      const strong=(x.verdicts||[]).filter(v=>v.level==='强匹配').map(v=>v.policy_name||v.policy_key).join('、')||'无';
+      const strong=(x.verdicts||[]).filter(v=>v.level==='强匹配').map(v=>v.policy_name||v.title||v.policy_key).join('、')||'无';
       return '<div class="list-item"><b>企业 '+(i+1)+'：'+esc(x.name||'')+'</b><br>强匹配 '+esc(x.strong??0)+' 项：'+esc(strong)+'<br>需确认 '+esc(x.check??0)+' 项 / 不适用 '+esc(x.na??0)+' 项</div>';
     }).join('');
     const sum=d.summary?('<div class="kv" style="margin-bottom:10px"><span class="tag">合计 '+esc(d.summary.total)+' 家</span><span class="tag">强匹配 '+esc(d.summary.strong)+'</span><span class="tag">需确认 '+esc(d.summary.check)+'</span><span class="tag">不适用 '+esc(d.summary.na)+'</span></div>'):'';

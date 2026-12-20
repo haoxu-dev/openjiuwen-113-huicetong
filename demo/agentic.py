@@ -147,6 +147,11 @@ def available() -> bool:
     return bool(_BASE)
 
 
+def fmt_ms(exact_ms: float) -> str:
+    """端到端耗时文案：不足 10 毫秒保留一位小数，避免整数取整后显示成「0 毫秒」。"""
+    return f"{exact_ms:.1f}" if exact_ms < 10 else f"{int(exact_ms)}"
+
+
 def rule_run(profile_dict: dict, corpus: Corpus | None = None) -> dict:
     """无需外部模型的智能体式运行：规则规划 → 按计划选工具读原文 → 交叉复核。
 
@@ -184,8 +189,9 @@ def rule_run(profile_dict: dict, corpus: Corpus | None = None) -> dict:
         orchestrator._add(role, "🤔 交叉复核", roles[role])
     orchestrator._add("Orchestrator", "✅ 复核结论", review)
     orchestrator._add("Orchestrator", "📌 企业建议", advice)
-    ms = int((time.perf_counter() - t0) * 1000)
-    orchestrator._add("Orchestrator", "任务完成", f"规则规划协作端到端 {ms} 毫秒", ms)
+    exact_ms = (time.perf_counter() - t0) * 1000
+    ms = int(exact_ms)
+    orchestrator._add("Orchestrator", "任务完成", f"规则规划协作端到端 {fmt_ms(exact_ms)} 毫秒", ms)
     return {
         "profile": profile_dict,
         "watch": orchestrator._tool("survey_corpus", {}, profile, gates, verdicts, material),
@@ -381,8 +387,9 @@ class AgenticOrchestrator:
             if advice:
                 self._add("Orchestrator", "📌 企业建议", advice)
 
-            ms = int((time.perf_counter() - t0) * 1000)
-            self._add("Orchestrator", "任务完成", f"多智能体协作端到端 {ms} 毫秒", ms)
+            exact_ms = (time.perf_counter() - t0) * 1000
+            ms = int(exact_ms)
+            self._add("Orchestrator", "任务完成", f"多智能体协作端到端 {fmt_ms(exact_ms)} 毫秒", ms)
             return {
                 "profile": profile_dict,
                 "watch": self._tool("survey_corpus", {}, profile, gates, verdicts, material),
