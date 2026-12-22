@@ -1,5 +1,11 @@
 # 系统架构说明（architecture）
 
+> **v21.37 模块化结果页（2026-12-22）**：结果区从“纵向堆叠”改为模块化——总览条 + 全宽官方证据带（官方智能体已运行 + 4 角色链 + 真实指标）+ 左「五条判定」/右「助手工作台」收拢卡（默认只显示摘要，点「展开助手」显示 chips/追问/建议）+ 独立轨迹抽屉；移动端单列，判定/金额/锚点不变。
+
+
+> **v21.36 更新（2026-12-22）**：主流程仍为 `Workflow + Runner` 调度 4 个业务 `WorkflowComponent`（PolicyWatcher/Parser/Matcher/MaterialComposer），每请求独立 session；`/api/assistant/guide` 新增第 5 个官方组件 `AssistantAdvisorComponent`（默认离线不调模型，开启可选润色时只润色识别/追问/建议、不改判定/金额；响应含 `runtime=openjiuwen.Workflow` 与角色级 `workflow_trace`）；前端首屏常驻官方徽标，结果区官方证据条前置到判定列表上方并可展开真实 Workflow 轨迹；「可选润色」折叠进高级设置。SDK 缺失或官方 Workflow 异常时 `/api/assistant/guide` 回退直接调用并返回 `runtime="direct-fallback"`、`workflow_trace=[]`，不冒充官方执行；详见 `docs/scoring_evidence_map.md` 与 `demo/OFFICIAL_RUNTIME_EVIDENCE.md`。
+
+
 > 配套图示：`补充材料/01_系统架构图.png`（位于赛事提交包同级目录）。本文件只讲清分层与数据流。
 
 ## 一句话

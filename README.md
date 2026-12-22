@@ -1,16 +1,10 @@
 # 惠策通 · openJiuwen 智能体创新大赛复赛 DEMO
 
-
-
 ## 源代码个人仓地址
-
-
 
 https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
 
-
 同一仓库的 AtomGit 地址：<https://atomgit.com/TurboBrz/openjiuwen-113-huicetong>（两站内容一致，任选其一可匿名访问）
-
 
 ## 项目文档（FAQ Q18 对 README 的要求逐项对应）
 
@@ -18,17 +12,72 @@ https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
 |---|---|
 | 作品名称 | 惠策通 · 政策兑现智能体 |
 | 项目介绍 | 本文件「包内目录」；`作品简介与创意说明.md` |
-| 技术架构 | `docs/architecture.md`；架构图 `补充材料/01_系统架构图.png` |
+| 技术架构 | `docs/architecture.md`；架构图 `补充材料/01_系统架构图.png`；`docs/scoring_evidence_map.md`（评分点→证据） |
 | 应用场景 | `作品简介与创意说明.md` 第三节；`补充材料/03_需求与场景分析.md` |
 | 依赖清单 | `demo/requirements.txt`；第三方依赖的来源/版本/协议/用途见 `补充材料/06_数据来源与合规说明.md` 1.3 节 |
 | 部署步骤 | `docs/deployment.md`；本文件「一分钟跑起来」 |
 | 快速上手教程 | `cd demo` → `python -m pip install -r requirements.txt` → `python start.py` → 浏览器打开 <http://127.0.0.1:8848/> |
 
+## 定位与边界（v21.33 新增）
 
+- **给谁用**：小微企业主 / 财务 / 园区服务人员。输入一句企业情况，先看能享哪条政策、差什么、依据原文哪句。
+- **首屏 scope-line**：「给小微企业主 / 财务 / 园区服务：输入一句企业情况，先看能享哪条政策、差什么、依据原文哪句。仅覆盖 9 份 gov.cn 原文 · 5 条政策；不代申报，不构成法律意见。」
+- **结果区 scope-line**：「仅覆盖 9 份原文 / 5 条政策 · 不代申报 · 不构成法律意见」。
+- **输出**：5 条政策逐条三值判定（强匹配 / 需确认 / 不适用）+ 原文锚点 + 需确认项缺失字段 + 强匹配项申报材料草稿；不汇总金额。
+- **不覆盖**：仅 9 份 gov.cn 原文 / 5 条政策；库外政策问题明确拒答并说明边界，不编造、不套 5 条政策判定。
+- **边界文档**：`docs/scope_and_limits.md`（给谁用 / 输入输出 / 5 条政策 / 不覆盖 / 失败边界 / 不代申报不构成法律意见）；`docs/user_trial_kit.md`（真人试用工具包，试用尚未进行，禁止编造反馈）。
+
+## 引导式助手层与官方运行证据（v21.34 新增，v21.36 证据前置 + 轨迹，v21.37 模块化结果页）
+
+- **流程**：产品从「单输入框 → 结果墙」升级为引导式助手层，状态机 IDLE → PARSED → ASKING → READY/RESULT。一句企业情况进来，助手先**识别**已明确字段（chips，可直接点开修改、即时重算），再对缺失/不确定关键字段**追问**（最多 3 题选择题，含「不确定 / 先看结果」跳过项），最后给**固定三槽位建议**（先补哪项 / 风险与边界 / 下一步）。
+- **即时重算**：作答或 chip 修改当场重算判定（如「已认定」→ 04/01/00 → 05/00/00，反馈「第 5 条已更新」；chip 改一般纳税人 → 默认画像 03/01/01、已认定后 04/00/01）；「不确定」置回缺失、判定保持「需确认」，不强判。
+- **默认离线**：`POST /api/assistant/guide` 在 SDK 可用时也由官方 `AssistantAdvisorComponent(WorkflowComponent)` 经 `Workflow + Runner` 执行；默认 `mode=offline` 不发起模型请求，模型端点不可达时组件内降级且不改变判定；可选润色（模型辅助）为显式可选（`mode=model`），只做画像抽取 / 追问 / 建议润色，严格白名单 + 原话 grounding + 单位校验 + 否定语义 + 跨字段覆盖保护 + 建议禁止数字与判定词 + 超时降级（`HUICE_GUIDE_TIMEOUT` 默认 8s）+ SSRF 复用 `validate_llm_base` + 隐私脱敏（手机号/统一社会信用代码发往端点前隐去）+ 不落盘不回显。
+- **判定不变**：三值判定、金额、税率、政策编号只来自 `core.py` 确定性内核（`/api/match`），助手层绝不输出 verdict/金额；模型模式真实 5.4s 实测（2026-12-22 本地，判定仍 04/01/00），脱敏记录 `docs/assistant_model_live_20261222.json`（无 URL/key）。
+- **结果区官方运行证据前置（v21.36）**：首屏常驻「openJiuwen 官方 Workflow+Runner · 4 角色 · 独立 Session」徽标 + 实时 `runtime=openjiuwen.Workflow`；结果区**判定列表上方**展示动态「官方运行证据」条（4 角色 / trace 行数 / LongTermMemory 条数 / 独立 Session / 本次耗时），点击「展开 Workflow 轨迹」显示 `Start → PolicyWatcher → PolicyParser → PolicyMatcher → MaterialComposer → End` 时间线；数据全部来自 `/api/match` 真实返回（`runtime/trace/memory.official` + `/api/runtime.sdk_version`），离线回退如实显示。「可选润色（模型辅助，默认关闭）」折叠进高级设置，首屏不再出现模型开关。
+- **证据**：`docs/scoring_evidence_map.md`（评分点→证据索引）、`docs/assistant_guide_evidence.md`（流程 / 严格校验 / 实测 / 测试 / 边界）；回归 `demo/selftest_guide.py` 68/0、`demo/selftest_workflow_evidence.py` 16/0（官方 Workflow / 记忆 A/B / AssistantAdvisor）、`demo/evaluation/verify_guide_ui.mjs` 35/0、`demo/evaluation/verify_official_ui.mjs` 11/0（Playwright+Edge，需外部 Playwright + Edge 才运行，BASE/SHOTS/模型端点 env 可配、默认值不含凭证）。
+
+- **生态贡献两句话版**：`docs/ecosystem_impact_onepager.md`（① skillhub #383 修 playground 路径穿越绕过鉴权配额 + 探活异常清空活跃会话；② agent-security #336 修 fetch 工具内网 IP 字面量绕过 SSRF 防护（head `ad1df44`，43 项回归，P1 未指定 IPv4 例外已修）；另列 1 合并 PR / 6 社区 PR / 1 组 issue / 14 件公开资产，全部真实状态）。
+
+## v21.36 满分作战补强（2026-12-22）
+
+- **UI 叙事**：首屏官方徽标常驻；结果区官方运行证据条前置到判定列表上方，可展开真实 Workflow 轨迹时间线；「可选润色（模型辅助，默认关闭）」折叠进高级设置，开启后显示灰区声明「仅润色识别/追问/建议文案，不改变三值判定、金额与原文锚点」。
+- **引导助手也进官方 Workflow**：`/api/assistant/guide` 新增 `AssistantAdvisorComponent(WorkflowComponent)`，由官方 `Workflow + Runner` 调度（每请求独立 session），默认离线不调模型；响应 `runtime="openjiuwen.Workflow"` 与只含角色/模式的 `workflow_trace`（不含端点/凭证）；SDK 缺失时兼容回退。主流程 `/api/match` 判定逻辑不变。
+- **可复现证据**：`docs/scoring_evidence_map.md`（5.1–5.4 评分点 → 文件/接口/测试/实测索引）；`demo/selftest_workflow_evidence.py` 16/0（runtime、4 角色 trace、04/01/00、LongTermMemory 首次写入/同画像命中/异画像隔离、AssistantAdvisor 离线与降级、非法端点 400）；`demo/evaluation/verify_official_ui.mjs` 11/0（首屏官方徽标、证据条在判定上方、展开轨迹、模型开关折叠、灰区声明、响应式、0 报错）。
+- **媒体**：5 张截图重拍（1920×1080，图4 为展开 Workflow 轨迹）；62s DEMO 重录（软/硬/demo_video 三产物，结果区展示官方证据与轨迹展开）；PPT 15 页序号 1/8/10 更新并 COM 导出目检（无重叠/裁切）；`presentation/defense.pptx` 更新为 v21.36。
+
+## v21.37 模块化结果页（2026-12-22）
+
+- **结果页按模块重排**：顶部「本次核对完成 · 五条判定」总览条（计数 04/01/00 + 生成申报卷宗 / 技术记录）→ 全宽「官方智能体已运行」证据带（绿点状态 + `openJiuwen Workflow+Runner` + 4 个业务角色链路 + runtime/trace/LongTermMemory/独立 Session/耗时，全部来自真实 `/api/match` 与 `/api/runtime`）→ 左侧「五条判定」主列 + 右侧「助手工作台」收拢卡（默认只显示 `已识别 N 项 · 待补 M 项 · 建议 K 条` 与「展开助手」按钮；点开才展示 chips/追问/三槽位建议）。
+- **轨迹独立抽屉**：证据带「查看运行轨迹 →」在右侧抽屉展示 `Start → PolicyWatcher → PolicyParser → PolicyMatcher → MaterialComposer → End` 与真实 trace 分组，不再内联挤压判定列表。
+- **移动端单列**：总览 → 证据带 → 判定 → 助手；1440/390 无横向溢出，0 控制台报错；「可选润色（模型辅助，默认关闭）」继续折叠在高级设置。
+- **证据/测试**：`verify_official_ui.mjs` 11/0（更新为模块化布局：助手默认收拢、证据带角色链、轨迹抽屉）；`verify_guide_ui.mjs` 35/0（先展开助手）；`selftest_workflow_evidence.py` 16/0、`selftest_guide` 68/0、`selftest_ui` 31/0、`accept` 229/0、`run_eval` 80/80、`PARSE_UI_PARITY_OK`。
+- **媒体/PPT**：5 张截图重拍（图2 模块化第一屏、图4 轨迹抽屉）；62s DEMO 重录（含轨迹抽屉、助手收拢卡与可选润色折叠）；PPT slide1/8/10 与新截图更新（slide8 用新图5）。
+
+## 模型模式（v21.33 新增）
+
+- **默认离线确定性内核**：规则 + 原文可审计，不调用大模型；判定 / 金额 / 锚点全部来自 `core.py` 确定性内核。
+- **模型增强（可选）**：UI 技术抽屉「模型增强（可选）」填 OpenAI 兼容 Base URL + 模型名（API Key 可选，仅当前页面内存、不落盘、不上传）后，「用模型自主决策重跑」按钮启用，按请求体携带端点现场跑 `mode=model`；也可设服务端环境变量 `HUICE_LLM_BASE_URL` / `HUICE_LLM_MODEL`。模型只做 PLAN / 调度 / REVIEW，判定 / 金额 / 锚点仍来自确定性内核。
+- **SSRF 防护**：请求体端点仅 http/https 公网域名（getaddrinfo 全部 IP 须为公网）或本机回环（默认拒绝，需服务端 `HUICE_ALLOW_LOCAL_LLM=1` 才放行本地模型）；不跟随 3xx；非法返回 400 `INVALID_LLM_BASE_URL`；包内无端点 / 凭证。
+- **3 次真跑证据**：真实 OpenAI 兼容端点（glm-5.4）现场跑通 `MODEL_MODE_OK` 3 次——2026-12-21 23:44:52 12.0s、2026-12-22 00:01:16 9.9s、00:01:24 8.7s；均 16 步 / 8 工具 / 5 条判定与确定性内核一致。脱敏证据 `demo/live_proof/model_live_20261221.json`（sha256 `ecf7bb1163e10bc58718af3b99301a1c77e36eddb9ca725b1e1957d37d0717cb`）、`docs/model_mode_evidence.md`。
+- **故障注入**：`python demo/model_resilience_check.py` → `RESILIENCE_OK`（timeout / http_500 / redirect 3 例自动回退 `offline.Orchestrator`，garbage 不崩溃不采信脏数字，判定均与基线一致），记录 `docs/model_resilience_check.txt`。
+- **现场实录视频**：`demo/video/惠策通_模型驱动现场实录_1080p.mp4`（约 35s，配置端点→模型 PLAN→工具→REVIEW，判定仍来自确定性内核）。
+
+## 回归自测（v21.33 自建，非独立第三方评测）
+
+- **性质**：项目团队自建回归测试集（同一团队编写用例与标签），**不是独立第三方评测，也不是真实用户验证**；模型驱动模式未纳入本表（仅 3 次真跑证据）；真人用户试用尚未进行。
+- **引导式助手层回归（v21.34，v21.36 增至 35 + 11 项 + 16 工作流证据）**：`demo/selftest_guide.py` 68/0（识别 / 追问优先级 / 跳过 / 行业排除 / 建议三槽位 / 模型校验白名单 / grounding / 否定 / 覆盖保护 / 超时降级 / 脱敏）；`demo/evaluation/verify_guide_ui.mjs` 35/0（Playwright+Edge 端到端：默认示例 / 已认定 / chip 重算 / 味远 / 缺字段 / 跳过 / 模型模式判定不变 / 坏端点降级 / 响应式 / 0 控制台错误 / 官方运行证据）；`demo/evaluation/verify_official_ui.mjs` 11/0（官方徽标、证据条前置、轨迹时间线、模型开关折叠、灰区声明、响应式）；`demo/selftest_workflow_evidence.py` 16/0。
+- **结果**：80 例冻结回归集 `demo/evaluation/cases_v1.jsonl`（sha256 `8a85aae35f7c0e1f0143016f6193532c5c14e9d7174766770f2e7dc3ba9b7a5542`）80/80 整例通过；5 政策 250/250 判定格；文本抽取 `chat.parse_profile` 92/92；前端 `parseBrief` 静态核对 92/92（`docs/eval_parser_parity_v1.txt`）；超范围拒答 15/15；锚点可定位 137/137；0 失败。
+- **命令**：`python demo/evaluation/run_eval.py --out-md docs/evaluation_report_v1.md --out-json docs/evaluation_report_v1.json --failures-csv docs/eval_failures_v1.csv`（只评离线规则路径）；`node demo/evaluation/check_ui_parser.mjs`（可选 Node，前端 parseBrief 静态核对）。
+- **报告**：`docs/evaluation_report_v1.md` / `.json`、`docs/eval_failures_v1.csv`（仅表头）。
+
+## 覆盖口径（v21.33 更正）
+
+- `docs/coverage_matrix.csv` 153 行，`coverage_level` 列区分：**14 条 judgeable（可机判依据）+ 139 条 context_only（上下文映射，仅检索 / 背景，不参与机判）**。
+- `docs/coverage_map.md` 标题「153 条原文映射表（14 条可机判依据 + 139 条上下文映射）」——**不表述为「覆盖 153 条」**。
 
 ## 一分钟跑起来
 
-
+当前交付包版本 v21.37（C v9 界面 + 模块化结果页 + 官方证据带/角色链 + 轨迹抽屉 + 助手收拢卡 + 可选润色降级），2026-12-22 构建；界面为单文件 `demo/web/index.html`。
 
 ```bash
 
@@ -40,113 +89,94 @@ python start.py    # 一键：从随包 wheel 离线装官方 openJiuwen 运行�
 
 ```
 
-
-
 > `start.py` 会自动先跑 `setup_official_runtime.py`（本地 wheel、不联网、幂等）再启动服务。也可以分步执行 `python setup_official_runtime.py` + `python server.py`，效果相同。
 
 > `setup_official_runtime.py` 用 zipfile 直接把随包 wheel 解到 `.sdk/`，不调用 pip、不写系统临时目录；只有 wheel 缺失或损坏才回退离线内核，判定结果逐项一致。
 
+浏览器打开 <http://127.0.0.1:8848/>：当前界面为单文件 `demo/web/index.html`，视觉基底来自 MotionSites AI Runtime 免费原版风格。全屏 10s 沙丘+二进制数字背景视频以 base64 内嵌 720p，页面使用 `<video autoplay muted loop playsinline>`，整个页面共用 fixed 背景视频；首屏 100svh。顶部居中是圆形 logo + 白色胶囊导航（政策核对 / 原文库 / 判定演示 / 技术说明）+ 右侧深色胶囊「本地运行」。信任胶囊显示 `9 份 gov.cn 原文 · 153 条原文映射`，并在运行时读取 `openjiuwen.Workflow · SDK 0.1.21`（来自 GET /api/runtime）。
 
+大品牌标题「惠策通」为 C v9 硬矩阵 LED 品牌：纯 Canvas 采样点阵字、无任何实心 DOM 文字层、无暖沙外环、无逐点闪烁、无动态 0/1 数字层。桌面字号 clamp(W*0.078,108,120)≈112px / 手机 clamp(W*0.165,60,66)≈64px（900 字重），桌面点距 step 4.6px / 点半径 1.78px、手机 step 3.6px / 点半径 1.35px（直径/点距≈0.77）；白点 rgb(255,248,236) alpha .96，边缘点（8 邻域缺点的点）alpha .84；每点先绘深色底影 rgba(22,15,36,.30)（y+1.2px、半径 +0.08，先影后点两遍绘制，底影不参与扫光）再绘点；整字行扫光 rowMod=.965+.035*sin(now*.0028 − y*.016)（桌面相位系数，手机上调为 *.045），周期约 2.2s、±3.5% 缓慢扫过；鼠标推开半径 80px、最大位移 6px，入场 0.55s 按字形 bbox 错峰点亮。强制动效保留（reduceMotion=false、CSS media 中和为 min-width:999999px）。首屏没有任何动态 0/1 数字层。下方 slogan 为清晰正文「让每条政策 · 有据可查」（桌面 clamp(20px,1.55vw,24px) / 手机 clamp(15px,4.2vw,17px)，暖米白 + 黑阴影）。副说明为「规则引擎 + openjiuwen.Workflow 编排，对照 153 条 gov.cn 公开原文给出 5 条判定；本地运行，不上传。」深色玻璃输入面板中预填示例企业 `#brief`（唯一 textarea），提供 `填入示例`、`味远餐饮`、白胶囊`开始核对`与解析摘要。首屏底部是一条细长玻璃数据条（小字）：`09 份 gov.cn 原文 | 153 条政策条款 | 05 条判定输出 | 0 条数据上传`，进入视口时数字从 0 滚到目标，一次，约 600–800ms。
 
-浏览器打开 <http://127.0.0.1:8848/>：界面是「策林 / THE POLICY GROVE」：月光与极光下的夜土生态——153 条政策是 153 粒带汉字关键词的发光种荚，铺在会呼吸的土壤里，地下根脉与孢子缓慢流动；页面打开先自动播放一段电影感开场（种子裂开→发光根网破土蔓延→点亮 153 粒种荚→光树绽放→孢子回落），随后定格为可玩的活体土壤。首屏左侧是书法标题「策林」+朱印「惠策通」，下方一个半嵌入土的古铜判词台（唯一输入框、撒下判词、填入示例企业、已识别摘要）；鼠标/手指在土壤上拖拽会拉出发光「探根」，划过的种子会亮起；点击任意种子抽出显示真实政策标题、原文片段与 gov.cn 锚点；输入企业情况时相关种子会朝判词台倾斜发光。点「撒下判词」后：强匹配种子破土长成高大发光金树、需确认长成半高玉树+未绽芽苞、不适用缩回土里显示「休眠 · 未触发」；树冠与地下根脉喷出光尘，右上给出 04 成材 / 01 待定 / 00 休眠真实计数；底部升起不透明暖纸「根纸」长卷，根节标签可切换 5 条判定，逐条给出结论、金额口径、缺字段可点「现在补上」（补完当场重算，需确认的玉树会当场长高变成金树）、可展开「看政策原文与锚点」与「申报材料草稿」；点树或「收拢根纸」可回到森林全景。右上「技术根系」进入「探入根系 · 技术细节」：核对流程四步、执行记录、重新跑一次、历史模型协作实录与回放、批量核对、通知渠道与记忆。点「查看模型协作实录」可看一次过往真实模型驱动协作的逐字记录（明确标注为历史真实运行、非本次现场实时模型调用）。页面已预填示例企业，点「撒下判词」即可核对。
+点 `开始核对` 后页面平滑滚到结果区，与首屏同一世界观，不再跳纯黑后台页。结果区继续使用同一固定视频背景 + 紫粉/沙色径向暖光 + 透明暗层；内容放在玻璃卷宗面板 `.result-shell` 与右侧抽屉统一材质：`rgba(10,10,12,.62)`、1px `rgba(255,255,255,.10)` 边框、圆角 26px、`backdrop-filter:blur(20px) saturate(1.08)`、`box-shadow:0 24px 80px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06)`；结果区宽 min(1160px,100%)。结果区标题「五条判定，逐条回到原文。」（桌面 40px / 手机 25px）；右侧 3 个玻璃小胶囊计数 `04 强匹配 / 01 需确认 / 00 不适用`，保留 `#count-strong`、`#count-check`、`#count-na`。5 条判定为圆角玻璃卡片 `.verdict-row`（强匹配沙色点 / 需确认玫瑰圈 / 不适用灰点）；`生成申报卷宗` 白胶囊、`技术记录` 玻璃描边胶囊。右侧抽屉（详情/原文库/技术记录）桌面宽 `min(760px,56vw)`（1440 下 760px）、header 66px 轻玻璃 + 6px 沙色圆点、body padding 26/30/34、详情标题 clamp(24px,2vw,28px)、正文 15px、证据卡圆角 18px，300ms 同族转场；手机为 92dvh 底部卷宗（顶部 26px 圆角 + 36×4px 沙色拖拽条）。申报卷宗为居中玻璃面板（min(1080px,100%)、圆角 26px、rgba(8,8,10,.72)、blur(18px)）。
 
-
+交互口径保持：默认示例 → 04/01/00；第 5 条「专精特新中小企业认定」补「已认定」→ 05/00/00；味远餐饮 → 00/00/05；「填入示例」→ 04/01/00。技术记录抽屉提供 `重新跑一次核对过程`（POST /api/agentic/run?mode=rule，31 行 trace）、`用模型自主决策重跑`（`#run-agentic-model`，读取 `/api/agentic/capability`，默认未配置模型端点时按钮禁用、角标显示「模型端点未配置 · 可用规则重跑」；技术抽屉「模型增强（可选）」填入 OpenAI 兼容 Base URL + 模型名（API Key 可选，仅内存不落盘）后按钮启用，或设服务端环境变量 HUICE_LLM_BASE_URL / HUICE_LLM_MODEL）、`查看模型协作实录`（GET /static/agentic_proof.json，16 行，明确标注「历史真实运行 · 非本次现场实时模型调用」）、`批量对比`（POST /api/batch，2 家+汇总）、`通知模板`（GET /api/channels，企微/钉钉/飞书，仅生成不发送）；原文抽屉 GET /api/corpus/full，9 份 153 条。reduced-motion：页面强制保持动效，CSS media 中和为 `and (min-width:999999px)`，JS `reduceMotion=false`，不因系统减少动态而静态化；桌面/手机首屏与结果区均一屏布局不溢出。
 
 评测页：<http://127.0.0.1:8848/static/zero.html>
 
-
-
 自检：
-
-
 
 ```bash
 
-python accept.py                 # 229 条验收断言
+python accept.py                 # 229 项全过
+python demo/evaluation/run_eval.py --out-md docs/evaluation_report_v1.md --out-json docs/evaluation_report_v1.json --failures-csv docs/eval_failures_v1.csv   # 80 例自建回归（非独立评测）
+python demo/model_resilience_check.py            # 模型模式故障注入 RESILIENCE_OK
+node demo/evaluation/check_ui_parser.mjs         # 前端 parseBrief 静态核对（可选 Node）
 
-python selftest_ui.py            # 界面回归 24 项（策林夜土视觉/种荚与根纸/探根交互/树与根纸联动/补字段树升级/技术根系入口/单位/文案/解析/草稿/内联补字段）
+python selftest_ui.py            # 界面回归 31 项（单文件首屏/固定视频背景/硬矩阵 LED 点阵品牌/输入面板/结果区玻璃卷宗/计数/统一抽屉/技术记录/响应式/单位/文案/解析）
 
-python selftest.py               # 四企业形态判定分布
+python selftest_guide.py         # 引导式助手层回归 68 项（识别/追问/跳过/建议三槽位/模型校验/超时降级/脱敏）
 
-python selftest_official_memory.py  # 官方 LongTermMemory 经验层自检
+GUIDE_BASE=http://127.0.0.1:8855 node demo/evaluation/verify_guide_ui.mjs  # 引导层 35 项 Playwright+Edge 端到端（需外部 Playwright + Edge；env 可配、不含凭证）
 
-python selftest_watchlist.py     # 巡检/去重/批量/IM 模板/向量记忆自检
+python selftest.py               # 四企业形态判定分布：7/7/6
 
-python healthcheck_zero.py       # 评测页端到端自检（需 server.py 已启动）
+python selftest_watchlist.py     # 巡检/去重/批量/IM 模板/向量记忆自检：25/0
+
+python selftest_memory_layers.py # 记忆层自检：7/12/1
+
+python selftest_official_memory.py  # OFFICIAL_MEMORY_OK
+
+python healthcheck_zero.py       # 评测页端到端自检 PASS（需 server.py 已启动）
 
 python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（只读 GET）
 
 ```
 
-
-
 ## 包内目录
 
-
-
 | 目录 | 内容 |
-
 |---|---|
-
-| `demo/` | 可运行原型：服务端、四 Agent 编排、确定性内核、政策语料、评测页、自检脚本、JiuwenSwarm Skill、官方运行时 wheel、两段演示视频 |
-
+| `demo/` | 可运行原型：单文件界面 `demo/web/index.html`、服务端、四 Agent 编排、确定性内核、政策语料、评测页、自检脚本、JiuwenSwarm Skill、官方运行时 wheel、内嵌背景视频与两段演示视频；当前包 v21.37，2026-12-22 构建 |
 | `docs/` | 技术方案、系统架构、部署说明 |
-
-| `presentation/` | 15 页答辩 PPTX（第 10 页为生态贡献：4 个 PR（1 合并 / 3 在审）、五类 18 件资产（10 Skill / 4 SwarmSkill / 2 连接器 / 1 专家 / 1 专家团）与现场指标；第 14 页为团队介绍） |
-
+| `presentation/` | 15 页答辩 PPTX（第 10 页为生态贡献：6 个 PR（1 合并 / 5 修复在审，含 agent-security #336）、六类 19 条 Hub 记录（仅清单事实：14 件已公开 APPROVED；另 5 条审核中不计入已上架，含 1 个 Plugin）与现场指标；第 14 页为团队介绍） |
 | `补充材料/` | 8 类补充说明：架构图、创意亮点、需求场景、技术可行性、原型示意、数据合规、参考文档、官方评分口径证据对照 |
 
-
-
 ## 演示视频
-
-
 
 - `demo/video/惠策通_DEMO_运行录像_1080p字幕版.mp4`：1920×1080、30 fps（1860 帧）、62 秒，单次连续录制未加速，内嵌中文解说字幕 + mov_text 字幕流。
 
 - `demo/video/惠策通_JiuwenSwarm平台运行_1080p字幕版.mp4`：1920×1080，147 秒，平台自主调用 Skill 实录，内嵌中文解说字幕 + mov_text 字幕流。
 
 
-
-
 - **硬字幕保险版**（推荐评委用浏览器/<video> 直接播放）：
   - `demo/video/惠策通_DEMO_运行录像_1080p字幕版_硬字幕.mp4`：字幕已烧进画面，无需播放器加载 mov_text 软字幕流；ffprobe 仅 1 条 h264 视频流。
   - `demo/video/惠策通_JiuwenSwarm平台运行_1080p字幕版_硬字幕.mp4`：同上，平台自主调用实录的硬字幕版。
-  - `demo/demo_video.mp4` 是第一段硬字幕版的副本，方便按官方 4.2 建议目录直接找到演示视频。
+  - `demo/demo_video.mp4` 是第一段 DEMO 硬字幕版的同字节副本（sha256 一致），方便按官方 4.2 建议目录直接找到演示视频。
 
 两段均为 MP4、1080P、时长小于 5 分钟、大小小于 500 MB、含解说字幕。
 
-
-
 ## 页面与判定口径
-
-
 
 判定分三值：相符（强匹配）、待补（需确认）、不适用。所有数值门槛从政策原文运行时抽取，
 
 金额口径单独标注（应缴税额 / 加计扣除基数 / 无形资产摊销额），每条判定附政策原文出处链接。
 
+四企业形态自检实测分布：强匹配 7 / 需确认 7 / 不适用 6；界面默认示例口径为 04/01/00。
 
+产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献：共 6 个 PR（1 个已合并 + 5 个修复 PR open 待审，GitHub CLA 均已签）。GitCode `openJiuwen/jiuwenswarm!12151` 文档修复已合并（2026-12-11，非本队提的 issue #3523）；`openJiuwen/skillhub !381`（GitHub #364）、`!382`（GitHub #365）、`!387`（GitHub #378）、`!390`（GitHub #383，修 playground 路径规范化绕过 #286 与验活异常释放全量会话 #285，23 项本地测试）为 4 个 skillhub 修复 PR，均 open 待审；#365 原 AI 审查曾未发现问题（head `ad1df44` P1 已修，CI 绿，复审待跑）；#364 已按审查意见修订到 `17176dd`（两项 P2 自愈/标签保留）；#378 已按 P2 修订到 `70a8ae9`（平台占位符豁免收窄到 stdio-mcp 已声明且存在的 entrypoint、args 恰好一次，12 项回归测试通过）。另新增 agent-security 高影响安全修复 GitHub `openJiuwen-ai/agent-security#336` / GitCode `openJiuwen/agent-security!247`（Fixes #168：fetch 类工具 SSRF 仅拦 4 个精确 host，`127.0.0.2/[::1]/[fd00::1]/10.0.0.5/0.0.0.0/::ffff…` 内网/回环 IP 字面量被默认放行；新增本地 IP 字面量分类，保留显式 URL 规则、connection 例外与 runtime 既有契约，43 项回归；静态检查/UT SUCCESS、CLA 已签；原 AI 审查曾「未发现问题」，P1（未指定 IPv4 例外）已修并推 `ad1df44`（CI 绿、AI 复审待跑）、审查人 yyuse/吉烈已指派；open 待审，不写合并）。GitCode issue #7828 / GitHub #14498 已 ACCEPTED。
 
-自检实测分布：强匹配 7 / 需确认 7 / 不适用 6。
+Agentic Hub 当前状态（2026-12-21 晚复核）：个人中心 **19 条 Hub 记录（仅清单事实，六类均有资产记录；5 条审核中不计入已上架）**：10 Skill / 4 SwarmSkill / 1 Plugin（`huicetong-policy-toolkit`，plugin_id `2dc52b0f820d4fe0b188b52b98ef0cdd`，审核中·公开）/ 2 MCP 连接器 / 1 专家 / 1 专家团。14 件已公开 APPROVED：10 Skill + 4 SwarmSkill；其中「惠策通政策匹配」Skill v1.1.0 安装量 7，「huicetong-policy-revision-swarm」SwarmSkill v1.0.0 安装量 6，其余已公开 12 件安装量 1。另有 2 个 MCP 连接器 + 1 专家 + 1 专家团 + 1 个 Plugin 共 5 条记录尚未公开/待审，审核通过前不写成已上架。Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）公开复核为 `GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）公开复核为 `GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准。
 
+14 件新增代码型资产（9 Skill / 3 SwarmSkill / 1 MCP 连接器 / 1 Plugin）均通过 `agentichub validate` 与各自 selftest（Plugin 包 4 个工具、22 项 unittest，zip sha256 `8e8c8833f45aae634234a6a5054f933c9130e98a709754c031e212b00f580d2f`）；另 10 件仅人设说明、无代码与自测的候选已从 Hub 主动删除，不凑数量。合规 MCP 连接器 v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，当前仍未公开/待审，审核通过前不计入已上架资产。以上状态由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`。
 
-
-产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献：就社区既有 issue #3523（提出者非本队）提交的文档类修复 PR #12151（1 个文件 +7/−7）已于 2026-12-11 20:39 CST 由 openJiuwen-bot 合并进 develop，该 issue 已受理、截至 2026-12-19 仍开放；GitCode / GitHub 双 issue、已合并 PR、2026-12-20 提交的 2 个 skillhub 修复 PR（GitCode !381/!382 = GitHub #364/#365，待审）与 2026-12-21 提交的第 3 个 skillhub 修复 PR（GitCode !387，修平台注入占位符 MCP_PACKAGE_ENTRYPOINT 被误判为凭据，待审）与 Agentic Hub 当前状态（五类共 18 条资产记录：10 Skill / 4 SwarmSkill / 2 连接器 / 1 专家 / 1 专家团；2026-12-21 新增 13 件代码型资产（9 Skill / 3 SwarmSkill / 1 MCP 连接器）均通过 agentichub validate 与各自 selftest，另 10 件仅人设说明、无代码与自测的候选已从 Hub 删除，不凑数量）由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`；Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）2026-12-10 19:35 CST 实测已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`，现场指标 装机6/点赞0/收藏0/浏览1），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）2026-12-10 20:35 CST 实测也已公开上架（`GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，现场指标 装机5/点赞0/收藏0/浏览0），以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准；合规 MCP 连接器v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，审核通过前不计入已上架资产；同日提交政策匹配 Skill v1.1.0（SKILL.md 验收口径更新为 229 条断言、新增两个跨领域复用样例，判定内核未变），审核中，线上公开版仍为 v1.0.0。
-
-
+官方截止：复赛 DEMO 提交截止 2026-12-27 23:59（群公告原文；晋级邮件口径 12 月 27 日 24:00）；DEMO 评审结束 2027-01-01；前 49 支队伍，其中 30 支进决赛，其余入围奖。
 
 自演进经验层走官方 `openjiuwen.LongTermMemory` 变量记忆：同一画像第二次判定能读到上次真实缺失的字段提示，
 
 不同画像不串；SDK 不可用时自动回退本地经验层，`python selftest_official_memory.py` 可离线复核。
 
-
-
 ## 结论与边界
-
-
 
 本项目不调用模型 API、不联网、不需要 GPU；政策文本来自 gov.cn 公开文件，逐字引用并标注出处。
 
 企业画像均为虚构测试数据。详细边界见 `docs/technical_solution.md` 与 `补充材料/06_数据来源与合规说明.md`。
-

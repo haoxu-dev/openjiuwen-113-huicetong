@@ -1,0 +1,8 @@
+前端 parseBrief 静态核对（Node.js，提取 index.html 中函数，不启动浏览器）
+时间：2026-12-22T00:00:49+08:00
+命令：node demo/evaluation/check_ui_parser.mjs
+用例：demo/evaluation/cases_v1.jsonl 的 15 条 text 用例（sha256 8a85aae35f7c0e1f0143016f6193532c5c14e9d717476697f64b1a57b5efe602）
+归一化：前端 vat_taxpayer='一般纳税人' 与后端/期望 '一般' 等价；其余字段直接比较
+输出：
+UI parseBrief vs cases_v1 text cases: 92/92 fields match, 0 mismatches, 15 cases
+PARSE_UI_PARITY_OK

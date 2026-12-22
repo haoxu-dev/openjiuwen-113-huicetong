@@ -192,5 +192,42 @@
       "validate": "Plugin validation passed.",
       "selftest": "40 通过 / 0 失败"
     }
-  ]
+  ],
+  "plugin_asset_20261221": {
+    "name": "huicetong-policy-toolkit",
+    "type": "agent-plugin",
+    "display_name": "惠策通·政策条款工具包",
+    "plugin_id": "2dc52b0f820d4fe0b188b52b98ef0cdd",
+    "version": "1.0.0",
+    "status": "审核中 · 公开",
+    "submitted_at": "2026-12-21",
+    "validate": "{\"ok\": true, \"runtime_type\": \"agent-plugin\", \"errors\": [], \"warnings\": []}",
+    "tools": [
+      "policy_clause_search",
+      "enterprise_profile_extract",
+      "tax_incentive_calc",
+      "citation_audit"
+    ],
+    "tests": 22,
+    "zip": "demo/ecosystem/dist/huicetong-policy-toolkit-1.0.0.zip",
+    "zip_size_bytes": 38367,
+    "zip_sha256": "8e8c8833f45aae634234a6a5054f933c9130e98a709754c031e212b00f580d2f",
+    "evidence": "docs/ecosystem_plugin_upload_20261221.txt"
+  },
+  "hub_profile_total_records_after_plugin": 19,
+  "hub_profile_categories_after_plugin": {
+    "skill": 10,
+    "swarmskill": 4,
+    "agent-plugin": 1,
+    "agent-mcp": 2,
+    "agent-template": 1,
+    "agent-group": 1
+  },
+  "hub_public_approved_after_plugin": {
+    "total": 14,
+    "detail": "10 Skill + 4 SwarmSkill",
+    "pending": 5,
+    "pending_detail": "2 MCP + 1 专家 + 1 专家团 + 1 Plugin"
+  },
+  "note_after_plugin": "2026-12-21 晚新增第 6 类 Plugin 资产 huicetong-policy-toolkit 并通过 EGO 上传；个人中心共 19 条记录、六类全覆盖；Plugin 审核中·公开，公开 API total=0。"
 }

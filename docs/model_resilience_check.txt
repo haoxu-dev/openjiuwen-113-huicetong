@@ -1,0 +1,9 @@
+模型模式故障注入自检（本地回环临时端点；无外网/无凭证）
+时间：2026-12-22T00:06:58+08:00
+命令：python demo/model_resilience_check.py
+baseline: 5 verdicts; runtime= AgenticOrchestrator (规则规划+工具)
+[timeout] elapsed=0.27s runtime=offline.Orchestrator (确定性内核) agentic=False levels_same=True pass=True
+[http_500] elapsed=0.02s runtime=offline.Orchestrator (确定性内核) agentic=False levels_same=True pass=True
+[redirect] elapsed=0.0s runtime=offline.Orchestrator (确定性内核) agentic=False levels_same=True pass=True
+[garbage] elapsed=0.03s runtime=AgenticOrchestrator (模型+工具) agentic=True levels_same=True pass=True
+RESILIENCE_OK

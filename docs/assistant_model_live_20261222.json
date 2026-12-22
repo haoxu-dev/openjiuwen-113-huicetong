@@ -1,0 +1,26 @@
+{
+  "captured_at": "2026-12-22T02:43:37+08:00",
+  "model": "glm-5.4",
+  "endpoint": "本机 OpenAI 兼容端点（非包内，无 URL/凭证）",
+  "elapsed_sec": 5.4,
+  "model_used": true,
+  "degraded": false,
+  "mode": "model",
+  "questions_fields": [
+    "innovative_sme_certified"
+  ],
+  "advice_titles": [
+    "先补哪项",
+    "风险与边界",
+    "下一步"
+  ],
+  "verdicts_levels": [
+    "强匹配",
+    "强匹配",
+    "强匹配",
+    "强匹配",
+    "需确认"
+  ],
+  "verdicts_unchanged": true,
+  "forbidden_keys_present": []
+}

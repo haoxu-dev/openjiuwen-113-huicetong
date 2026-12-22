@@ -12,12 +12,15 @@
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
+import socket
 import time
 import urllib.error
 import urllib.request
 from typing import Any
+from urllib.parse import urlparse
 
 from core import Corpus, Profile, Matcher, STRONG, CHECK, NA
 from agents import PolicyParser, MaterialComposer, Orchestrator, Tracer
@@ -142,9 +145,79 @@ def _rule_review(p: Profile, verdicts: list, material: dict) -> tuple[dict, str,
     return roles, review, advice
 
 
-def available() -> bool:
-    """是否配置了模型。未配置就走离线内核，不暴露任何地址。"""
-    return bool(_BASE)
+def _ip_is_public(ip: ipaddress._BaseAddress) -> bool:
+    """公网可路由地址；排除私网/回环/链路本地/组播/未指定/保留/同端口等。"""
+    return bool(ip.is_global and not (
+        ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast
+        or ip.is_reserved or ip.is_unspecified
+    ))
+
+
+def validate_llm_base(url: str | None) -> bool:
+    """校验请求体传入的模型端点地址，降低 SSRF 风险。
+
+    规则：仅 http/https；禁止内嵌账号密码、query、fragment；
+    默认拒绝本机回环（127/8、::1、localhost），仅当服务端设置环境变量
+    HUICE_ALLOW_LOCAL_LLM=1 时放行（供本机 Ollama 等本地演示）；
+    公网域名会做 getaddrinfo 解析，任一解析结果非公网即拒绝；
+    拒绝私网/链路本地/组播/未指定/保留 IP、云元数据主机名与 .local/.internal 后缀。
+    注意：本校验用于降低风险，不替代网络层隔离；生产部署应使用服务端 env 端点。
+    """
+    raw = (url or "").strip()
+    if not raw:
+        return False
+    try:
+        parsed = urlparse(raw)
+    except Exception:
+        return False
+    if parsed.scheme not in ("http", "https"):
+        return False
+    if not parsed.hostname or parsed.username or parsed.password:
+        return False
+    if parsed.query or parsed.fragment:
+        return False
+    host = parsed.hostname.rstrip(".").lower()
+    if not host:
+        return False
+    if host in ("metadata.google.internal", "metadata", "instance-data"):
+        return False
+    allow_local = (os.getenv("HUICE_ALLOW_LOCAL_LLM", "0").strip().lower()
+                   in ("1", "true", "yes", "on"))
+    if host == "localhost":
+        return allow_local
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        if (host.endswith(".local") or host.endswith(".internal")
+                or host.endswith(".localhost") or "." not in host):
+            return False
+        try:
+            infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80),
+                                       type=socket.SOCK_STREAM)
+        except OSError:
+            return False
+        addrs = []
+        for info in infos:
+            addr = info[4][0]
+            try:
+                addrs.append(ipaddress.ip_address(addr))
+            except ValueError:
+                return False
+        if not addrs:
+            return False
+        return all(_ip_is_public(a) for a in addrs)
+    if ip.is_loopback:
+        return allow_local
+    return _ip_is_public(ip)
+
+
+def available(llm_base: str | None = None) -> bool:
+    """是否配置了模型。未配置就走离线内核，不暴露任何地址。
+
+    默认以服务端环境变量为准；可选传入本次调用的 base（如请求体临时配置），
+    只判断是否非空，不回显、不记录任何地址或凭证。""" 
+    base = (llm_base or _BASE).strip()
+    return bool(base)
 
 
 def fmt_ms(exact_ms: float) -> str:
@@ -206,24 +279,47 @@ def rule_run(profile_dict: dict, corpus: Corpus | None = None) -> dict:
     }
 
 
-def _llm(messages: list[dict], tools: list[dict] | None = None,
-         temperature: float = 0.3, timeout: float | None = None) -> dict | None:
-    """调 OpenAI 兼容的 chat/completions。失败抛异常，由上层降级。"""
-    if not _BASE:
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """禁止自动跟随 3xx 重定向，避免公网端点 302 到回环/元数据地址绕过 SSRF 校验。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401
         return None
+
+
+_LLM_OPENER = urllib.request.build_opener(_NoRedirectHandler())
+
+
+def _llm(messages: list[dict], tools: list[dict] | None = None,
+         temperature: float = 0.3, timeout: float | None = None,
+         llm_base: str | None = None, llm_model: str | None = None,
+         llm_api_key: str | None = None, llm_timeout: float | None = None) -> dict | None:
+    """调 OpenAI 兼容的 chat/completions。失败抛异常，由上层降级。
+
+    base/model/key/timeout 均可按本次调用传入（请求体临时配置），空则回退服务端
+    环境变量。base_url 与 api_key 绝不写入日志/文件/trace/异常文案；有 key 时
+    仅加 Authorization 头，用完即弃。""" 
+    base = (llm_base if llm_base is not None else _BASE).strip().rstrip("/")
+    if not base:
+        return None
+    model = (llm_model if llm_model is not None else _MODEL).strip()
+    api_key = (llm_api_key or "").strip()
     payload: dict[str, Any] = {
-        "model": _MODEL, "messages": messages, "temperature": temperature,
+        "model": model, "messages": messages, "temperature": temperature,
         "max_tokens": 900, "stream": False,
     }
     if tools:
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = "Bearer " + api_key
+    eff_timeout = llm_timeout if llm_timeout is not None else (timeout or _TIMEOUT)
     req = urllib.request.Request(
-        _BASE + "/chat/completions",
+        base + "/chat/completions",
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=headers,
     )
-    with urllib.request.urlopen(req, timeout=timeout or _TIMEOUT) as resp:
+    with _LLM_OPENER.open(req, timeout=eff_timeout) as resp:
         body = json.loads(resp.read().decode("utf-8"))
     return body["choices"][0]["message"]
 
@@ -252,9 +348,17 @@ def _brief(result: Any) -> str:
 class AgenticOrchestrator:
     """模型驱动的多智能体运行时。返回形状与离线 Orchestrator 一致。"""
 
-    def __init__(self, corpus: Corpus | None = None) -> None:
+    def __init__(self, corpus: Corpus | None = None, llm_base: str | None = None,
+               llm_model: str | None = None, llm_api_key: str | None = None,
+               llm_timeout: float | None = None) -> None:
         self.corpus = corpus or Corpus()
         self.steps: list[dict[str, Any]] = []
+        # 每次调用可临时携带模型配置（请求体传入）；空则回退服务端环境变量。
+        # 仅存于本次实例内存，不落盘、不写日志、不进 trace。
+        self._llm_base = llm_base
+        self._llm_model = llm_model
+        self._llm_api_key = llm_api_key
+        self._llm_timeout = llm_timeout
 
     def _add(self, agent: str, action: str, detail: str = "", ms: int = 0) -> None:
         self.steps.append({"agent": agent, "action": action,
@@ -306,7 +410,7 @@ class AgenticOrchestrator:
         verdicts = Matcher(self.corpus).run_all(profile)
         material = MaterialComposer(self.corpus, Tracer()).compose(profile, verdicts)
 
-        if not available():
+        if not available(self._llm_base):
             return self._offline(profile_dict, gates, verdicts, material, t0)
 
         try:
@@ -314,7 +418,9 @@ class AgenticOrchestrator:
                 {"role": "system", "content": SYS_PLAN},
                 {"role": "user", "content": "企业画像：" + json.dumps(profile_dict, ensure_ascii=False)
                  + "\n请调度五个智能体完成政策匹配：先写调度计划，再调用工具取真实数据。"},
-            ], tools=TOOLS, temperature=0.35)
+            ], tools=TOOLS, temperature=0.35,
+               llm_base=self._llm_base, llm_model=self._llm_model,
+               llm_api_key=self._llm_api_key, llm_timeout=self._llm_timeout)
 
             plan = (msg.get("content") or "").strip() if msg else ""
             self._add("Orchestrator", "💭 调度思考", plan or "按巡库→解析→判定→备料依次调度")
@@ -361,7 +467,9 @@ class AgenticOrchestrator:
                 {"role": "user", "content":
                  "真实工具结果（摘要）：\n" + "\n".join(m["content"][:320] for m in tool_messages)
                  + "\n请按系统要求输出复核 JSON。"},
-            ], temperature=0.3, timeout=_REVIEW_TIMEOUT)
+            ], temperature=0.3, timeout=_REVIEW_TIMEOUT,
+               llm_base=self._llm_base, llm_model=self._llm_model,
+               llm_api_key=self._llm_api_key, llm_timeout=self._llm_timeout)
             review_text = (review_msg.get("content") or "").strip() if review_msg else ""
 
             roles, review, advice = {}, "", ""

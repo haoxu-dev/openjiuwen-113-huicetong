@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "id": "huicetong-policy-toolkit",
+  "name": "惠策通·政策条款工具包",
+  "description": "提供政策原文条款检索、企业画像抽取、税收优惠测算、引用审计四项工具，基于本地语料库离线运行，无需联网。",
+  "avatar": "assets/icon.png",
+  "tools": [
+    {
+      "name": "policy_clause_search",
+      "description": "从9份政策语料库中检索条款，支持关键词匹配和文档过滤",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "description": "查询关键词，空格分隔多个词"},
+          "doc_id": {"type": "string", "description": "可选，限定文档ID"},
+          "top": {"type": "integer", "description": "返回结果数量，默认5", "default": 5}
+        },
+        "required": ["query"]
+      },
+      "file": "tools/policy_clause_search.py",
+      "class": "PolicyClauseSearchTool"
+    },
+    {
+      "name": "enterprise_profile_extract",
+      "description": "从自由中文文本抽取企业画像，支持数值、布尔字段和否定词判定",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string", "description": "企业描述文本"}
+        },
+        "required": ["text"]
+      },
+      "file": "tools/enterprise_profile_extract.py",
+      "class": "EnterpriseProfileExtractTool"
+    },
+    {
+      "name": "tax_incentive_calc",
+      "description": "根据企业画像测算税收优惠金额，所有比例从语料库原文抽取",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "profile": {"type": "object", "description": "企业画像对象，包含 employees、assets_wan、taxable_income_wan 等字段"}
+        },
+        "required": ["profile"]
+      },
+      "file": "tools/tax_incentive_calc.py",
+      "class": "TaxIncentiveCalcTool"
+    },
+    {
+      "name": "citation_audit",
+      "description": "审计回答中的数字和政策名称，检查是否有语料库依据",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string", "description": "待审计的回答文本"}
+        },
+        "required": ["text"]
+      },
+      "file": "tools/citation_audit.py",
+      "class": "CitationAuditTool"
+    }
+  ]
+}

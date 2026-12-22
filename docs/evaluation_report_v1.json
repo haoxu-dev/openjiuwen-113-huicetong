@@ -1,0 +1,107 @@
+{
+  "cases_sha256": "8a85aae35f7c0e1f0143016f6193532c5c14e9d717476697f64b1a57b5efe602",
+  "generated_at": "2026-12-21",
+  "summary": {
+    "cases_sha256": "8a85aae35f7c0e1f0143016f6193532c5c14e9d717476697f64b1a57b5efe602",
+    "generated_at": "2026-12-21",
+    "total_cases": 80,
+    "case_pass_rate": 100.0,
+    "profile": {
+      "cases": 50,
+      "overall_cell_accuracy": 100.0,
+      "cells_checked": 250,
+      "cells_correct": 250,
+      "per_policy_accuracy": {
+        "small_profit_income_tax": 100.0,
+        "vat_small_scale": 100.0,
+        "rd_super_deduction": 100.0,
+        "six_taxes_two_fees": 100.0,
+        "specialized_sme": 100.0
+      },
+      "per_policy_checked": {
+        "small_profit_income_tax": 50,
+        "vat_small_scale": 50,
+        "rd_super_deduction": 50,
+        "six_taxes_two_fees": 50,
+        "specialized_sme": 50
+      },
+      "per_policy_correct": {
+        "small_profit_income_tax": 50,
+        "vat_small_scale": 50,
+        "rd_super_deduction": 50,
+        "six_taxes_two_fees": 50,
+        "specialized_sme": 50
+      },
+      "confusion": {
+        "强匹配": {
+          "强匹配": 117,
+          "需确认": 0,
+          "不适用": 0
+        },
+        "需确认": {
+          "强匹配": 0,
+          "需确认": 81,
+          "不适用": 0
+        },
+        "不适用": {
+          "强匹配": 0,
+          "需确认": 0,
+          "不适用": 52
+        }
+      },
+      "predicted_counts": {
+        "强匹配": 117,
+        "需确认": 81,
+        "不适用": 52
+      },
+      "expected_counts": {
+        "强匹配": 117,
+        "需确认": 81,
+        "不适用": 52
+      },
+      "latency_ms": {
+        "p50": 0.08,
+        "p95": 0.15,
+        "mean": 0.09
+      }
+    },
+    "text": {
+      "cases": 15,
+      "field_accuracy": 100.0,
+      "fields_checked": 92,
+      "fields_correct": 92,
+      "per_field_accuracy": {
+        "name": 100.0,
+        "employees": 100.0,
+        "assets_wan": 100.0,
+        "annual_sales_wan": 100.0,
+        "vat_taxpayer": 100.0,
+        "rd_expense_wan": 100.0,
+        "ip_formed": 100.0,
+        "industry": 100.0,
+        "taxable_income_wan": 100.0,
+        "innovative_sme_certified": 100.0
+      },
+      "latency_ms": {
+        "p50": 0.03,
+        "p95": 0.27
+      }
+    },
+    "question": {
+      "cases": 15,
+      "refusal_rate": 100.0,
+      "mis_answered": 0,
+      "mis_answer_rate": 0.0,
+      "latency_ms": {
+        "p50": 0.02,
+        "p95": 0.03
+      }
+    },
+    "anchors": {
+      "locatable_rate": 100.0,
+      "checked": 137,
+      "locatable": 137
+    },
+    "failures": []
+  }
+}

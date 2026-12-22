@@ -1,0 +1,13 @@
+生态贡献外部证据：第 6 类 Plugin 资产上传（2026-12-21，EGO 浏览器 GitHub/GitCode 登录态代理操作）
+资产：huicetong-policy-toolkit（显示名：惠策通·政策条款工具包）v1.0.0
+类型：agent-plugin（Plugin；package_type=plugin；runtime.type=agent-plugin）
+plugin_id：2dc52b0f820d4fe0b188b52b98ef0cdd
+上传回执（页面实读）：发布成功 「huicetong-policy-toolkit」v1.0.0 成功上传，已进入审核；私有插件通过后不会进入公开市场，公开插件通过后将在市场展示。请前往个人中心查看审核状态。（plugin_id：2dc52b0f820d4fe0b188b52b98ef0cdd）
+个人中心状态（页面实读）：惠策通·政策条款工具包 v1.0.0 · 审核中 · 公开
+个人中心记录数（页面实读）：共 19 条记录（10 Skill / 4 SwarmSkill / 1 Plugin / 2 MCP 连接器 / 1 专家 / 1 专家团）
+公开 API 口径（2026-12-21 复核）：该 Plugin 审核中，公开列表 total=0；审核通过前不计入已上架。已公开 APPROVED 仍为 14 件（10 Skill + 4 SwarmSkill）。
+包校验（本机实跑）：
+- agentichub validate build/huicetong-policy-toolkit --json → {"ok": true, "runtime_type": "agent-plugin", "errors": [], "warnings": []}
+- 单元测试：Ran 22 tests ... OK
+- zip：demo/ecosystem/dist/huicetong-policy-toolkit-1.0.0.zip，38,367 字节，sha256 8e8c8833f45aae634234a6a5054f933c9130e98a709754c031e212b00f580d2f（与 .sha256 一致）
+- 源码：demo/ecosystem/plugins/huicetong-policy-toolkit/（18 个文件，无 __pycache__/pyc）

@@ -251,37 +251,74 @@ class AnalyzeIn(BaseModel):
     profile: dict = {}
 
 
+class AgenticRunIn(ProfileIn):
+    """/api/agentic/run 的单一请求体：企业画像字段 + 可选的临时模型配置。
+
+    继承 ProfileIn 的全部画像字段与校验；llm_* 三字段仅 mode=model 使用，
+    留空则回退服务端环境变量 HUICE_LLM_BASE_URL / HUICE_LLM_MODEL。
+    仅本次请求内存在，绝不落盘、不写日志、不进 trace、不回显给前端。
+    """
+
+    llm_base_url: str = ""
+    llm_model: str = ""
+    llm_api_key: str = ""
+
+
 @app.post("/api/agentic/run")
-async def agentic_run(p: ProfileIn, mode: str = "rule"):
+async def agentic_run(p: AgenticRunIn, mode: str = "rule"):
     """现场可验的多智能体轨迹。
 
     mode=rule（默认）：规则规划 → 按画像选原文 → 交叉复核，不依赖外部模型，
-        runtime 明确标注为规则规划，不冒充模型思考。
-    mode=model：由平台配置的模型端点驱动五角色自主调度 + 工具调用，
-        runtime 标注为「AgenticOrchestrator (模型+工具)」。端点只从服务端环境变量
-        HUICE_LLM_BASE_URL 读取，不随包交付、不写死地址；未配置时明确返回 503，
+        runtime 明确标注为规则规划，不冒充模型思考；忽略任何模型配置字段。
+    mode=model：由模型端点驱动五角色自主调度 + 工具调用，
+        runtime 标注为「AgenticOrchestrator (模型+工具)」。端点可来自服务端环境变量
+        HUICE_LLM_BASE_URL，也可由请求体临时传入（llm_base_url/llm_model/llm_api_key，
+        仅本次请求用、不落盘、不写日志、不进 trace）。两者都未提供时明确返回 503，
         绝不静默用规则轨迹冒充模型思考。
     两条路径的判定、金额、锚点都来自与 /api/match 相同的确定性内核。
     """
+    # 画像字段（剔除 llm_* 临时配置）与 /api/match 保持同一 Profile 口径。
+    profile_dump = p.model_dump(exclude={"llm_base_url", "llm_model", "llm_api_key"})
     if mode == "model":
         import agentic as _agentic
-        if not _agentic.available():
+        # 请求体临时模型配置：仅本次请求用，绝不回显/落盘/进日志。
+        req_base = (p.llm_base_url or "").strip()
+        req_model = (p.llm_model or "").strip()
+        req_key = (p.llm_api_key or "").strip()
+        if req_base and not _agentic.validate_llm_base(req_base):
+            # 降低 SSRF 风险：拒绝非 http(s)、内嵌凭证、私网/链路本地/元数据地址等；
+            # 不回显用户输入内容。
+            return JSONResponse({
+                "error": "INVALID_LLM_BASE_URL",
+                "hint": "模型端点仅支持 http/https 公网地址（DNS 解析结果必须全部为公网 IP）；"
+                        "本机回环（http://127.0.0.1 / localhost）默认拒绝，"
+                        "本地模型演示需服务端设置 HUICE_ALLOW_LOCAL_LLM=1；"
+                        "不允许内嵌账号密码、query、私网/链路本地/云元数据地址。",
+            }, status_code=400)
+        # 可用性：请求体提供了 base 即视为已配置；否则以服务端 env 为准。
+        if not _agentic.available(req_base):
             return JSONResponse({
                 "error": "MODEL_ENDPOINT_NOT_CONFIGURED",
-                "hint": "服务端需设置 HUICE_LLM_BASE_URL / HUICE_LLM_MODEL 才能现场重跑模型驱动协作；"
+                "hint": "未提供模型端点。可在请求体传 llm_base_url/llm_model（可选 llm_api_key）现场重跑，"
+                        "或由服务端设置 HUICE_LLM_BASE_URL / HUICE_LLM_MODEL；"
                         "规则规划轨迹请用默认 mode=rule，历史实录见 /static/agentic_proof.json。",
             }, status_code=503)
         try:
-            result = _agentic.AgenticOrchestrator(Corpus()).run(p.model_dump())
+            orch = _agentic.AgenticOrchestrator(
+                Corpus(), llm_base=req_base or None, llm_model=req_model or None,
+                llm_api_key=req_key or None)
+            result = orch.run(profile_dump)
         except Exception as exc:
+            # 异常原文可能带端点/凭证；只留类型，不回显。
             return JSONResponse({
                 "error": "MODEL_RUN_FAILED",
                 "detail": type(exc).__name__,
             }, status_code=502)
-        result = await _postprocess(p.model_dump(), result, result["runtime"])
+        result = await _postprocess(profile_dump, result, result["runtime"])
         return JSONResponse(result)
-    result = rule_run(p.model_dump(), Corpus())
-    result = await _postprocess(p.model_dump(), result, result["runtime"])
+    # mode=rule：忽略请求体里的任何模型配置字段，始终走离线规则规划。
+    result = rule_run(profile_dump, Corpus())
+    result = await _postprocess(profile_dump, result, result["runtime"])
     return JSONResponse(result)
 
 
@@ -294,6 +331,7 @@ def agentic_capability():
         "model_mode": "configured" if _agentic.available() else "not_configured",
         "rule_mode": "always_available",
         "model_endpoint_in_package": False,
+        "request_config_supported": True,
         "hint": ("可 POST /api/agentic/run?mode=model 现场重跑模型驱动协作"
                  if _agentic.available() else
                  "未配置模型端点；默认 mode=rule 现场可重跑，历史模型实录见 /static/agentic_proof.json"),
@@ -318,6 +356,99 @@ async def chat(req: ChatIn):
     base = req.profile.model_dump() if req.profile else None
     result = chat_answer(req.message, base, req.history)
     return JSONResponse(result)
+
+
+class GuideIn(BaseModel):
+    """/api/assistant/guide 请求体：原话 + 画像 + 可选模型配置。
+
+    llm_* 三字段仅 mode=model 使用，仅本次请求内存在，绝不落盘、不写日志、不回显。
+    """
+    message: str = ""
+    profile: dict = {}
+    llm_base_url: str = ""
+    llm_model: str = ""
+    llm_api_key: str = ""
+
+
+@app.post("/api/assistant/guide")
+def assistant_guide(req: GuideIn):
+    # 同步路由：model_guide 的 HTTP 调用会阻塞，交给 FastAPI 线程池，避免拖住离线切换等并发请求。
+    """引导助手层：识别字段 → 追问选择题 → 建议。
+
+    mode=offline（默认）：纯确定性算法，不调用任何模型。
+    mode=model：请求体带 llm_base_url 时走 model_guide（严格校验，任何异常降级离线）。
+    官方 SDK 可用时，本端点也由 openJiuwen Workflow + Runner 的 AssistantAdvisor 组件执行；
+    SDK 不可用时退回直接调用，行为与之前一致。判定/金额/锚点始终由 /api/match 的确定性内核给出。
+    """
+    import asyncio as _asyncio
+    import assistant as _assistant
+    import agentic as _agentic
+
+    message = req.message or ""
+    profile = req.profile if isinstance(req.profile, dict) else {}
+    req_base = (req.llm_base_url or "").strip()
+    req_model = (req.llm_model or "").strip()
+    explicit_base = bool(req_base)
+    use_model = explicit_base
+
+    if not req_base:
+        # 未传请求级端点：若服务端已配置 HUICE_LLM_BASE_URL，则模型辅助走 env 端点；
+        # 否则才是纯离线模式（不发起任何模型请求）。
+        env_base = str(getattr(_agentic, "_BASE", "") or "").strip()
+        if env_base:
+            req_base = env_base
+            use_model = True
+
+    # 仅校验请求体传入的端点（env 端点是运维显式配置，由 model_guide 内部校验/降级）；
+    # 不回显用户输入内容。
+    if explicit_base and not _agentic.validate_llm_base(req_base):
+        return JSONResponse({
+            "error": "INVALID_LLM_BASE_URL",
+            "hint": "模型端点仅支持 http/https 公网地址；本机回环需服务端设置 "
+                    "HUICE_ALLOW_LOCAL_LLM=1；不允许内嵌凭证/私网/元数据地址。",
+        }, status_code=400)
+
+    guide = None
+    if _runtime is not None:
+        try:
+            guide = _asyncio.run(_runtime.run_guide(
+                message, profile,
+                req_base if use_model else "",
+                req_model if use_model else "",
+                (req.llm_api_key or "") if use_model else "",
+                use_model,
+            ))
+            if not isinstance(guide, dict) or "recognized" not in guide:
+                guide = None
+        except Exception:
+            guide = None
+
+    if guide is None:
+        # SDK 不可用或官方工作流异常时的兼容回退；行为与原实现完全一致。
+        if use_model:
+            guide = _assistant.model_guide(
+                message, profile, req_base, req_model or None, req.llm_api_key or "")
+            guide["mode"] = "model"
+            if guide.get("model_used") and not guide.get("steps"):
+                guide["steps"] = ["读描述", "找缺口", "核原文", "给建议"]
+        else:
+            guide = _assistant.offline_guide(message, profile)
+            guide["mode"] = "offline"
+            guide["model_used"] = False
+            guide["degraded"] = False
+        guide["runtime"] = "direct-fallback"
+        guide["workflow_trace"] = []
+    else:
+        if use_model:
+            guide["mode"] = "model"
+            if guide.get("model_used") and not guide.get("steps"):
+                guide["steps"] = ["读描述", "找缺口", "核原文", "给建议"]
+        else:
+            guide["mode"] = "offline"
+            guide["model_used"] = False
+            guide["degraded"] = False
+
+    return JSONResponse(guide)
 
 
 @app.get("/api/runtime")

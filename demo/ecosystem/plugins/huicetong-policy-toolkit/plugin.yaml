@@ -1,0 +1,9 @@
+name: "huicetong-policy-toolkit"
+version: "1.0.0"
+display_name: "惠策通·政策条款工具包"
+description: "提供政策原文条款检索、企业画像抽取、税收优惠测算、引用审计四项工具，基于本地语料库离线运行，无需联网。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "惠策通团队"
+  tags: ["policy", "tax", "enterprise", "audit"]

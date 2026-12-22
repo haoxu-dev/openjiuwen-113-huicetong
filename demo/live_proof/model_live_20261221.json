@@ -1,0 +1,153 @@
+{
+  "captured_at": "2026-12-21T23:44:52+08:00",
+  "runtime": "AgenticOrchestrator (模型+工具)",
+  "agentic": true,
+  "elapsed_sec": 12.0,
+  "trace_steps": 16,
+  "tool_calls": 8,
+  "verdicts": [
+    {
+      "policy_name": "小型微利企业所得税优惠",
+      "level": "需确认",
+      "reason": "三项门槛中有待补数据，补录后可确定",
+      "missing": [
+        "taxable_income_wan",
+        "employees",
+        "assets_wan"
+      ]
+    },
+    {
+      "policy_name": "增值税小规模纳税人减免",
+      "level": "需确认",
+      "reason": "年销售额未知，无法判断是否越过免征线",
+      "missing": [
+        "annual_sales_wan"
+      ]
+    },
+    {
+      "policy_name": "研发费用加计扣除",
+      "level": "需确认",
+      "reason": "研发费用实际发生额可按 100% 加计扣除；若形成无形资产则按成本 200% 摊销。请确认研发是否形成无形资产，以便按对应口径测算；旧 2022 年第 16 号等文号已同时废止",
+      "missing": [
+        "ip_formed"
+      ]
+    },
+    {
+      "policy_name": "六税两费减半征收",
+      "level": "强匹配",
+      "reason": "属增值税小规模纳税人，可减半征收资源税、城建税、房产税、城镇土地使用税、印花税、耕地占用税及两项附加；执行至 2027-12-31",
+      "missing": []
+    },
+    {
+      "policy_name": "专精特新中小企业认定",
+      "level": "需确认",
+      "reason": "行业未知，无法判断是否属培育对象",
+      "missing": [
+        "industry"
+      ]
+    }
+  ],
+  "trace": [
+    {
+      "agent": "Orchestrator",
+      "action": "💭 调度思考",
+      "detail": "调度计划：先让 PolicyWatcher 巡查政策原文库，摸清可查文件清单；随后让 PolicyParser 按文件逐条抽取数值门槛，再交 PolicyMatcher 用企业画像做三值判定，最后由 MaterialComposer 对强匹配项备料、我复核汇总。先从巡库开始，取真实数据。",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyWatcher",
+      "action": "🔧 调度器补齐工具 survey_corpus",
+      "detail": "模型未点名，调度器按流水线补齐",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyWatcher",
+      "action": "📄 工具返回",
+      "detail": "9 份政府文件、153 条原文条款",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyParser",
+      "action": "🔧 调度器补齐工具 extract_gates",
+      "detail": "模型未点名，调度器按流水线补齐",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyParser",
+      "action": "📄 工具返回",
+      "detail": "抽出 12 个门槛：cap_income=300.0, cap_people=300.0, cap_assets=5000.0, deduct_ratio=25.0, tax_rate=20.0, cap_month_sales=10.0…",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyMatcher",
+      "action": "🔧 调度器补齐工具 compare_profile",
+      "detail": "模型未点名，调度器按流水线补齐",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyMatcher",
+      "action": "📄 工具返回",
+      "detail": "强匹配 1 / 需确认 4 / 不适用 0",
+      "ms": 0
+    },
+    {
+      "agent": "MaterialComposer",
+      "action": "🔧 调度器补齐工具 draft_material",
+      "detail": "模型未点名，调度器按流水线补齐",
+      "ms": 0
+    },
+    {
+      "agent": "MaterialComposer",
+      "action": "📄 工具返回",
+      "detail": "1 段申报依据、4 条待补",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyWatcher",
+      "action": "🤔 交叉复核",
+      "detail": "F2023-12 原文规定年度应纳税所得额不超过300万元、从业人数不超过300人、资产总额不超过5000万元三个条件",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyParser",
+      "action": "🤔 交叉复核",
+      "detail": "cap_income 门槛来源于 F2023-12#L7，条款引用完整，但 url 字段被截断，需核对",
+      "ms": 0
+    },
+    {
+      "agent": "PolicyMatcher",
+      "action": "🤔 交叉复核",
+      "detail": "小型微利企业所得税优惠为“需确认”，理由是三项门槛有待补数据，尚不能定为强匹配",
+      "ms": 0
+    },
+    {
+      "agent": "MaterialComposer",
+      "action": "🤔 交叉复核",
+      "detail": "“六税两费减半征收”条款依据充分（F2023-12#L4），但 amount_wan 为空，金额无法填",
+      "ms": 0
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "✅ 复核结论",
+      "detail": "五项中仅1项强匹配，4项需确认，且门槛数据未补录、部分 url 被截断，结论暂不能定稿。",
+      "ms": 0
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "📌 企业建议",
+      "detail": "请补录年应纳税所得额、从业人数、资产总额、年销售额和研发费用发生额，并核对政策链接",
+      "ms": 0
+    },
+    {
+      "agent": "Orchestrator",
+      "action": "任务完成",
+      "detail": "多智能体协作端到端 12038 毫秒",
+      "ms": 12038
+    }
+  ],
+  "advice": "请补录年应纳税所得额、从业人数、资产总额、年销售额和研发费用发生额，并核对政策链接",
+  "proof_note": "本地真实 OpenAI 兼容端点现场跑通的模型驱动多智能体运行；已脱敏，不含端点/凭证/本机路径。",
+  "endpoint": "local OpenAI-compatible endpoint (sanitized in package)",
+  "model": "glm-5.4",
+  "model_mode_ok": true
+}

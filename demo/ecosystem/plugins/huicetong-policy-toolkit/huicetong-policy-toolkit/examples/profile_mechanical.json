@@ -1,0 +1,16 @@
+{
+  "profile": {
+    "name": "常州阿尔法精密机械有限公司",
+    "industry": "通用设备制造业",
+    "employees": 86,
+    "assets_wan": 3120.0,
+    "taxable_income_wan": 268.0,
+    "annual_sales_wan": 96.0,
+    "vat_taxpayer": "小规模",
+    "six_taxes_actual_wan": 8.6,
+    "rd_expense_wan": 142.0,
+    "rd_intangible": false,
+    "is_tech_sme": true,
+    "is_ic_or_machine_tool": false
+  }
+}

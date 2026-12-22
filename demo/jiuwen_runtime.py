@@ -269,3 +269,106 @@ async def run(profile_dict: dict) -> dict:
     out["elapsed_ms"] = ms
     out["runtime"] = "openjiuwen.Workflow"
     return out
+
+class AssistantAdvisorComponent(
+        __import__("openjiuwen.core.workflow", fromlist=["WorkflowComponent"]).WorkflowComponent
+):
+    """官方 WorkflowComponent：把可选模型润色 / 离线引导纳入官方 Runner 调度。
+
+    模型配置只存在于本次请求的组件实例内，不进入 inputs/trace；默认离线不调模型。
+    组件内部复用 assistant.offline_guide / model_guide，判定内核与金额完全不受影响。
+    """
+
+    BIZ_NAME = "AssistantAdvisor"
+
+    def __init__(self, message, profile, llm_base="", llm_model="", llm_api_key="",
+                 use_model=False):
+        super().__init__()
+        self.message = str(message or "")
+        self.profile = dict(profile or {})
+        self.llm_base = str(llm_base or "")
+        self.llm_model = str(llm_model or "")
+        self.llm_api_key = str(llm_api_key or "")
+        self.use_model = bool(use_model)
+
+    async def invoke(self, inputs, session, context):
+        import assistant as biz_assistant
+        if self.use_model:
+            out = biz_assistant.model_guide(self.message, self.profile, self.llm_base,
+                                            self.llm_model or None, self.llm_api_key)
+        else:
+            out = biz_assistant.offline_guide(self.message, self.profile)
+        out = dict(out)
+        out["_component"] = self.BIZ_NAME
+        return out
+
+    def trace_metadata(self):
+        return {"biz_agent": self.BIZ_NAME, "model_optional": self.use_model}
+
+
+def _extract_workflow_result(output):
+    """兼容 openjiuwen RunResult 的嵌套结构，返回业务 dict。"""
+    result = None
+    if hasattr(output, "result"):
+        r = output.result
+        if isinstance(r, dict):
+            result = r.get("output") or r.get("result") or r
+        if isinstance(result, dict):
+            result = result.get("result") or result
+    if result is None and isinstance(output, dict):
+        result = output.get("output") or output.get("result") or output
+        if isinstance(result, dict):
+            result = result.get("result") or result
+    return result
+
+
+async def run_guide(message, profile, llm_base="", llm_model="", llm_api_key="",
+                    use_model=False):
+    """通过官方 openJiuwen Workflow + Runner 执行一次引导/可选润色。"""
+    from openjiuwen.core.workflow import (
+        Start, End, Workflow, WorkflowCard, generate_workflow_key, create_workflow_session,
+    )
+    from openjiuwen.core.runner.runner import Runner
+
+    card = WorkflowCard(
+        id="huicetong_assistant_guide",
+        name="惠策通助手引导",
+        version="1.0",
+        description="官方 openJiuwen WorkflowComponent：识别 / 追问 / 建议（模型润色可选）",
+        input_params={
+            "type": "object",
+            "properties": {"message": {"type": "string"}, "profile": {"type": "object"}},
+            "required": ["message", "profile"],
+        },
+    )
+    flow = Workflow(card=card)
+    flow.set_start_comp("start", Start(), inputs_schema={
+        "message": "${message}", "profile": "${profile}"})
+    flow.add_workflow_comp(
+        "advisor",
+        AssistantAdvisorComponent(message, profile, llm_base, llm_model,
+                                  llm_api_key, use_model),
+        inputs_schema={"message": "${start.message}", "profile": "${start.profile}"},
+    )
+    flow.set_end_comp("end", End(), inputs_schema={"result": "${advisor}"})
+    flow.add_connection("start", "advisor")
+    flow.add_connection("advisor", "end")
+
+    session = create_workflow_session()
+    output = await Runner.run_workflow(
+        flow, {"message": str(message or ""), "profile": dict(profile or {})},
+        session=session)
+    result = _extract_workflow_result(output)
+    if not isinstance(result, dict) or "recognized" not in result:
+        raise RuntimeError("官方 assistant Workflow 未返回识别结果")
+    out = dict(result)
+    out["runtime"] = "openjiuwen.Workflow"
+    out["workflow_trace"] = [
+        {"agent": "Orchestrator", "action": "任务下发",
+         "detail": "官方 openJiuwen Workflow 编排 AssistantAdvisor"},
+        {"agent": "AssistantAdvisor",
+         "action": "可选润色" if use_model else "确定性引导",
+         "detail": "mode=" + ("model" if use_model else "offline")},
+    ]
+    return out
+
