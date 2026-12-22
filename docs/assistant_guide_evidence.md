@@ -1,13 +1,15 @@
 # 引导式助手层证据（assistant_guide_evidence）
 
 > 说明「引导式助手层」是什么、离线确定性路径如何工作、模型辅助模式的系统提示词与严格校验、
-> 结果区「官方运行证据」行的数据来源与离线回退显示、真实 5.4s 实测结果、测试结果与边界限制。
+> 结果页「本次如何得出（技术审计）」折叠内运行证据的数据来源与离线回退显示、真实 5.4s 实测结果、测试结果与边界限制。
 > 配套代码：`demo/assistant.py`、`demo/server.py` 的 `POST /api/assistant/guide`；
-> 配套回归：`demo/selftest_guide.py`（68 项）、`demo/evaluation/verify_guide_ui.mjs`（35 项 Playwright）。
+> 配套回归：`demo/selftest_guide.py`（68 项）、`demo/evaluation/verify_guide_ui.mjs`（42 项 Playwright）。
 
-> **v21.37 更新（2026-12-22）**：结果页模块化——官方证据带（4 角色链+真实指标）在全宽位置，五条判定为左主列；「助手工作台」改为右栏收拢卡，默认只显示 `已识别 N 项 · 待补 M 项 · 建议 K 条` 与「展开助手」，点开才展示 chips/追问/建议；完整 Workflow trace 移入独立抽屉。`verify_guide_ui.mjs` 35/0（测试中先展开助手）与 `verify_official_ui.mjs` 11/0 已适配。
+> **v22 一致性修订（2026-12-22）**：主名、三值术语、判定内核未变。首屏只放主名/副标题/输入/样例/边界；技术证据（openJiuwen Workflow+Runner、4 业务组件、Session、LongTermMemory）后置到结果页底部 `本次如何得出（技术审计）` 折叠；材料统一叫 `申报依据与材料草稿（非官方申报表）`。v21.37 的「官方智能体已运行」证据带在 v22 中改为页尾折叠，证据本身不删除。页面中的 `#official-badge` / `#official-evidence` / `.official-evidence` 等 id/class 为历史命名，仅指本地 openJiuwen 开源框架的编排证据，不代表政府官方认证或背书。此前平台记录为 v21.37（1/10，2026-12-22 18:34）；本包为 v22 修订提交版。
 >
-> **v21.36 更新（2026-12-22）**：引导助手端点也已接入官方框架：`/api/assistant/guide` 在 SDK 可用时由官方 `AssistantAdvisorComponent(WorkflowComponent)` 通过 `Workflow + Runner` 执行（每请求独立 session；默认离线不调模型；模型路径复用原有 `model_guide` 严格校验/降级），响应新增 `runtime="openjiuwen.Workflow"` 与只含角色/模式的 `workflow_trace`。UI 上「可选润色（模型辅助，默认关闭）」折叠进高级设置，首屏不再出现模型开关；开启后显示灰区声明「仅润色识别/追问/建议文案，不改变三值判定、金额与原文锚点」。结果区官方运行证据条前置到判定列表上方并可展开 Workflow 轨迹。可复现自检：`demo/selftest_workflow_evidence.py` 16/0（含 SDK 缺失/Workflow 异常回退 `runtime=direct-fallback`、`workflow_trace=[]`，不冒充官方）、`demo/evaluation/verify_official_ui.mjs` 11/0。详见 `demo/OFFICIAL_RUNTIME_EVIDENCE.md` 与 `docs/scoring_evidence_map.md`。
+> **v21.37 更新（2026-12-22，历史记录）**：结果页模块化——证据带（4 角色链+真实指标）在全宽位置，五条判定为左主列；「助手工作台」改为右栏收拢卡，默认只显示 `已识别 N 项 · 待补 M 项 · 建议 K 条` 与「展开助手」，点开才展示 chips/追问/建议；完整 Workflow trace 移入独立抽屉。`verify_guide_ui.mjs` 当时 35/0（测试中先展开助手）与 `verify_official_ui.mjs` 当时 11/0 已适配（针对当时布局）。
+>
+> **v21.36 更新（2026-12-22，历史记录）**：引导助手端点也已接入框架：`/api/assistant/guide` 在 SDK 可用时由 `AssistantAdvisorComponent(WorkflowComponent)` 通过 `Workflow + Runner` 执行（每请求独立 session；默认离线不调模型；模型路径复用原有 `model_guide` 严格校验/降级），响应新增 `runtime="openjiuwen.Workflow"` 与只含角色/模式的 `workflow_trace`。UI 上「可选润色（模型辅助，默认关闭）」折叠进高级设置，首屏不再出现模型开关；开启后显示灰区声明「仅润色识别/追问/建议文案，不改变三值判定、金额与原文锚点」。当时的版本曾把运行证据条前置到判定列表上方并可展开 Workflow 轨迹，**v22 已全部后置到折叠**。可复现自检：`demo/selftest_workflow_evidence.py` 16/0（含 SDK 缺失/Workflow 异常回退 `runtime=direct-fallback`、`workflow_trace=[]`，不冒充框架执行）、`demo/evaluation/verify_official_ui.mjs` 11/0。详见 `demo/OFFICIAL_RUNTIME_EVIDENCE.md` 与 `docs/scoring_evidence_map.md`。
 
 ## 一句话
 
@@ -17,21 +19,21 @@
 **三值判定、金额、税率、政策编号始终只来自 `core.py` 的确定性内核**（由 `/api/match` 给出），
 助手层绝不输出、也改不了判定；作答即时重算（如「已认定」→ 04/01/00 → 05/00/00）。
 
-## 结果区「官方运行证据」条（v21.35 引入，v21.36 前置到判定列表上方并可展开轨迹）
+## 结果页「本次如何得出（技术审计）」折叠内的运行证据（v21.35 引入；v22 起后置到页尾折叠）
 
-首屏常驻官方徽标；结果区判定列表上方展示 `.official-evidence` / `#official-runtime`（`#result-runtime` 显示 runtime/SDK/memory 原值），把每次 `/api/match` 真实跑的官方运行时状态直接亮给评委看。数据**全部来自真实接口返回，不是硬编码文案**：
+首屏不再展示 runtime/4 角色徽标；技术证据后置到结果页底部 `本次如何得出（技术审计）` 折叠，折叠内展示 `.official-evidence` / `#official-runtime`（`#result-runtime` 显示 runtime/SDK/memory 原值），把每次 `/api/match` 真实跑的框架运行时状态直接亮给评委看。数据**全部来自真实接口返回，不是硬编码文案**：
 
 - **数据来源**：`POST /api/match` 响应里的 `runtime`（运行时标记）、`trace`（轨迹数组，按 `agent`
-  字段去重统计角色数）、`memory.official`（官方 LongTermMemory 状态与 `experience.records` 条数），
+  字段去重统计角色数）、`memory.official`（框架 LongTermMemory 状态与 `experience.records` 条数），
   以及 `GET /api/runtime` 的 `sdk_version`（openjiuwen SDK 版本）。前端 `officialRuntimeText()`
   按这些真实字段拼装，不写死任何数字。
-- **在线显示示例**：`官方运行证据：openjiuwen 0.1.21 Workflow+Runner · 4 个角色 · 轨迹 47 步 · LongTermMemory 50 条 · 独立 Session`
+- **在线显示示例**：`运行证据：openjiuwen 0.1.21 Workflow+Runner · 4 个角色 · 轨迹 47 步 · LongTermMemory 50 条 · 独立 Session`
   （4 个角色 = PolicyWatcher/PolicyParser/PolicyMatcher/MaterialComposer 在 trace 里去重计数；
-  轨迹步数、LongTermMemory 条数随真实请求浮动）。
-- **离线回退如实显示**：`runtime` 不含 `openjiuwen` 时显示 `官方运行证据：离线回退（offline.Orchestrator；未加载 openjiuwen SDK）`，
-  不冒充官方引擎；这是保底口径，不是默认。
-- **断言**：`demo/evaluation/verify_guide_ui.mjs` 第 35 项检查该行含 openjiuwen / Workflow+Runner /
-  4 个角色 / LongTermMemory / 独立 Session，且非离线回退；8849 实测 **35/0**。
+  轨迹步数、LongTermMemory 条数随真实请求浮动）。这是本地开源框架运行证据（技术审计），非政府官方认证。
+- **离线回退如实显示**：`runtime` 不含 `openjiuwen` 时显示 `运行证据：离线回退（offline.Orchestrator；未加载 openjiuwen SDK）`，
+  不冒充框架执行；这是保底口径，不是默认。
+- **断言**：`demo/evaluation/verify_guide_ui.mjs` 的运行证据行断言（v21.36/37 当时为第 35 项，序号历史口径）检查该行含 openjiuwen / Workflow+Runner /
+  4 个角色 / LongTermMemory / 独立 Session，且非离线回退（断言已随 v22 布局重对齐；v21.36/37 当时为 35 项、针对当时布局，历史记录）；8849 实测 **42/0**。
 
 ## A' 助手层流程（离线确定性路径）
 
@@ -110,8 +112,8 @@
 | 套件 | 结果 | 说明 |
 |---|---|---|
 | `demo/selftest_guide.py` | **68/0** | 引导层离线确定性回归：识别/追问优先级/跳过/行业排除/建议三槽位/模型校验（白名单/grounding/否定/覆盖保护/超时降级/脱敏） |
-| `demo/evaluation/verify_guide_ui.mjs` | **35/0** | Playwright+Edge 端到端：默认示例 04/01/00、已认定→05/00/00、chip 即时重算 03/01/01、味远 00/00/05 不追问、缺字段选择题 ≤3、跳过生效、模型模式判定不变、坏端点 DEGRADED、离线切换、空/超短输入、响应式无溢出、0 控制台错误、**官方运行证据行（openjiuwen/Workflow+Runner/4 角色/LongTermMemory/独立 Session，非离线回退）** |
-| `demo/selftest_ui.py` | 31/0 | 既有 UI 回归 |
+| `demo/evaluation/verify_guide_ui.mjs` | **42/0** | Playwright+Edge 端到端：默认示例 04/01/00、已认定→05/00/00、chip 即时重算 03/01/01、味远 00/00/05 不追问、缺字段选择题 ≤3、跳过生效、模型模式判定不变、坏端点 DEGRADED、离线切换、空/超短输入、响应式无溢出、0 控制台错误、**运行证据行（openjiuwen/Workflow+Runner/4 角色/LongTermMemory/独立 Session，非离线回退；断言已随 v22 布局重对齐；v21.36/37 当时为 35 项，历史记录）** |
+| `demo/selftest_ui.py` | 60/0 | 既有 UI 回归 + 下载核对报告断言 |
 | `demo/accept.py` | 229/0 | 既有验收断言 |
 | `demo/selftest.py` | exit 0 | 既有核心回归 |
 | `demo/evaluation/run_eval.py` | 80/80 | 既有冻结评测集（只评离线路径） |

@@ -510,7 +510,7 @@
     line-height:1.6;
     max-width:660px;
   }
-  /* v21.36：官方运行证据前置到判定列表上方，模型润色降级到高级设置 */
+  /* v21.36：运行证据条样式（v22 移入 audit-details 技术审计折叠区） */
   .official-evidence{
     margin-top:18px;
     padding:14px 16px 12px;
@@ -968,6 +968,14 @@
     .title-space{height:clamp(110px,15vh,130px);margin-top:10px}
     .slogan-line{font-size:clamp(15px,4.2vw,17px);letter-spacing:.02em;gap:.42em;margin-top:12px}
     .hero-sub{font-size:12.5px;line-height:1.7;padding:0 6px}
+    .hero-positioning{margin-top:10px;gap:5px}
+    .hero-brand{font-size:16px}
+    .hero-role{font-size:11.5px}
+    .hero-one-liner{font-size:11.5px;line-height:1.65}
+    .audit-details > .audit-summary{padding:12px 12px;font-size:11.5px}
+    .audit-status{margin:10px 12px 0}
+    .audit-badge{margin:10px 12px 0}
+    .audit-details .official-evidence{margin:10px 12px 12px}
     .input-panel{width:100%;margin-top:14px;padding:13px 13px 11px;border-radius:22px}
     #brief{font-size:13px;min-height:96px;max-height:112px;height:96px}
     .input-actions{align-items:flex-end}
@@ -1045,6 +1053,37 @@
   .official-evidence .runtime-mini{margin-top:4px;font-size:11px;color:rgba(255,255,255,.42)}
   .oe-toggle{border:1px solid rgba(159,216,168,.35);background:rgba(159,216,168,.08);color:#eef7ee;border-radius:999px;padding:6px 12px;font-size:11px;cursor:pointer}
   .oe-toggle:hover{background:rgba(159,216,168,.16)}
+  /* v22：hero 主名/副标题（暗色品牌协调，不拥挤） */
+  .hero-positioning{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:clamp(10px,1.4vh,14px);max-width:min(680px,94%);animation:fadeUp .8s .3s cubic-bezier(.2,.8,.2,1) both}
+  .hero-brand{font-size:clamp(17px,1.7vw,21px);font-weight:700;letter-spacing:.03em;color:rgb(242,226,206);text-shadow:0 1px 10px rgba(0,0,0,.55)}
+  .hero-role{font-size:clamp(12px,1.2vw,13.5px);color:rgba(240,236,230,.78);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+  .hero-one-liner{margin:2px 0 0;font-size:clamp(12.5px,1.25vw,14px);line-height:1.7;color:rgba(240,236,230,.86);text-shadow:0 1px 12px rgba(0,0,0,.5)}
+  /* v22：强匹配定义句（结果区常显） */
+  .strong-definition{margin-top:8px;font-size:11.5px;line-height:1.7;color:rgba(216,181,150,.8);max-width:720px}
+  /* v22：三值分组容器 */
+  .verdict-group{margin-top:14px;min-width:0}
+  .verdict-group:first-child{margin-top:12px}
+  .group-title{margin:0;font-size:14px;font-weight:700;color:#f8f4f0;letter-spacing:.01em}
+  .group-title-collapsible{cursor:pointer;list-style:none;user-select:none;outline:none}
+  .group-title-collapsible::-webkit-details-marker{display:none}
+  .group-title-collapsible::before{content:"▸ ";color:rgba(216,181,150,.8)}
+  .group-na[open] > .group-title-collapsible::before{content:"▾ "}
+  .group-title-collapsible:hover{color:rgba(255,255,255,.92)}
+  .group-hint{margin:5px 0 0;font-size:10.5px;line-height:1.6;color:rgba(255,255,255,.45)}
+  .group-na-empty{margin-top:12px;font-size:11px;color:rgba(255,255,255,.42)}
+  .missing-line{display:block;margin-top:6px;font-size:11.5px;line-height:1.6;color:rgba(211,138,168,.85);overflow-wrap:anywhere}
+  .verdict-group .verdict-list{margin-top:10px;gap:8px}
+  /* v22：技术审计折叠区（结果网格下方，默认关闭） */
+  .audit-details{margin-top:16px;border:1px solid rgba(216,181,150,.22);border-radius:16px;background:rgba(0,0,0,.3);padding:0;min-width:0}
+  .audit-details > .audit-summary{cursor:pointer;list-style:none;user-select:none;outline:none;padding:13px 16px;font-size:12px;line-height:1.6;color:rgba(244,240,233,.75);border-radius:16px}
+  .audit-details > .audit-summary::-webkit-details-marker{display:none}
+  .audit-details > .audit-summary::before{content:"▸ ";color:rgba(216,181,150,.85)}
+  .audit-details[open] > .audit-summary::before{content:"▾ "}
+  .audit-details > .audit-summary:hover{color:rgba(255,255,255,.92);background:rgba(255,255,255,.03)}
+  .audit-details[open] > .audit-summary{border-bottom:1px solid rgba(255,255,255,.08);border-radius:16px 16px 0 0}
+  .audit-status{margin:12px 16px 0;font-size:11.5px;line-height:1.7;color:rgba(255,255,255,.55);overflow-wrap:anywhere}
+  .audit-badge{margin:12px 16px 0;animation:none}
+  .audit-details .official-evidence{margin:12px 16px 14px}
   .result-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:16px;align-items:start;margin-top:16px}
   .result-primary{min-width:0}
   .verdict-module{border:1px solid rgba(255,255,255,.09);background:rgba(0,0,0,.18);border-radius:18px;padding:14px 16px 16px}
@@ -1106,21 +1145,15 @@
           <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c1-6 6-9 12-8 3 .5 5 2 6 4"/><path d="M31 23c-1 6-6 9-12 8-3-.5-5-2-6-4"/><path d="M14 20h12"/></g><path d="M25 8l5 5-7 1zM15 32l-5-5 7-1z" fill="#000"/></svg>
         </a>
         <nav class="nav" aria-label="主导航">
-          <a href="#" class="active" data-nav="home">政策核对</a>
-          <a href="#" data-action="corpus">原文库</a>
-          <a href="#" data-nav="match">判定演示</a>
+          <a href="#" class="active" data-nav="home">开始核对</a>
+          <a href="#" data-action="corpus">政策原文</a>
+          <a href="#" data-nav="match">看示例</a>
           <a href="#" data-action="tech">技术说明</a>
         </nav>
-        <a class="local-pill" href="#" data-action="tech" aria-label="本地运行说明"><span class="dot" aria-hidden="true"></span>本地运行</a>
+        <a class="local-pill" href="#" data-action="tech" aria-label="查看技术说明"><span class="dot" aria-hidden="true"></span>查看技术说明</a>
       </div>
 
       <div class="hero-center">
-        <div class="trust-pill" id="official-badge">
-          <span class="pill-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="official-badge-text">openJiuwen 官方 Workflow+Runner · 4 角色 · 独立 Session</span>
-          <span class="runtime-pill" id="runtime-pill">运行时读取中</span>
-        </div>
-
         <h1 class="sr-only">惠策通 — 让每条政策 有据可查</h1>
 
         <div class="title-space" id="title-space" aria-hidden="true">
@@ -1130,14 +1163,18 @@
         </div>
         <p class="slogan-line" aria-hidden="true"><span>让每条政策</span><span class="slogan-dot" aria-hidden="true"></span><span>有据可查</span></p>
 
-        <p class="hero-sub">官方 openJiuwen Workflow+Runner 编排 4 个业务组件；规则内核对照 153 条 gov.cn 公开原文给出五条可审计判定。本地运行，不上传。</p>
+        <div class="hero-positioning" aria-label="产品定位">
+          <span class="hero-brand">惠策通 · 政策兑现智能体</span>
+          <span class="hero-role">小微企业政策核对助手（当前版本）</span>
+          <p class="hero-one-liner">一句话说清企业情况，先看 5 条政策哪些按原文条件强匹配、还差什么、依据哪句。</p>
+        </div>
 
         <div class="input-panel">
-          <textarea id="brief" rows="2" spellcheck="false" aria-label="请用一句话描述企业情况">我们是一家常州的精密机械厂，86 人，资产 3120 万，年销售额 96 万，应纳税所得额 268 万，增值税是小规模纳税人，去年研发费用 142 万且未形成无形资产，已经认定为科技型中小企业。</textarea>
+          <textarea id="brief" rows="2" spellcheck="false" aria-label="请用一句话描述企业情况">常州阿尔法精密机械有限公司（演示样例），86 人，资产 3120 万，年销售额 96 万，应纳税所得额 268 万，增值税是小规模纳税人，去年研发费用 142 万且未形成无形资产，已经认定为科技型中小企业。</textarea>
           <div class="input-actions">
             <div class="preset-group">
-              <button class="preset" id="preset-sample" type="button">填入示例</button>
-              <button class="preset" id="preset-food" type="button">味远餐饮</button>
+              <button class="preset" id="preset-sample" type="button">填入样例 A：常州阿尔法（86人）</button>
+              <button class="preset" id="preset-food" type="button">填入样例 C：杭州味远餐饮</button>
             </div>
             <button class="go-btn" id="go" type="button"><span id="go-text">开始核对</span></button>
           </div>
@@ -1152,14 +1189,14 @@
             </div>
           </details>
           <div class="parse-summary" id="parse-summary">已识别：继续填写企业情况，字段会从原句中解析。</div>
-          <p class="scope-line">给小微企业主 / 财务 / 园区服务：输入一句企业情况，先看能享哪条政策、差什么、依据原文哪句。仅覆盖 9 份 gov.cn 原文 · 5 条政策；不代申报，不构成法律意见。</p>
+          <p class="scope-line">给小微企业主 / 财务 / 园区服务人员：只基于 9 份 gov.cn 原文 / 5 条政策；库外直接拒答；三值为原文条件初步核对，不代表资格认定、审批结果、必然能领或资金到账；不代申报、不碰资金账户、不汇总金额、不构成法律/税务意见。</p>
         </div>
       </div>
 
       <div class="data-bar data-strip" aria-label="产品真实数据">
         <span class="ds-item"><b class="stat-num" id="stat-docs" data-pad="1">0</b><span class="ds-label">份 gov.cn 原文</span></span>
         <span class="ds-sep" aria-hidden="true"></span>
-        <span class="ds-item"><b class="stat-num" id="stat-lines">0</b><span class="ds-label">条政策条款</span></span>
+        <span class="ds-item"><b class="stat-num" id="stat-lines">0</b><span class="ds-label">条原文映射</span></span>
         <span class="ds-sep" aria-hidden="true"></span>
         <span class="ds-item"><b class="stat-num" id="stat-verdicts" data-pad="1">0</b><span class="ds-label">条判定输出</span></span>
         <span class="ds-sep" aria-hidden="true"></span>
@@ -1173,9 +1210,10 @@
         <div class="result-top result-overview">
           <div class="overview-main">
             <span class="eyebrow">LIVE VERDICT / 本次核对</span>
-            <h2 class="result-title">本次核对完成 · 五条判定</h2>
+            <h2 class="result-title">本次核对结论</h2>
             <div class="result-summary" id="result-summary">正在读取示例判定。所有等级、理由、金额口径与证据锚点均来自本地接口响应。</div>
-            <p class="scope-line result-scope">仅覆盖 9 份原文 / 5 条政策 · 不代申报 · 不构成法律意见</p>
+            <p class="strong-definition" id="strong-definition">“强匹配”指填报信息与原文全部硬性条件初步相符，不代表资格认定、审批结果、必然能领或资金到账。</p>
+            <p class="scope-line result-scope">仅基于 9 份 gov.cn 原文 / 5 条政策 · 库外直接拒答 · 不代申报 · 不汇总金额 · 不构成法律/税务意见</p>
           </div>
           <div class="overview-side">
             <div class="count-strip" aria-label="强匹配、需确认、不适用数量">
@@ -1184,25 +1222,10 @@
               <div class="count-item count-na"><b id="count-na">··</b><span>不适用</span></div>
             </div>
             <div class="result-actions">
-              <button class="white-pill" id="make-dossier" type="button">生成申报卷宗</button>
-              <button class="outline-pill" type="button" data-action="tech">技术记录</button>
+              <button class="white-pill" id="make-dossier" type="button">查看申报依据与材料草稿</button>
+              <button class="outline-pill" type="button" data-action="tech">技术记录与说明</button>
+              <button class="outline-pill" id="download-report" type="button">下载核对报告</button>
             </div>
-          </div>
-        </div>
-
-        <div class="official-evidence" id="official-evidence" aria-label="官方智能体运行证据">
-          <div class="oe-main">
-            <div class="oe-head">
-              <div class="oe-title-wrap">
-                <span class="oe-status-dot" id="official-dot" aria-hidden="true"></span>
-                <span class="oe-title" id="official-title">等待官方智能体运行证据</span>
-                <span class="oe-sub">openJiuwen Workflow+Runner</span>
-              </div>
-              <button class="oe-toggle" id="trace-toggle" type="button" aria-expanded="false" aria-controls="trace-drawer">查看运行轨迹 →</button>
-            </div>
-            <div class="oe-chain" id="official-chain" aria-label="Workflow 业务角色链路"></div>
-            <div class="official-runtime" id="official-runtime">官方运行证据：等待判定接口返回</div>
-            <div class="runtime-mini" id="result-runtime">runtime：读取中</div>
           </div>
         </div>
 
@@ -1211,8 +1234,8 @@
             <div class="verdict-module">
               <div class="module-head">
                 <div>
-                  <span class="module-title">五条判定</span>
-                  <span class="module-sub">逐条查看政策名、等级、金额与原文锚点</span>
+                  <span class="module-title">逐条判定（按原文条件初步核对）</span>
+                  <span class="module-sub">政策名、等级、金额与原文锚点逐条可查</span>
                 </div>
                 <span class="module-count" id="verdict-count">5 条判定</span>
               </div>
@@ -1226,7 +1249,7 @@
             <div class="guide-card" id="guide-card">
               <div class="guide-card-head">
                 <div>
-                  <span class="guide-card-title">助手工作台</span>
+                  <span class="guide-card-title">补信息 / 追问</span>
                   <span class="guide-card-sub">识别 / 追问 / 建议</span>
                 </div>
                 <span class="guide-state" id="guide-state">IDLE</span>
@@ -1269,12 +1292,37 @@
             </div>
           </aside>
         </div>
+
+        <details id="audit-details" class="audit-details">
+          <summary class="audit-summary">本次如何得出（技术审计）｜openJiuwen Workflow+Runner · 4 个业务组件 · 可展开</summary>
+          <p class="audit-status">4 个业务组件对应：建档 / 巡库（本地目录）/ 匹配 / 备料 = 可运行；本地模块：本地提醒文本 / 三层记忆；未实现（路线图）：真实政务源抓取 / IM 与账号推送 / 定时任务 / 真实复盘。</p>
+          <div class="trust-pill audit-badge" id="official-badge">
+            <span class="pill-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="official-badge-text">本地 openJiuwen 编排证据（开源框架）</span>
+            <span class="runtime-pill" id="runtime-pill">运行时读取中</span>
+          </div>
+          <div class="official-evidence" id="official-evidence" aria-label="本地 openJiuwen 编排运行证据">
+            <div class="oe-main">
+              <div class="oe-head">
+                <div class="oe-title-wrap">
+                  <span class="oe-status-dot" id="official-dot" aria-hidden="true"></span>
+                  <span class="oe-title" id="official-title">等待本地编排运行证据</span>
+                  <span class="oe-sub">openJiuwen Workflow+Runner</span>
+                </div>
+                <button class="oe-toggle" id="trace-toggle" type="button" aria-expanded="false" aria-controls="trace-drawer">查看运行轨迹 →</button>
+              </div>
+              <div class="oe-chain" id="official-chain" aria-label="Workflow 业务角色链路"></div>
+              <div class="official-runtime" id="official-runtime">运行证据：等待判定接口返回</div>
+              <div class="runtime-mini" id="result-runtime">runtime：读取中</div>
+            </div>
+          </div>
+        </details>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">政策原文来自 gov.cn 公开文件 · 不替代主管部门意见 · 本地运行 · 不上传</footer>
+  <footer class="site-footer">默认离线不调用模型 · 可选润色默认关闭 · 政策原文来自 gov.cn · 不代申报、不构成法律/税务意见</footer>
 </div>
 
 <div class="scrim" id="scrim" aria-hidden="true"></div>
@@ -1298,14 +1346,14 @@
   </div>
 </aside>
 
-<aside class="drawer" id="trace-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="官方 Workflow 运行轨迹">
+<aside class="drawer" id="trace-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="openJiuwen Workflow 运行轨迹">
   <div class="drawer-head">
-    <h2>官方 Workflow 运行轨迹</h2>
+    <h2>openJiuwen Workflow 运行轨迹（技术审计）</h2>
     <button class="close-btn" type="button" data-close aria-label="关闭">×</button>
   </div>
   <div class="drawer-body">
     <div class="runtime-mini" id="trace-runtime">runtime：读取中</div>
-    <div class="oe-trace" id="workflow-trace"><div class="empty-state">等待判定接口返回官方 Workflow trace。</div></div>
+    <div class="oe-trace" id="workflow-trace"><div class="empty-state">等待判定接口返回 openJiuwen Workflow trace。</div></div>
   </div>
 </aside>
 
@@ -1378,18 +1426,18 @@
   </div>
 </aside>
 
-<div class="dossier-overlay" id="dossier-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="申报卷宗">
+<div class="dossier-overlay" id="dossier-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="申报依据与材料草稿">
   <div class="dossier-wrap">
     <div class="dossier-head">
       <div>
         <span class="eyebrow">DOSSIER / 申报材料草稿</span>
-        <h2>申报卷宗</h2>
+        <h2>申报依据与材料草稿（非官方申报表）</h2>
         <p>仅列本次接口返回的 material.sections 与 material.todo；不包含任何汇总金额，也不替代主管部门意见。</p>
       </div>
       <button class="close-btn" type="button" data-close aria-label="关闭">×</button>
     </div>
     <div id="dossier-body"></div>
-    <div class="dossier-footer">政策原文来自 gov.cn 公开文件 · 不替代主管部门意见 · 本地运行 · 不上传</div>
+    <div class="dossier-footer">默认离线不调用模型 · 可选润色默认关闭 · 政策原文来自 gov.cn · 不代申报、不构成法律/税务意见</div>
   </div>
 </div>
 
@@ -1399,8 +1447,8 @@
 (function(){
   'use strict';
 
-  var SAMPLE_BRIEF = '我们是一家常州的精密机械厂，86 人，资产 3120 万，年销售额 96 万，应纳税所得额 268 万，增值税是小规模纳税人，去年研发费用 142 万且未形成无形资产，已经认定为科技型中小企业。';
-  var FOOD_BRIEF = '我们是一家杭州味远餐饮管理有限公司，餐饮业，从业人数 420 人，资产总额 4680 万，年销售额 3600 万，应纳税所得额 680 万，增值税一般纳税人，研发费用 0 万，不是科技型中小企业。';
+  var SAMPLE_BRIEF = '常州阿尔法精密机械有限公司（演示样例），86 人，资产 3120 万，年销售额 96 万，应纳税所得额 268 万，增值税是小规模纳税人，去年研发费用 142 万且未形成无形资产，已经认定为科技型中小企业。';
+  var FOOD_BRIEF = '杭州味远餐饮管理有限公司（演示样例），餐饮业，从业人数 420 人，资产总额 4680 万，年销售额 3600 万，应纳税所得额 680 万，增值税一般纳税人，研发费用 0 万，不是科技型中小企业。';
 
   var reduceMotion = false;
   if(reduceMotion) document.documentElement.classList.add('reduce-motion');
@@ -1441,6 +1489,7 @@
   };
 
   var lastMatch = null;
+  var lastSubmittedBrief = '';
   var runtimeInfo = null;
   var currentProfile = parseBrief(SAMPLE_BRIEF);
   var lastGuide = null;
@@ -1525,9 +1574,9 @@
   function officialRuntimeText(data){
     var d = data || lastMatch;
     var rt = d && d.runtime ? String(d.runtime) : '';
-    if(!rt) return '官方运行证据：等待判定接口返回';
+    if(!rt) return '运行证据：等待判定接口返回';
     if(rt.indexOf('openjiuwen') < 0){
-      return '官方运行证据：离线回退（' + rt + '；未加载 openjiuwen SDK）';
+      return '运行证据：离线回退（' + rt + '；未加载 openjiuwen SDK）';
     }
     var trace = Array.isArray(d && d.trace) ? d.trace : [];
     var seen = {};
@@ -1536,7 +1585,7 @@
       .filter(function(n){ return seen[n]; }).length;
     var sdk = (runtimeInfo && runtimeInfo.sdk_version) ? (' ' + runtimeInfo.sdk_version) : '';
     var parts = ['openjiuwen' + sdk + ' Workflow+Runner', 'runtime=' + rt];
-    parts.push((roles || 4) + ' 个角色');
+    parts.push((roles || 4) + ' 个业务组件');
     parts.push('轨迹 ' + trace.length + ' 行');
     var off = d && d.memory && d.memory.official;
     if(off && off.available){
@@ -1545,7 +1594,7 @@
     }
     parts.push('独立 Session');
     if(d.elapsed_ms != null) parts.push(d.elapsed_ms + ' ms');
-    return '官方运行证据：' + parts.join(' · ');
+    return '运行证据：' + parts.join(' · ');
   }
   function renderWorkflowTrace(data){
     var box = $('#workflow-trace');
@@ -1553,7 +1602,7 @@
     var d = data || lastMatch;
     var trace = Array.isArray(d && d.trace) ? d.trace : [];
     if(!trace.length){
-      box.innerHTML = '<div class="empty-state">等待判定接口返回官方 Workflow trace。</div>';
+      box.innerHTML = '<div class="empty-state">等待判定接口返回 openJiuwen Workflow trace。</div>';
       return;
     }
     var order = ['PolicyWatcher','PolicyParser','PolicyMatcher','MaterialComposer','ExperienceMemory','Orchestrator'];
@@ -1572,7 +1621,7 @@
     html += '<div class="trace-groups">' + keys.map(function(k){
       var items = groups[k];
       var last = items[items.length - 1] || {};
-      var detail = (last.action ? last.action : '执行') + (last.detail ? ('：' + String(last.detail).slice(0, 90)) : '');
+      var detail = (last.action ? last.action : '执行') + (last.detail ? ('：' + String(last.detail).slice(0, 90)) : ''); detail = String(detail).split('官方记忆回写').join('openJiuwen 记忆回写').split('官方运行时端到端').join('openJiuwen 运行时端到端').split('官方 openJiuwen Workflow').join('openJiuwen Workflow');
       return '<div class="trace-group"><div class="trace-group-head"><b>' + esc(k) + '</b><span>' + items.length + ' 条 trace' + (last.ms != null ? (' · ' + esc(String(last.ms)) + ' ms') : '') + '</span></div><div class="trace-group-detail">' + esc(detail) + '</div></div>';
     }).join('') + '</div>';
     html += '<div class="trace-meta">数据源：/api/match 真实返回的 trace（' + trace.length + ' 行），非静态写死；完整原始 trace 可在技术抽屉核对。</div>';
@@ -1613,7 +1662,7 @@
       ev.classList.toggle('is-waiting', !rt);
     }
     var title = $('#official-title');
-    if(title) title.textContent = ok ? '官方智能体已运行' : (rt ? '离线回退运行' : '等待官方智能体运行证据');
+    if(title) title.textContent = ok ? '本地 openJiuwen 编排已运行' : (rt ? '离线回退运行' : '等待本地编排运行证据');
     renderOfficialChain(d);
     var node = $('#official-runtime');
     if(node) node.textContent = officialRuntimeText(d);
@@ -1697,6 +1746,194 @@
     };
   }
 
+  /* ---------- 核对报告下载（纯本地生成，不请求后端新接口） ---------- */
+  function reportStamp(d){
+    d = d || new Date();
+    return String(d.getFullYear()) + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') +
+      '-' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0');
+  }
+  function reportName(name){
+    var s = textVal(name).replace(/[\\ /:*?"<>|]/g,'_').replace(/\s+/g,'_').trim();
+    if(s.length > 30) s = s.slice(0,30);
+    return '惠策通核对报告-' + (s || '当前企业') + '-' + reportStamp() + '.html';
+  }
+  function reportProfileCell(p,k,label){
+    var v = p ? p[k] : null;
+    if(v === true) return '<tr><th>' + esc(label) + '</th><td>已认定 / 是</td></tr>';
+    if(v === false) return '<tr><th>' + esc(label) + '</th><td>未认定 / 否</td></tr>';
+    if(v == null || v === '') return '';
+    return '<tr><th>' + esc(label) + '</th><td>' + esc(textVal(v)) + '</td></tr>';
+  }
+  function buildReviewReport(){
+    if(!lastMatch || !Array.isArray(lastMatch.verdicts)) return '';
+    var d = lastMatch;
+    var verdicts = d.verdicts;
+    var strong = verdicts.filter(function(v){ return v.level === '强匹配'; }).length;
+    var checkN = verdicts.filter(function(v){ return v.level === '需确认'; }).length;
+    var na = verdicts.filter(function(v){ return v.level === '不适用'; }).length;
+    var profile = d.profile || currentProfile || {};
+    var now = new Date();
+    var nowText = now.getFullYear() + '-' + pad2(now.getMonth()+1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    var inputText = '';
+    try{ inputText = String(lastSubmittedBrief || '').trim(); }catch(e){ inputText = ''; }
+    if(!inputText){
+      var parts = [];
+      if(profile.name) parts.push(profile.name);
+      var ps = profileSummary(profile);
+      if(ps) parts.push(ps);
+      inputText = parts.join(' · ');
+    }
+    var traceLen = Array.isArray(d.trace) ? d.trace.length : null;
+    var rt = d.runtime ? String(d.runtime) : '';
+    var auditBits = [];
+    if(rt) auditBits.push('runtime：' + rt);
+    if(traceLen != null) auditBits.push('trace：' + traceLen + ' 步');
+    if(runtimeInfo && runtimeInfo.sdk_version) auditBits.push('SDK ' + runtimeInfo.sdk_version);
+    var html = '';
+    html += '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n';
+    html += '<meta name="viewport" content="width=device-width, initial-scale=1">\n';
+    html += '<title>惠策通 · 政策核对报告</title>\n';
+    html += '<style>\n';
+    html += '*{box-sizing:border-box}\n';
+    html += 'body{margin:0;background:#f5f4f0;color:#17151a;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.75}\n';
+    html += '.page{max-width:820px;margin:0 auto;padding:30px 22px 46px}\n';
+    html += 'h1{font-size:23px;margin:0 0 4px}\n';
+    html += '.sub{color:#5a555e;font-size:12px;margin:0 0 6px}\n';
+    html += '.gen{color:#7a747f;font-size:12px;margin:0 0 12px}\n';
+    html += '.print-tip{border:1px dashed #b6aea2;background:#fffdf7;border-radius:10px;padding:8px 12px;font-size:12px;color:#57514a;margin:0 0 18px}\n';
+    html += '.sec{background:#fff;border:1px solid #ddd8ce;border-radius:14px;padding:16px 18px;margin:14px 0;break-inside:avoid}\n';
+    html += '.sec h2{font-size:15px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #ece7dd}\n';
+    html += '.meta-row{margin:4px 0;overflow-wrap:anywhere}\n';
+    html += '.meta-k{display:inline-block;min-width:76px;color:#6d665f;font-size:12.5px}\n';
+    html += '.quote-box{background:#faf8f3;border-left:3px solid #c9bfa9;padding:8px 12px;border-radius:0 8px 8px 0;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;max-height:260px;overflow:auto}\n';
+    html += '.count-line{font-weight:650;margin:2px 0 8px}\n';
+    html += '.def{color:#57514a;font-size:12.5px}\n';
+    html += '.vcard{border:1px solid #ddd8ce;border-radius:12px;padding:12px 14px;margin:12px 0;background:#fffdf9;break-inside:avoid}\n';
+    html += '.vhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px;flex-wrap:wrap}\n';
+    html += '.vname{font-weight:700;font-size:14.5px}\n';
+    html += '.lv{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;border:1px solid;white-space:nowrap}\n';
+    html += '.lv-strong{color:#1c6b3c;border-color:#9fd0b1;background:#eef8f1}\n';
+    html += '.lv-check{color:#8a5a12;border-color:#e0c48f;background:#fdf6e7}\n';
+    html += '.lv-na{color:#5c565e;border-color:#c8c2cc;background:#f3f1f4}\n';
+    html += '.row-line{margin:5px 0;overflow-wrap:anywhere}\n';
+    html += '.row-k{color:#6d665f;font-size:12.5px}\n';
+    html += '.ev{border-top:1px dashed #e4ded2;margin-top:10px;padding-top:8px}\n';
+    html += '.ev-meta{font-size:12px;color:#6d665f;overflow-wrap:anywhere}\n';
+    html += '.ev-url{font-size:12px;overflow-wrap:anywhere;color:#3d6a8f}\n';
+    html += 'table.pf{width:100%;border-collapse:collapse;margin-top:4px}\n';
+    html += 'table.pf th,table.pf td{border:1px solid #e5e0d5;padding:6px 10px;text-align:left;font-size:13px;vertical-align:top}\n';
+    html += 'table.pf th{width:34%;color:#57514a;font-weight:600;background:#faf8f3}\n';
+    html += '.sec-item{border:1px solid #e5e0d5;border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff}\n';
+    html += '.sec-item h3{font-size:13.5px;margin:0 0 6px}\n';
+    html += '.todo-item{margin:8px 0;overflow-wrap:anywhere}\n';
+    html += '.scope-line{color:#57514a;font-size:12.5px;overflow-wrap:anywhere}\n';
+    html += '.audit-line{font-size:12.5px;color:#57514a;margin:4px 0;overflow-wrap:anywhere}\n';
+    html += 'footer{margin-top:20px;color:#8a848c;font-size:11.5px;text-align:center}\n';
+    html += '@media print{\n';
+    html += '  body{background:#fff;font-size:12px}\n';
+    html += '  .page{max-width:none;margin:0;padding:0 6mm}\n';
+    html += '  .sec{border-color:#bbb;padding:10px 12px;margin:10px 0;box-shadow:none}\n';
+    html += '  .vcard{box-shadow:none;margin:10px 0}\n';
+    html += '  .print-tip{display:none}\n';
+    html += '  .quote-box{max-height:none;overflow:visible}\n';
+    html += '  a{color:#17151a;text-decoration:none}\n';
+    html += '}\n';
+    html += '</style>\n</head>\n<body>\n<div class="page">\n';
+    html += '<h1>惠策通 · 政策核对报告</h1>\n';
+    html += '<p class="sub">本地核对记录（非官方申报表，不构成资格认定、审批结果或法律/税务意见）</p>\n';
+    html += '<p class="gen">生成时间（浏览器本地）：' + esc(nowText) + '</p>\n';
+    html += '<p class="print-tip">按 Ctrl/Cmd+P 可另存为 PDF</p>\n';
+    html += '<div class="sec"><h2>本次输入</h2><div class="quote-box">' + esc(inputText) + '</div></div>\n';
+    html += '<div class="sec"><h2>企业画像摘要（仅列已知字段）</h2><table class="pf"><tbody>' +
+      reportProfileCell(profile,'name','企业名称') +
+      reportProfileCell(profile,'industry','行业') +
+      reportProfileCell(profile,'employees','从业人数') +
+      reportProfileCell(profile,'assets_wan','资产总额（万元）') +
+      reportProfileCell(profile,'annual_sales_wan','年销售额（万元）') +
+      reportProfileCell(profile,'taxable_income_wan','应纳税所得额（万元）') +
+      reportProfileCell(profile,'rd_expense_wan','研发费用（万元）') +
+      reportProfileCell(profile,'vat_taxpayer','增值税纳税人类型') +
+      reportProfileCell(profile,'is_tech_sme','科技型中小企业认定') +
+      reportProfileCell(profile,'ip_formed','研发成果是否形成无形资产') +
+      reportProfileCell(profile,'innovative_sme_certified','创新型中小企业认定状态') +
+      '</tbody></table></div>\n';
+    html += '<div class="sec"><h2>摘要</h2><p class="count-line">本次按原文条件初步核对：' + strong + ' 条强匹配、' + checkN + ' 条需确认、' + na + ' 条不适用</p><p class="def">“强匹配”指填报信息与原文全部硬性条件初步相符，不代表资格认定、审批结果、必然能领或资金到账。</p></div>\n';
+    html += '<div class="sec"><h2>逐条判定（共 ' + verdicts.length + ' 条，按返回顺序）</h2>';
+    verdicts.forEach(function(v,i){
+      var lv = v.level === '强匹配' ? 'strong' : (v.level === '需确认' ? 'check' : 'na');
+      var lvText = v.level || '未触发';
+      var missing = Array.isArray(v.missing) ? v.missing : [];
+      html += '<div class="vcard"><div class="vhead"><span class="vname">' + esc(v.policy_name || v.policy_key || ('政策 ' + (i+1))) + '</span><span class="lv lv-' + lv + '">' + esc(lvText) + '</span></div>';
+      html += '<div class="row-line"><span class="row-k">判定理由：</span>' + esc(v.reason || '接口未返回理由。') + '</div>';
+      if(v.amount_wan != null){
+        html += '<div class="row-line"><span class="row-k">金额口径：</span>' + esc(v.amount_label ? textVal(v.amount_label) : '金额口径') + '：' + esc(fmtNum(v.amount_wan)) + ' 万元（单条原文口径，不汇总，不代表到账）</div>';
+      } else {
+        html += '<div class="row-line"><span class="row-k">金额口径：</span>本条未给出金额口径</div>';
+      }
+      html += '<div class="row-line"><span class="row-k">缺失字段：</span>' + (missing.length ? esc(missing.map(function(m){ return fieldLabel(m); }).join('、')) : '无（本条无需补充字段）') + '</div>';
+      var evidence = Array.isArray(v.evidence) ? v.evidence : [];
+      if(evidence.length){
+        html += '<div class="row-k">原文证据（' + evidence.length + ' 条）：</div>';
+        evidence.forEach(function(ev){
+          html += '<div class="ev"><div class="ev-meta">锚点：' + esc(ev.anchor || '未返回锚点') + ' · 行号：L' + esc(ev.line_no == null ? '—' : ev.line_no) + '</div>';
+          html += '<div class="quote-box">' + esc(ev.text || '接口未返回原文片段。') + '</div>';
+          var u = safeUrl(ev.url);
+          if(u) html += '<div class="ev-url">gov.cn 原文：' + esc(u) + '</div>';
+          html += '</div>';
+        });
+      } else {
+        html += '<div class="row-line">本条接口未返回证据条目。</div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>\n';
+    var material = d.material || {};
+    var sections = Array.isArray(material.sections) ? material.sections : [];
+    var todo = Array.isArray(material.todo) ? material.todo : [];
+    html += '<div class="sec"><h2>材料草稿</h2>';
+    if(sections.length){
+      sections.forEach(function(sec){
+        var cites = Array.isArray(sec.citations) ? sec.citations : [];
+        html += '<div class="sec-item"><h3>' + esc(sec.title || '材料条目') + '</h3>';
+        html += '<div class="row-line"><span class="row-k">依据：</span>' + esc(sec.basis || '接口未返回依据说明。') + '</div>';
+        cites.forEach(function(c){
+          html += '<div class="row-line">引句：“' + esc(c.quote || '') + '”（锚点：' + esc(c.anchor || '') + ' · L' + esc(c.line_no == null ? '—' : c.line_no) + '）</div>';
+          var cu = safeUrl(c.url);
+          if(cu) html += '<div class="ev-url">gov.cn 原文：' + esc(cu) + '</div>';
+        });
+        html += '</div>';
+      });
+    } else {
+      html += '<p class="def">本次无可进入材料草稿的强匹配事项</p>';
+    }
+    if(todo.length){
+      todo.forEach(function(t){
+        var needs = Array.isArray(t.need) ? t.need : [];
+        html += '<div class="todo-item"><strong>' + esc(t.policy || '待补政策') + '</strong>：' + esc(t.why || '') + (needs.length ? ('<br>需要：' + esc(needs.map(function(n){ return fieldLabel(n); }).join('、'))) : '') + '</div>';
+      });
+    }
+    html += '</div>\n';
+    html += '<div class="sec"><h2>边界声明</h2><p class="scope-line">仅基于 9 份 gov.cn 原文 / 5 条政策 · 库外直接拒答 · 不代申报 · 不碰资金账户 · 不汇总金额 · 不构成法律/税务意见</p></div>\n';
+    html += '<div class="sec"><h2>技术审计摘要</h2><p class="audit-line">' + (auditBits.length ? esc(auditBits.join(' · ')) : 'runtime：接口未返回') + '</p><p class="audit-line">本报告在本地浏览器生成，判定数据来自本地 /api/match 响应；报告不是官方文件。</p></div>\n';
+    html += '<footer>惠策通 · 本地核对记录 · 生成于 ' + esc(nowText) + '</footer>\n';
+    html += '</div>\n</body>\n</html>';
+    return html;
+  }
+  function downloadReviewReport(){
+    if(!lastMatch || !Array.isArray(lastMatch.verdicts)){ showToast('请先完成一次核对。'); return; }
+    var html = buildReviewReport();
+    if(!html){ showToast('请先完成一次核对。'); return; }
+    var blob = new Blob([html],{type:'text/html;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = reportName((lastMatch.profile && lastMatch.profile.name) || (currentProfile && currentProfile.name) || '当前企业');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); },10000);
+    showToast('核对报告已在本地生成并开始下载。');
+  }
   function profileSummary(p){
     p = p || {};
     var parts = [];
@@ -1764,6 +2001,7 @@
   function runMatch(options){
     options = options || {};
     var seq = ++matchSeq;
+    var submittedBrief = options.briefText != null ? String(options.briefText) : (el.brief ? String(el.brief.value || '') : '');
     var profile = options.profile || parseBrief(el.brief.value);
     currentProfile = Object.assign({},currentProfile,profile);
     setLoading(true);
@@ -1772,6 +2010,7 @@
       if(data && data.profile && typeof data.profile === 'object') currentProfile = Object.assign({},profile,data.profile);
       else currentProfile = profile;
       lastMatch = data;
+      lastSubmittedBrief = submittedBrief;
       if(data.watch && Array.isArray(data.watch.docs) && !corpusCache){
         corpusCache = {docs:data.watch.docs,total_lines:data.watch.total_lines};
       }
@@ -2136,13 +2375,34 @@
     return 'na';
   }
   function levelText(level){
-    if(level === '不适用') return '不适用 / 未触发 / 休眠';
+    if(level === '不适用') return '不适用';
     return level || '未触发';
   }
   function amountLine(v){
     if(v.amount_wan == null) return '';
     var label = v.amount_label ? textVal(v.amount_label) : '金额口径';
     return '<span class="amount-line">' + esc(label) + '：<b>' + esc(fmtNum(v.amount_wan)) + ' 万元</b></span>';
+  }
+
+  function verdictRowHtml(v,i){
+    var cls = levelClass(v.level);
+    var missing = Array.isArray(v.missing) ? v.missing : [];
+    var missingLine = (v.level === '需确认' && missing.length)
+      ? '<span class="missing-line">需补：' + esc(missing.map(function(m){ return fieldLabel(m); }).join('、')) + '</span>'
+      : '';
+    return '<button class="verdict-row row-in" type="button" data-index="' + i + '" style="--i:' + i + '" aria-label="查看' + esc(v.policy_name || ('第' + (i+1) + '条')) + '的原文证据">' +
+      '<span class="verdict-dot ' + cls + '"></span>' +
+      '<span class="verdict-main">' +
+        '<span class="policy-name">' + esc(v.policy_name || v.policy_key || ('政策 ' + (i+1))) + '</span>' +
+        '<span class="reason">' + esc(v.reason || '接口未返回理由。') + '</span>' +
+        missingLine +
+        amountLine(v) +
+      '</span>' +
+      '<span class="verdict-side">' +
+        '<span class="level-badge ' + cls + '">' + esc(levelText(v.level)) + '</span>' +
+        '<span class="anchor-hint">原文锚点 →</span>' +
+      '</span>' +
+    '</button>';
   }
 
   function renderMatch(data,profile){
@@ -2156,7 +2416,8 @@
 
     var p = data.profile || profile || {};
     var sum = profileSummary(p);
-    el.resultSummary.textContent = (p.name || '示例企业') + (sum ? (' · ' + sum) : '') + '。点击任一条查看原文锚点。';
+    el.resultSummary.textContent = (p.name || '示例企业') + (sum ? (' · ' + sum) : '') +
+      '。本次按原文条件初步核对：' + strong + ' 条强匹配、' + check + ' 条需确认、' + na + ' 条不适用。';
     var vc = $('#verdict-count');
     if(vc) vc.textContent = verdicts.length + ' 条判定';
     renderOfficialRuntime(data);
@@ -2165,21 +2426,36 @@
       el.verdictList.innerHTML = '<div class="empty-state">接口未返回判定条目。</div>';
       return;
     }
-    el.verdictList.innerHTML = verdicts.map(function(v,i){
-      var cls = levelClass(v.level);
-      return '<button class="verdict-row row-in" type="button" data-index="' + i + '" style="--i:' + i + '" aria-label="查看' + esc(v.policy_name || ('第' + (i+1) + '条')) + '的原文证据">' +
-        '<span class="verdict-dot ' + cls + '"></span>' +
-        '<span class="verdict-main">' +
-          '<span class="policy-name">' + esc(v.policy_name || v.policy_key || ('政策 ' + (i+1))) + '</span>' +
-          '<span class="reason">' + esc(v.reason || '接口未返回理由。') + '</span>' +
-          amountLine(v) +
-        '</span>' +
-        '<span class="verdict-side">' +
-          '<span class="level-badge ' + cls + '">' + esc(levelText(v.level)) + '</span>' +
-          '<span class="anchor-hint">原文锚点 →</span>' +
-        '</span>' +
-      '</button>';
-    }).join('');
+
+    var groups = { strong: [], check: [], na: [] };
+    verdicts.forEach(function(v,i){
+      var key = v.level === '强匹配' ? 'strong' : (v.level === '需确认' ? 'check' : 'na');
+      groups[key].push({v:v,i:i});
+    });
+
+    var html = '';
+    if(groups.strong.length){
+      html += '<section class="verdict-group group-strong">' +
+        '<h3 class="group-title">强匹配（' + groups.strong.length + ' 条）</h3>' +
+        '<p class="group-hint">顺序仅表示核对状态，不是推荐或优先级。</p>' +
+        '<div class="verdict-list">' + groups.strong.map(function(g){ return verdictRowHtml(g.v,g.i); }).join('') + '</div>' +
+      '</section>';
+    }
+    if(groups.check.length){
+      html += '<section class="verdict-group group-check">' +
+        '<h3 class="group-title">需确认（补齐后重算）</h3>' +
+        '<div class="verdict-list">' + groups.check.map(function(g){ return verdictRowHtml(g.v,g.i); }).join('') + '</div>' +
+      '</section>';
+    }
+    if(groups.na.length){
+      html += '<details class="verdict-group group-na"' + (strong === 0 && check === 0 ? ' open' : '') + '>' +
+        '<summary class="group-title group-title-collapsible">不适用（展开看原因）</summary>' +
+        '<div class="verdict-list">' + groups.na.map(function(g){ return verdictRowHtml(g.v,g.i); }).join('') + '</div>' +
+      '</details>';
+    } else {
+      html += '<p class="group-na-empty">本次 0 条不适用</p>';
+    }
+    el.verdictList.innerHTML = html;
   }
 
   function openDrawer(target){
@@ -2544,6 +2820,8 @@
       b.addEventListener('click',function(e){ e.preventDefault(); openDrawer(el.techDrawer); });
     });
     $('#make-dossier').addEventListener('click',openDossier);
+    $('#download-report').addEventListener('click',downloadReviewReport);
+    window.__buildReviewReport = buildReviewReport;
 
     el.verdictList.addEventListener('click',function(e){
       var row = e.target.closest('.verdict-row');

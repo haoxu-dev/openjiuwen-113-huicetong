@@ -1,10 +1,14 @@
-# 官方运行时接入 · 可复现证据
+# 本地 openJiuwen 框架运行证据 · 可复现证据（OFFICIAL_RUNTIME_EVIDENCE）
 
-> **v21.36 更新（2026-12-22）**
+> 文件名含 OFFICIAL 是历史命名；本文件记录本地 openJiuwen 开源框架的编排证据，不代表政府官方认证或背书。
+
+> **v22 一致性修订（2026-12-22）**：`openJiuwen Workflow+Runner` 是**本地开源框架**的编排能力（技术审计用），**不是政府官方认证或官方背书**；本文件中的「官方 SDK / 官方引擎 / 官方 Workflow」等历史措辞均指该开源框架，v22 起统一理解为「本地 openJiuwen 框架」。首屏只放主名/副标题/输入/样例/边界；技术证据后置到结果页底部 `本次如何得出（技术审计）` 折叠；材料统一叫 `申报依据与材料草稿（非官方申报表）`。主名、三值术语、判定内核未变。此前平台记录为 v21.37（1/10，2026-12-22 18:34）；本包为 v22 修订提交版。
 >
-> - **UI 证据前置**：首屏常驻 `openJiuwen 官方 Workflow+Runner · 4 角色 · 独立 Session` 徽标 + 实时 `runtime=openjiuwen.Workflow`；结果区判定列表上方展示动态「官方运行证据」条（4 角色 / trace 行数 / LongTermMemory 条数 / 独立 Session / 本次耗时），可点击展开真实 Workflow 轨迹时间线（Start → PolicyWatcher → PolicyParser → PolicyMatcher → MaterialComposer → End）。「可选润色（模型辅助）」折叠进高级设置，默认关闭，首屏不出现模型开关。
-> - **引导助手也进官方 Workflow**：`/api/assistant/guide` 新增官方 `AssistantAdvisorComponent(WorkflowComponent)`，由 `openjiuwen.core.workflow.Workflow + Runner` 调度（每次请求独立 session）；默认离线不调模型，开启时复用 `model_guide` 的严格校验/降级；响应新增 `runtime="openjiuwen.Workflow"` 与只含角色/模式的 `workflow_trace`（不含端点/凭证）。SDK 不可用时兼容回退原实现；主流程 `/api/match` 判定不变。
-> - **可复现自检**：`demo/selftest_workflow_evidence.py`（16/0：runtime、4 业务角色 trace + Orchestrator/ExperienceMemory、五条判定 04/01/00、LongTermMemory 首次写入/同画像命中/异画像隔离、AssistantAdvisor 离线与模型降级、非法端点 400、SDK 缺失/Workflow 异常回退 `runtime=direct-fallback` 且 `workflow_trace=[]` 不冒充官方）；`demo/evaluation/verify_official_ui.mjs`（11/0 Playwright+Edge）。
+> **v21.36 更新（2026-12-22，历史记录；v22 已将证据后置）**
+>
+> - **UI 证据前置（v21.36 当时布局，v22 已改为折叠）**：当时的版本曾把 `openJiuwen Workflow+Runner · 4 角色 · 独立 Session` 徽标常驻首屏、运行证据条前置到结果区判定列表上方（4 角色 / trace 行数 / LongTermMemory 条数 / 独立 Session / 本次耗时），可点击展开真实 Workflow 轨迹时间线（Start → PolicyWatcher → PolicyParser → PolicyMatcher → MaterialComposer → End）。「可选润色（模型辅助）」折叠进高级设置，默认关闭，首屏不出现模型开关。**v22 修订：徽标与证据条不再前置，全部后置到结果页底部 `本次如何得出（技术审计）` 折叠，证据本身不删除。**
+> - **引导助手也进框架 Workflow**：`/api/assistant/guide` 新增 `AssistantAdvisorComponent(WorkflowComponent)`，由 `openjiuwen.core.workflow.Workflow + Runner` 调度（每次请求独立 session）；默认离线不调模型，开启时复用 `model_guide` 的严格校验/降级；响应新增 `runtime="openjiuwen.Workflow"` 与只含角色/模式的 `workflow_trace`（不含端点/凭证）。SDK 不可用时兼容回退原实现；主流程 `/api/match` 判定不变。
+> - **可复现自检**：`demo/selftest_workflow_evidence.py`（16/0：runtime、4 业务角色 trace + Orchestrator/ExperienceMemory、五条判定 04/01/00、LongTermMemory 首次写入/同画像命中/异画像隔离、AssistantAdvisor 离线与模型降级、非法端点 400、SDK 缺失/Workflow 异常回退 `runtime=direct-fallback` 且 `workflow_trace=[]` 不冒充框架执行）；`demo/evaluation/verify_official_ui.mjs`（v21.36/37 当时 11/0，历史记录；v22 已按新布局重对齐为 16/0）。
 
 
 
@@ -279,4 +283,4 @@ python selftest_memory_persist.py write && python selftest_memory_persist.py rea
 
 随包 `setup_official_runtime.py` 会把官方 SDK 装到隔离目录并自动设置 `OPENJIUWEN_SDK_PATH`；这就是第 1 节的默认路径。若安装失败或未执行安装脚本，服务仍能跑，会回退到离线内核，判定结果相同，只是 `/api/runtime` 显示 `offline.Orchestrator`。
 >
-> **v21.37 更新（2026-12-22）**：结果页模块化：总览条 → **全宽「官方智能体已运行」证据带**（绿点状态 + `openJiuwen Workflow+Runner` + 4 个业务角色链路 `PolicyWatcher → PolicyParser → PolicyMatcher → MaterialComposer` + runtime/trace/LongTermMemory/独立 Session/耗时）→ 左「五条判定」/右「助手工作台」收拢卡（默认只显示已识别/待补/建议摘要与「展开助手」，点开显示 chips/追问/建议）。轨迹改为独立抽屉 `#trace-drawer`（数据仍来自真实 `/api/match` trace）；`verify_official_ui.mjs` 11/0 已更新验证；`#336` 另修复 P1（未指定 IPv4 例外，`ad1df44`）。
+> **v21.37 更新（2026-12-22，历史记录；v22 已将证据带改为页尾折叠）**：结果页模块化：总览条 → **全宽证据带**（绿点状态 + `openJiuwen Workflow+Runner` + 4 个业务角色链路 `PolicyWatcher → PolicyParser → PolicyMatcher → MaterialComposer` + runtime/trace/LongTermMemory/独立 Session/耗时）→ 左「五条判定」/右「助手工作台」收拢卡（默认只显示已识别/待补/建议摘要与「展开助手」，点开显示 chips/追问/建议）。轨迹改为独立抽屉 `#trace-drawer`（数据仍来自真实 `/api/match` trace）；`verify_official_ui.mjs` 当时 11/0 已更新验证（针对当时布局）；`#336` 另修复 P1（未指定 IPv4 例外，`ad1df44`）。**v22 修订：证据带从结果区顶部移除，内容并入页尾 `本次如何得出（技术审计）` 折叠；材料统一叫 `申报依据与材料草稿（非官方申报表）`。**

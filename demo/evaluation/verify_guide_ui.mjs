@@ -1,21 +1,13 @@
-// 惠策通 · 引导式助手层 Playwright+Edge 实测（35 项断言）
-// 依赖：本地 Node + Playwright（C:/Users/haoxu/node_modules/playwright）+ Edge（非外网依赖，
-//       但需要外部安装 Playwright 与 Edge 才能运行；默认值为本机地址，可全部用环境变量覆盖）。
-// 用法：
-//   GUIDE_BASE=http://127.0.0.1:8855 node demo/evaluation/verify_guide_ui.mjs
-// 环境变量（均有默认值，默认值不含任何凭证）：
-//   GUIDE_BASE       被测服务地址（默认 http://127.0.0.1:8855，临时 dev server 建议 8855/8856）
-//   GUIDE_SHOTS     截图输出目录（默认 <REPO>/out/guide_shots，out/ 不入干净包）
-//   GUIDE_MODEL_BASE 模型辅助模式测试用 OpenAI 兼容端点（默认 http://127.0.0.1:7874/v1，
-//                   仅填页面内存、不落盘；该端点需服务端 HUICE_ALLOW_LOCAL_LLM=1 才放行回环）
-//   GUIDE_MODEL_NAME 模型名（默认 glm-5.4，仅名称，非凭证）
-//   GUIDE_EDGE       Edge 可执行文件路径（默认 Windows 标准路径）
-// 断言 35 项与产品 v10 验证脚本一致：默认示例/追问/建议/已认定/chip 即时重算/
-// 味远不追问/缺字段选择题/跳过/模型模式/坏端点降级/离线切换/空输入/响应式/控制台错误。
+// 惠策通 · v22 引导式助手层 Playwright+Edge 实测
+// 在 v10 的 35 项断言基础上，更新与新布局匹配：助手卡标题「补信息 / 追问」、
+// 首屏无技术徽标、audit-details 技术审计折叠、三值分组渲染、NA 组自动展开、
+// 需确认行 missing 摘要、强匹配定义句、dossier 新名称、390 无溢出、0 console error。
+// 依赖：本地 Node + Playwright（C:/Users/haoxu/node_modules/playwright）+ Edge。
+// 用法：GUIDE_BASE=http://127.0.0.1:8855 node demo/evaluation/verify_guide_ui.mjs
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { fileURLToPath } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { fileURLToPath as _fu } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "..", "..");
@@ -82,16 +74,42 @@ async function openAdvanced(page){
   await page.waitForTimeout(180);
 }
 
-// ---- 1. 默认示例：#go → 04/01/00；助手可见 ----
+// ---- 0. 首屏：无技术徽标 + 主名/副标题 + 导航 + 结果区 audit-details 默认关闭 ----
 await page.goto(BASE, { waitUntil: "networkidle" });
 await page.waitForTimeout(1200);
+const heroV22 = await page.evaluate(() => {
+  const badge = document.getElementById("official-badge");
+  const heroEl = document.getElementById("hero");
+  const audit = document.getElementById("audit-details");
+  return {
+    badgeInHero: !!(badge && heroEl && heroEl.contains(badge)),
+    brand: (document.querySelector(".hero-brand")?.textContent || ""),
+    role: (document.querySelector(".hero-role")?.textContent || ""),
+    nav: [...document.querySelectorAll(".nav a")].map(a => a.textContent.trim()),
+    pill: (document.querySelector(".local-pill")?.textContent || "").trim(),
+    auditExists: !!audit, auditOpen: audit ? audit.open : null,
+  };
+});
+check("v22 首屏无技术徽标 + 主名/副标题可见 + 导航四链接 + 右上角查看技术说明",
+  !heroV22.badgeInHero && heroV22.brand.includes("惠策通 · 政策兑现智能体") &&
+  heroV22.role.includes("小微企业政策核对助手") &&
+  heroV22.nav.join("|") === "开始核对|政策原文|看示例|技术说明" &&
+  heroV22.pill.includes("查看技术说明") && !heroV22.pill.includes("本地运行"),
+  JSON.stringify(heroV22));
+check("v22 audit-details 存在且默认关闭（技术审计折叠）",
+  heroV22.auditExists && heroV22.auditOpen === false, JSON.stringify(heroV22));
+
+// ---- 1. 默认示例：#go → 04/01/00；助手可见；强匹配定义句 + 分组 ----
 const guideCollapsedBefore = await page.evaluate(() => document.getElementById("guide-panel")?.hidden === true);
+const guideTitle = await page.evaluate(() => document.querySelector(".guide-card-title")?.textContent || "");
+check("助手卡标题改为「补信息 / 追问」且默认收拢",
+  guideTitle === "补信息 / 追问" && guideCollapsedBefore, guideTitle);
 await page.locator("#guide-toggle").click();
 await page.waitForTimeout(250);
 let c = await counts(page);
 check("默认示例初始计数 04/01/00", c.strong === "04" && c.check === "01" && c.na === "00", JSON.stringify(c));
-check("助手工作台默认收拢，点击展开后可见识别/追问/建议",
-  guideCollapsedBefore && await page.evaluate(() => {
+check("助手卡点击展开后可见识别/追问/建议",
+  await page.evaluate(() => {
     const p = document.getElementById("guide-panel");
     return !!p && !p.hidden && document.getElementById("guide-chips").children.length > 0;
   }));
@@ -113,15 +131,41 @@ check("建议区可见（先补哪项/风险与边界/下一步）",
     return !document.getElementById("guide-adv-block").hidden &&
       adv.includes("先补哪项") && adv.includes("风险与边界") && adv.includes("下一步");
   }));
-check("结果区可见官方运行证据（openjiuwen Workflow+Runner / 4 角色 / LongTermMemory / 独立 Session）",
+// A 样例 na=0：不渲染 .group-na 组，而显示「本次 0 条不适用」小字
+check("v22 结果区强匹配定义句 + 三值分组顺序 + 需确认行 missing 摘要 + A 样例 na=0 无 NA 组",
   await page.evaluate(() => {
-    const node = document.getElementById("official-runtime");
-    const txt = node ? node.textContent : "";
-    return txt.includes("官方运行证据：openjiuwen") && txt.includes("Workflow+Runner") &&
-      txt.includes("4 个角色") && txt.includes("LongTermMemory") &&
-      txt.includes("独立 Session") && !txt.includes("离线回退");
+    const def = document.getElementById("strong-definition")?.textContent || "";
+    const titles = [...document.querySelectorAll(".verdict-group .group-title")].map(t => t.textContent.trim());
+    const missing = [...document.querySelectorAll(".group-check .missing-line")].map(m => m.textContent);
+    const na = document.querySelector(".group-na");
+    const naEmpty = document.querySelector(".group-na-empty")?.textContent || "";
+    return def.startsWith("“强匹配”指填报信息与原文全部硬性条件初步相符") &&
+      /^强匹配（\d+ 条）$/.test(titles[0]) && titles[1] === "需确认（补齐后重算）" &&
+      missing.length >= 1 && missing.some(t => t.includes("需补：")) &&
+      !na && naEmpty.includes("本次 0 条不适用");
   }),
-  await page.evaluate(() => document.getElementById("official-runtime").textContent));
+  await page.evaluate(() => JSON.stringify({
+    def: document.getElementById("strong-definition")?.textContent,
+    titles: [...document.querySelectorAll(".verdict-group .group-title")].map(t => t.textContent),
+    missing: [...document.querySelectorAll(".group-check .missing-line")].map(m => m.textContent),
+    naEmpty: document.querySelector(".group-na-empty")?.textContent,
+  })));
+// SDK 存在时显示「本地 openJiuwen 编排已运行」；本机未装 SDK 时如实显示「离线回退运行」。
+check("v22 运行证据移入 audit-details（本地 openJiuwen 编排形态或如实离线回退，均无「官方认证」）",
+  await page.evaluate(() => {
+    const audit = document.getElementById("audit-details");
+    const rt = document.getElementById("official-runtime")?.textContent || "";
+    const title = document.getElementById("official-title")?.textContent || "";
+    const inAudit = !!(audit && audit.contains(document.getElementById("official-evidence")));
+    const noOfficial = !rt.includes("官方") && !title.includes("官方");
+    const sdkForm = rt.includes("运行证据：openjiuwen") && title.includes("本地 openJiuwen 编排已运行");
+    const offForm = rt.includes("运行证据：离线回退") && title === "离线回退运行";
+    return inAudit && noOfficial && (sdkForm || offForm);
+  }),
+  await page.evaluate(() => JSON.stringify({
+    rt: document.getElementById("official-runtime")?.textContent,
+    title: document.getElementById("official-title")?.textContent,
+  })));
 await page.screenshot({ path: `${SHOTS}/guide_default_sample.png`, fullPage: false });
 
 async function waitGuideState(page, re, timeout = 6000) {
@@ -151,10 +195,16 @@ check("反馈气泡出现（已记录/第 5 条已更新）",
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${SHOTS}/guide_after_certified.png`, fullPage: false });
 
-// ---- 3. 点味远 → 00/00/05 ----
+// ---- 3. 点味远 → 00/00/05 且 NA 组自动展开 ----
 await page.locator("#preset-food").click();
 check("味远餐饮计数 00/00/05", await waitCounts(page, { strong: "00", check: "00", na: "05" }),
   JSON.stringify(await counts(page)));
+check("v22 味远 0/0/5 时不适用组自动展开（5 行）",
+  await page.evaluate(() => {
+    const na = document.querySelector(".group-na");
+    return na && na.open === true && na.querySelectorAll(".verdict-row").length === 5;
+  }),
+  await page.evaluate(() => { const na = document.querySelector(".group-na"); return na ? { open: na.open, rows: na.querySelectorAll(".verdict-row").length } : null; }));
 check("味远：助手不追问创新型（行业排除）",
   await page.evaluate(() => {
     const qs = document.getElementById("guide-qs").textContent;
@@ -165,7 +215,6 @@ await page.screenshot({ path: `${SHOTS}/guide_food.png`, fullPage: false });
 // ---- 4. chip 即时重算：改纳税人 ----
 await page.locator("#preset-sample").click();
 await waitCounts(page, { strong: "04", check: "01", na: "00" });
-// 点识别条里的「增值税纳税人·小规模」chip
 const vatChip = page.locator("#guide-chips .g-chip", { hasText: "增值税纳税人" }).first();
 await vatChip.click();
 await page.waitForTimeout(300);
@@ -176,7 +225,6 @@ check("chip 编辑面板出现选择题",
       [...ed.querySelectorAll(".g-opt")].some(b => b.textContent === "一般");
   }));
 await page.locator("#guide-edit .g-opt", { hasText: "一般" }).first().click();
-// 小规模→一般：vat_small_scale 不适用、six_taxes_two_fees 转需确认 → 03/01/01
 check("改一般纳税人后即时重算（03/01/01）",
   await waitCounts(page, { strong: "03", check: "01", na: "01" }, 9000),
   JSON.stringify(await counts(page)));
@@ -193,7 +241,6 @@ const qTexts = await page.evaluate(() =>
 check("缺字段文本：问题为数值/分类缺口（无未验证强判金额）",
   qTexts.every(t => t.length < 60) && !qTexts.some(t => /万元|元/.test(t) && !/是多少|填写|输入/.test(t)),
   JSON.stringify(qTexts));
-// 点一个选项（不确定）看是否收敛
 const uncertainBtn = page.locator("#guide-qs .g-opt", { hasText: "不确定" }).first();
 if (await uncertainBtn.count()) {
   await uncertainBtn.click();
@@ -203,7 +250,6 @@ if (await uncertainBtn.count()) {
     ["00","01","02","03","04","05"].includes(c2.strong) && ["00","01","02","03","04","05"].includes(c2.check),
     JSON.stringify(c2));
 }
-// 跳过按钮（不确定 / 先看结果）必须生效并隐藏该题
 await page.fill("#brief", "我们是一家机械厂，小规模纳税人，研发费用 10 万");
 await page.locator("#go").click();
 await page.waitForTimeout(1200);
@@ -219,7 +265,7 @@ const fbSkip = await page.evaluate(() => document.getElementById("guide-feedback
 check("跳过按钮生效：题目减少且反馈已记录", qAfter < qBefore && fbSkip.includes("不确定") && fbSkip.includes("已记录"), `q ${qBefore}->${qAfter}; fb=${fbSkip}`);
 await page.screenshot({ path: `${SHOTS}/guide_missing_fields.png`, fullPage: false });
 
-// ---- 6. 模型辅助模式（被测服务需已启动；回环端点需 HUICE_ALLOW_LOCAL_LLM=1） ----
+// ---- 6. 模型辅助模式 ----
 await page.locator("#preset-sample").click();
 await waitCounts(page, { strong: "04", check: "01", na: "00" });
 await openAdvanced(page);
@@ -232,7 +278,6 @@ check("模型辅助模式提示需配置端点（未填时）",
     return txt.includes("需配置") || txt.includes("端点");
   }),
   await page.evaluate(() => document.getElementById("mode-note").textContent));
-// 填端点（仅页面内存，不落盘）；端点字段在技术抽屉里，先打开抽屉
 await page.evaluate(() => {
   const btn = document.querySelector('[data-action="tech"]');
   if (btn) btn.click();
@@ -240,15 +285,14 @@ await page.evaluate(() => {
 await page.waitForTimeout(400);
 await page.fill("#llm-base-url", MODEL_BASE);
 await page.fill("#llm-model", MODEL_NAME);
-await page.evaluate(() => document.getElementById("scrim").click()); // 关闭抽屉
+await page.evaluate(() => document.getElementById("scrim").click());
 await page.waitForTimeout(300);
 await openAdvanced(page);
-await page.locator("#mode-model").click(); // 重新触发 setGuideMode 刷新 note
+await page.locator("#mode-model").click();
 await page.waitForTimeout(300);
 check("填端点后模式提示更新",
   await page.evaluate(() => document.getElementById("mode-note").textContent.includes("模型辅助")),
   await page.evaluate(() => document.getElementById("mode-note").textContent));
-// #go → 引导走 /api/assistant/guide（model 模式），判定仍正确
 await page.locator("#go").click();
 await page.waitForTimeout(2500);
 const guideState = await waitGuideState(page, /MODEL/);
@@ -305,7 +349,6 @@ check("坏端点：判定不受影响（仍 04/01/00）",
   JSON.stringify(await counts(page)));
 await page.screenshot({ path: `${SHOTS}/guide_model_degraded.png`, fullPage: false });
 
-// 切回离线模式：不再发模型请求
 await openAdvanced(page);
 await page.locator("#mode-offline").click();
 const offState = await waitGuideState(page, /OFFLINE/);
@@ -328,7 +371,41 @@ check("超短文本：guide 提示补充信息（不崩）",
   await page.evaluate(() => document.getElementById("guide-panel").textContent.includes("先补哪项") ||
     document.getElementById("guide-panel").textContent.includes("补充")));
 
-// ---- 9. 响应式：1440×900 / 390×844 无横向溢出 ----
+// ---- 9. v22 dossier 新名称 + audit 展开后 trace 可达 ----
+await page.locator("#preset-sample").click();
+await waitCounts(page, { strong: "04", check: "01", na: "00" });
+await page.locator("#make-dossier").click();
+await page.waitForTimeout(400);
+const dossierV22 = await page.evaluate(() => {
+  const o = document.getElementById("dossier-overlay");
+  return { open: o.classList.contains("open"), h2: o.querySelector("h2")?.textContent || "",
+    footer: o.querySelector(".dossier-footer")?.textContent || "" };
+});
+check("v22 dossier 标题「申报依据与材料草稿（非官方申报表）」+ footer 边界",
+  dossierV22.open && dossierV22.h2.includes("申报依据与材料草稿（非官方申报表）") &&
+  dossierV22.footer.includes("不代申报、不构成法律/税务意见"),
+  JSON.stringify(dossierV22));
+await page.keyboard.press("Escape");
+await page.waitForTimeout(300);
+await page.evaluate(() => { document.getElementById("audit-details").open = true; });
+await page.waitForTimeout(200);
+await page.locator("#trace-toggle").click();
+await page.waitForTimeout(500);
+const traceV22 = await page.evaluate(() => {
+  const drawer = document.getElementById("trace-drawer");
+  const box = document.getElementById("workflow-trace");
+  return { open: drawer.classList.contains("open"), h2: drawer.querySelector("h2")?.textContent || "",
+    text: box.textContent };
+});
+check("v22 audit 展开后 trace-toggle 打开抽屉：openJiuwen Workflow 运行轨迹（技术审计）",
+  traceV22.open && traceV22.h2.includes("openJiuwen Workflow 运行轨迹（技术审计）") &&
+  traceV22.text.includes("PolicyWatcher") && !traceV22.text.includes("官方"),
+  JSON.stringify(traceV22).slice(0, 200));
+await page.keyboard.press("Escape");
+await page.waitForTimeout(300);
+await page.evaluate(() => { const d = document.getElementById("audit-details"); if (d) d.open = false; });
+
+// ---- 10. 响应式：1440×900 / 390×844 无横向溢出 ----
 let ov = await noOverflow(page, 1440, 900);
 check("1440×900 无横向溢出", ov.scrollW <= ov.clientW + 1, JSON.stringify(ov));
 ov = await noOverflow(page, 390, 844);
@@ -337,7 +414,7 @@ await page.screenshot({ path: `${SHOTS}/guide_mobile_390.png`, fullPage: false }
 await page.setViewportSize({ width: 1440, height: 900 });
 await page.waitForTimeout(400);
 
-// ---- 10. 控制台错误 ----
+// ---- 11. 控制台错误 ----
 const realConsoleErrors = consoleErrors.filter(t => !/Failed to load resource|net::ERR|ERR_CONNECTION/i.test(t));
 check("0 pageerror", pageErrors.length === 0, pageErrors.join("; ").slice(0, 200));
 check("0 console error（除预期网络失败）", realConsoleErrors.length === 0,

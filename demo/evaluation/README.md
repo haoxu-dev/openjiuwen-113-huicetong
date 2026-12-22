@@ -13,7 +13,7 @@
 | `gen_cases.py` | 生成 `cases_v1.jsonl` 的脚本；标签按政策原文条件表**独立推导**，不调用 core.Matcher |
 | `run_eval.py` | 评测执行器：读冻结的 `expected`，实跑 Matcher / chat.parse_profile / chat.answer，出指标与报告 |
 | `build_coverage.py` | 遍历 corpus.json 153 条，生成 `docs/coverage_matrix.csv`（`coverage_level`：14 judgeable + 139 context_only）与覆盖统计 |
-| `verify_guide_ui.mjs` | 引导式助手层 35 项 Playwright+Edge 端到端断言（含结果区官方运行证据行；需外部 Playwright + Edge 才运行；BASE/SHOTS/模型端点用环境变量 `GUIDE_BASE`/`GUIDE_SHOTS`/`GUIDE_MODEL_BASE` 配置，默认值为本机地址、不含凭证；`out/` 截图目录不入干净包） |
+| `verify_guide_ui.mjs` | 引导式助手层 42 项 Playwright+Edge 端到端断言（含运行证据行——v22 起该证据后置到结果页底部 `本次如何得出（技术审计）` 折叠，断言已随 v22 布局重对齐；v21.36/37 当时为 35 项、针对当时布局，历史记录；需外部 Playwright + Edge 才运行；BASE/SHOTS/模型端点用环境变量 `GUIDE_BASE`/`GUIDE_SHOTS`/`GUIDE_MODEL_BASE` 配置，默认值为本机地址、不含凭证；`out/` 截图目录不入干净包） |
 | `README.md` | 本文件 |
 
 ## cases_v1.jsonl 结构（80 例）
@@ -50,7 +50,7 @@ python demo/evaluation/run_eval.py \
 # 3) 重新生成 153 条原文映射覆盖矩阵（14 judgeable + 139 context_only；不表述为「覆盖 153 条」）
 python demo/evaluation/build_coverage.py
 
-# 4) 引导式助手层 35 项 Playwright 端到端断言（含官方运行证据行；需外部 Playwright + Edge；
+# 4) 引导式助手层 42 项 Playwright 端到端断言（含运行证据行；断言已随 v22 布局重对齐；v21.36/37 当时为 35 项，历史记录；需外部 Playwright + Edge；
 #    BASE/SHOTS/模型端点可用环境变量覆盖，默认值为本机地址、不含凭证）
 GUIDE_BASE=http://127.0.0.1:8855 node demo/evaluation/verify_guide_ui.mjs
 ```

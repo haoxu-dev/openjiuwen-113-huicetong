@@ -33,13 +33,13 @@
 在同一本机 OpenAI 兼容端点上真跑成功：耗时 **5.4s**、`model_used: true`、`degraded: false`，
 判定仍 04/01/00 不变（三值判定/金额/锚点只来自确定性内核）。脱敏记录
 `docs/assistant_model_live_20261222.json`（无 URL/key/凭证）；流程与严格校验说明见
-`docs/assistant_guide_evidence.md`；35 项 Playwright 端到端复跑命令
+`docs/assistant_guide_evidence.md`；42 项 Playwright 端到端复跑命令
 `GUIDE_BASE=… node demo/evaluation/verify_guide_ui.mjs`（需外部 Playwright + Edge，端点/凭证不随包）。
 本节为历史模型驱动实录之外的新增引导层实测，不改变上文 3 次 agentic 真跑记录。
 
-v21.35 起结果区新增可见的「官方运行证据」行（`#official-runtime`），数据来自 `/api/match` 真实返回的
+v21.35 起新增可见的运行证据行（`#official-runtime`），v22 起后置到结果页底部 `本次如何得出（技术审计）` 折叠（不再前置到结果区顶部或首屏），数据来自 `/api/match` 真实返回的
 `runtime/trace/memory.official` 与 `/api/runtime.sdk_version`，离线回退时如实显示「离线回退（未加载
-openjiuwen SDK）」；该行说明与字段来源见 `docs/assistant_guide_evidence.md`「结果区官方运行证据行」一节，
+openjiuwen SDK）」；该行说明与字段来源见 `docs/assistant_guide_evidence.md`「结果页『本次如何得出（技术审计）』折叠内的运行证据」一节，
 此处不重复。判定口径不变：模型只影响识别/追问/建议文案，三值判定/金额/锚点仍只来自确定性内核。
 
 ## 失败降级（故障注入自检）
