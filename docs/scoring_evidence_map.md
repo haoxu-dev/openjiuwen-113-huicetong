@@ -49,13 +49,13 @@
 | skillhub `#365 / !382` | open 待审（CI 绿、CLA 已签；AI 审查未发现问题） | 服务端拒绝重复团队/角色 id | 2 文件 +53/-0 |
 | skillhub `#378 / !387` | open 待审（CI 绿、CLA 已签；已按 P2 收窄并补回归） | MCP 平台占位符未被误判为凭据 | 3 文件 +423/-0 |
 | skillhub `#383 / !390` | open 待审（CI 绿、CLA 已签；23 passed、已回复复审） | playground catch-all 路径穿越绕过鉴权/配额 + 验活异常清空全量会话 | 3 文件 +333/-4 |
-| agent-security `#336 / !247` | open 待审（head `ad1df44`：P1 未指定 IPv4 例外已修；静态检查/UT SUCCESS、CLA 已签、审查人已指派、AI 复审待跑） | fetch 类工具 SSRF：只拦 4 个精确 host，内网/回环 IP 字面量被默认放行；新增本地 IP 字面量分类，保留显式规则/连接例外/既有契约；43 项回归 | 4 文件 +138/-3 |
+| agent-security `#336 / !247` | open 待审（head `9f2a0d1`：P1 未指定 IPv4 例外已修；静态检查/UT SUCCESS、CLA 已签、审查人已指派、AI 复审待跑） | fetch 类工具 SSRF：只拦 4 个精确 host，内网/回环 IP 字面量被默认放行；新增本地 IP 字面量分类，保留显式规则/连接例外/既有契约；57 项回归 | 4 文件 +138/-3 |
 
 - **issue**：GitCode `#7828` / GitHub `#14498`（发布类型切换清空表单）— `ACCEPTED`、仍开放。
 - **Hub 公开资产**：`publisher_name=TurboBrz` 返回 14 件 APPROVED（10 Skill + 4 SwarmSkill；安装量 9/8/3/3/3/2×9，合计约 44）；另有 5 条审核中不计入（2 MCP / 1 专家 / 1 专家团 / 1 Plugin）。
 - **两句话贡献**（`docs/ecosystem_impact_onepager.md`）：
   1. skillhub #383 修 playground 路径规范化绕过鉴权配额 + 探活异常清空活跃会话（23 项本地测试通过）。
-  2. agent-security #336 修 fetch 工具内网 IP 字面量绕过 SSRF（43 项回归，CI 绿/CLA/原 AI 审查曾未发现问题（head `ad1df44` P1 已修，CI 绿，复审待跑））。
+  2. agent-security #336 修 fetch 工具内网 IP 字面量绕过 SSRF（57 项回归，CI 绿/CLA/原 AI 审查曾未发现问题（head `9f2a0d1` P1 已修，CI 绿，复审待跑））。
 
 ### 严格边界（材料统一口径）
 

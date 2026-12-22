@@ -1,6 +1,6 @@
 # 一键上架到 openJiuwen Agentic Hub（已真实发布）
 
-> **质量优先口径（不凑数）**：1 个已合并文档 PR（jiuwenswarm#12151）+ 5 个修复 PR 在审（skillhub !381/#364 `17176dd`、!382/#365 `724d7cc`、!387/#378 `70a8ae9`、!390/#383 修 #286 路径规范化绕过与 #285 验活会话释放，23 项本地测试；另 agent-security !247/#336 修 fetch 类工具 SSRF 内网/回环 IP 字面量放行 #168，43 项回归，静态检查/UT SUCCESS、CLA 已签；原 AI 审查曾「未发现问题」，P1（未指定 IPv4 例外）已修并推 `ad1df44`（CI 绿、AI 复审待跑）、审查人已指派、open 待审）。Hub **19 条记录仅清单事实**（5 条审核中不计入已上架：2 MCP、1 专家、1 专家团、1 Plugin），**14 件已公开 APPROVED**。优先突出可复用通用资产（policy-doc-parser / policy-rule-dsl / openjiuwen-asset-lint / Plugin toolkit 工具），不把 19 当成绩堆标题。GitCode issue #7828 / GitHub #14498 已 ACCEPTED。
+> **质量优先口径（不凑数）**：1 个已合并文档 PR（jiuwenswarm#12151）+ 5 个修复 PR 在审（skillhub !381/#364 `17176dd`、!382/#365 `724d7cc`、!387/#378 `70a8ae9`、!390/#383 修 #286 路径规范化绕过与 #285 验活会话释放，23 项本地测试；另 agent-security !247/#336 修 fetch 类工具 SSRF 内网/回环 IP 字面量放行 #168，57 项回归，静态检查/UT SUCCESS、CLA 已签；原 AI 审查曾「未发现问题」，P1（未指定 IPv4 例外）已修并推 `9f2a0d1`（CI 绿、AI 复审待跑）、审查人已指派、open 待审）。Hub **19 条记录仅清单事实**（5 条审核中不计入已上架：2 MCP、1 专家、1 专家团、1 Plugin），**14 件已公开 APPROVED**。优先突出可复用通用资产（policy-doc-parser / policy-rule-dsl / openjiuwen-asset-lint / Plugin toolkit 工具），不把 19 当成绩堆标题。GitCode issue #7828 / GitHub #14498 已 ACCEPTED。
 
 Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validation passed）并打包，随后通过 GitCode OAuth 在 Agentic Hub 完成真实发布。本文件只记录已复现的事实，不含任何 Token 或凭证。
 
@@ -35,7 +35,7 @@ Skill 包已通过官方 CLI 校验（`agentichub validate` → Plugin validatio
 
 在审修复 PR（3）：`https://gitcode.com/openJiuwen/skillhub/pull/387` = GitHub `https://github.com/openJiuwen-ai/skillhub/pull/378`（分支 fix/mcp-builtin-entrypoint-placeholder，修复 #329 `MCP_PACKAGE_ENTRYPOINT` 平台注入占位符被误判为凭据；已按 P2 收窄豁免到 stdio-mcp 且 entrypoint 已声明并存在、args 恰出现一次，12 项回归用例 / 相关两文件 53 passed，修订提交 `70a8ae9`；open、待审；GitHub CLAassistant 已签）。
 在审修复 PR（4，skillhub）：`https://gitcode.com/openJiuwen/skillhub/pull/390` = GitHub `https://github.com/openJiuwen-ai/skillhub/pull/383`（修 #286 playground 路径规范化绕过鉴权配额 + #285 验活异常清空全量会话；23 项本地测试（含 unit 28）；静态检查 SUCCESS、CLA 已签、已回复复审；open、待审，未合并）。
-在审修复 PR（5，agent-security 高影响安全修复）：GitCode `https://gitcode.com/openJiuwen/agent-security/pull/247` = GitHub `https://github.com/openJiuwen-ai/agent-security/pull/336`（Fixes #168：fetch 类工具 SSRF 仅拦 4 个精确 host，`127.0.0.2/[::1]/[fd00::1]/10.0.0.5/0.0.0.0/::ffff…` 内网/回环 IP 字面量被默认放行；新增本地 IP 字面量分类，保留显式 URL 规则、connection 例外与 runtime 既有契约，43 项回归；静态检查/UT SUCCESS、CLA 已签；原 AI 审查曾「未发现问题」，P1（未指定 IPv4 例外）已修并推 `ad1df44`（CI 绿、AI 复审待跑）、审查人 yyuse/吉烈已指派；open、待审，未合并，不写合并）。
+在审修复 PR（5，agent-security 高影响安全修复）：GitCode `https://gitcode.com/openJiuwen/agent-security/pull/247` = GitHub `https://github.com/openJiuwen-ai/agent-security/pull/336`（Fixes #168：fetch 类工具 SSRF 仅拦 4 个精确 host，`127.0.0.2/[::1]/[fd00::1]/10.0.0.5/0.0.0.0/::ffff…` 内网/回环 IP 字面量被默认放行；新增本地 IP 字面量分类，保留显式 URL 规则、connection 例外与 runtime 既有契约，57 项回归；静态检查/UT SUCCESS、CLA 已签；原 AI 审查曾「未发现问题」，P1（未指定 IPv4 例外）已修并推 `9f2a0d1`（CI 绿、AI 复审待跑）、审查人 yyuse/吉烈已指派；open、待审，未合并，不写合并）。
 
 ## 可复现的发布前准备
 

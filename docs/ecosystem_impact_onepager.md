@@ -6,7 +6,7 @@
 ## 两句话
 
 1. **skillhub #383（GitCode !390）**：修掉 playground 的路径规范化绕过（issue #286，攻击者可用路径穿越跳过鉴权与配额检查）与探活异常清空全量活跃会话（issue #285，一次异常导致所有在线会话被清）；23 项本地测试通过（`test_playground_proxy_security.py` + 路径规范化 + 验活）、静态检查 SUCCESS、CLA 已签、已回复复审，open 待审。
-2. **agent-security #336（GitCode !247，Fixes #168）**：fetch 类工具的 SSRF 防护原先只拦 4 个精确 host，`127.0.0.2` / `[::1]` / `[fd00::1]` / `10.0.0.5` / `0.0.0.0` / `::ffff:…` 等内网与回环 IP 字面量被默认放行；本 PR 新增本地 IP 字面量分类拦截（保留显式 URL 规则、connection 例外与 runtime 既有契约），43 项回归；静态检查/UT SUCCESS、CLA 已签、审查人 yyuse / 吉烈已指派；AI 审查曾「未发现问题」，head `ad1df44` 已修其 P1（未指定 IPv4 例外），CI SUCCESS、待复审，open 待审。
+2. **agent-security #336（GitCode !247，Fixes #168）**：fetch 类工具的 SSRF 防护原先只拦 4 个精确 host，`127.0.0.2` / `[::1]` / `[fd00::1]` / `10.0.0.5` / `0.0.0.0` / `::ffff:…` 等内网与回环 IP 字面量被默认放行；本 PR 新增本地 IP 字面量分类拦截（保留显式 URL 规则、connection 例外与 runtime 既有契约），57 项回归；静态检查/UT SUCCESS、CLA 已签、审查人 yyuse / 吉烈已指派；AI 审查曾「未发现问题」，head `9f2a0d1` 已修其 P1（未指定 IPv4 例外），CI SUCCESS、待复审，open 待审。
 
 ## 数字一览（全部真实状态）
 
@@ -23,6 +23,6 @@
 ## 状态红线（如实声明）
 
 - 5 个修复 PR 全部 **open 待审**，任何文档/PPT/README 不写成「已合并」。
-- agent-security #336 当前状态：head `ad1df44`（P1「未指定 IPv4 地址被错误归入私网例外」已修，0.0.0.0/8 保持拒绝）；静态检查/UT SUCCESS、CLA 已签、审查人已指派、open 待审；原 AI 审查曾未发现问题，待复审；不写合并。
+- agent-security #336 当前状态：head `9f2a0d1`（P1「未指定 IPv4 地址被错误归入私网例外」已修，0.0.0.0/8 保持拒绝）；静态检查/UT SUCCESS、CLA 已签、审查人已指派、open 待审；原 AI 审查曾未发现问题，待复审；不写合并。
 - 不表述「覆盖 153 条」「六类全覆盖」「独立第三方评测」「真实用户验证」。
 - 本文件是 `docs/ecosystem_report.md`（两副本）与 PPT 第 10 页的浓缩口径，细节以对应文档为准。
