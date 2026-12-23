@@ -1,22 +1,24 @@
-# 惠策通 · 政策兑现智能体 — openJiuwen 智能体创新大赛复赛 DEMO（v24 合规文档包）
+# 惠策通 · 政策兑现智能体 — openJiuwen 智能体创新大赛复赛 DEMO（v25 修订版，2026-12-24）
 
-> **v24 合规提交包（2026-12-23）**：按复赛群通知（16:44 @所有人），本作品包**不包含任何代码类文件**（不含 `.py/.mjs/.js/.html/.css/.json/.jsonl/.yaml/.yml/.whl/.zip/.patch/.csv/.txt` 等）。本包只保留文档、答辩 PPT（`.pptx`）、界面截图（`.png`）与演示视频（`.mp4`）。
+> **v25 修订提交包（2026-12-24，本地候选、尚未上传）**：提交到华为云的 zip 作品包**不含代码类文件**（不含 `.py/.mjs/.js/.html/.css/.json/.jsonl/.yaml/.yml/.whl/.zip/.patch/.csv/.txt` 等）；源码与可运行原型（含 demo 代码）统一托管在本仓库（GitCode/AtomGit/GitHub 三站同 main）。包内只保留文档、答辩 PPT（`.pptx`）、界面截图（`.png`）与演示视频（`.mp4`）。此前含代码的 v22/v23 提交已按群通知重新提交为 v24（2026-12-23）。
 >
-> 全部源码、可运行原型、测试、插件与 Skill 源码统一托管于源码仓库：
+> 全部源码、可运行原型、测试、插件与 Skill 源码统一托管于源码仓库（三站内容一致、可匿名访问；AtomGit 已获主办方群主确认可替代 GitHub，GitHub 为群公告原要求，两者均可用于源码托管）：
 > - GitCode（主）：https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
 > - AtomGit 镜像：https://atomgit.com/TurboBrz/openjiuwen-113-huicetong
 > - GitHub 镜像：https://github.com/haoxu-dev/openjiuwen-113-huicetong
 >
+> **当前生态状态（2026-12-24 复核）**：AgenticHub 公开资产 **23 条，全部 APPROVED + public**（10 Skill / 4 SwarmSkill / 5 Plugin / 2 MCP / 1 专家（agent-template）/ 1 专家团（agent-group））；5 个 Plugin 公开最新版本 **1.0.0 APPROVED**，**1.0.1 为 version 级 PENDING**（2026-12-23 提交，等待审核，不写已过审）；安装量合计 44、最高 9。社区 PR **6 个**（GitHub 与 GitCode 为同一 PR 双站镜像）：**1 个已合并**（jiuwenswarm #15048/!12151 文档 PR，2026-12-11 合并；唯一合并 PR）+ **5 个修复 PR open 未合并**（skillhub #364/!381、#365/!382、#378/!387、#383/!390、agent-security #336/!247）；#336/!247 当前 label 含 `ci-failed`（待复审；本地 57 项回归）。issue：GitHub jiuwenswarm #14498 open，label `sig/jiuwenswarm`、`priority/major`、`status/ACCEPTED`（均为 collaboration-bot 机器人添加，非维护者人工采纳）；GitCode jiuwenswarm #7828 open，仅 `sig/jiuwenswarm` 标签。平台：华为云已上传 v24（2026-12-23 18:24，4/10，状态「评分中」）；本 v25 为 2026-12-24 修订候选（尚未上传）。
+>
 > 三站内容一致、可匿名访问；AtomGit 已获主办方群主确认可替代 GitHub，GitHub 为群公告原要求，两者均可用于源码托管。完整运行方式、依赖清单、测试命令与全部代码以源码仓库 README 为准。
-> 此前 v22/v23 含代码的提交包已按群通知重新提交为本 v24 合规包。
+> 此前 v22/v23 含代码的提交包已按群通知重新提交为 v24 无代码合规包（本 v25 修订版沿用无代码格式）。
 
-## 评审 90 秒快速路径（v24 文档包）
+## 评审 90 秒快速路径（v25 文档包）
 
 1. 本包直接可看：答辩 PPT `presentation/defense.pptx`、演示视频 `demo/video/*.mp4`、5 张界面截图 `补充材料/界面截图/`、作品简介与 `docs/` 文档。
 2. 想运行可运行 DEMO：请访问上方 GitCode/AtomGit/GitHub 源码仓库，按仓库 `README.md` 的「一分钟跑起来」：`cd demo` → `python -m pip install -r requirements.txt` → `python start.py` → 打开 <http://127.0.0.1:8848/>（源码、依赖、语料与测试都在仓库，不在本包）。
 3. 核心口径不变：一句话输入企业情况，输出 5 条政策三值判定（强匹配 / 需确认 / 不适用）+ 原文锚点 + 依据与材料草稿（非官方申报表）。
 
-## 评审 90 秒快速路径（v22）
+## 评审 90 秒快速路径（v22，历史记录；当前见上方 v25 路径）
 
 1. 本机启动：`cd demo` → `python -m pip install -r requirements.txt` → `python start.py` → 打开 <http://127.0.0.1:8848/>。
 2. 首屏点「开始核对」→ 看 `强匹配 4 条 / 需确认 1 条 / 不适用 0 条`；点任意「原文锚点」核对 gov.cn 原文与金额口径。
@@ -56,7 +58,7 @@
 - **运行证据后置（v22 定稿）**：首屏**不再展示** runtime/4 角色徽标/证据带；技术证据（openJiuwen Workflow+Runner、4 业务组件、Session、LongTermMemory）后置到结果页底部 `本次如何得出（技术审计）` 折叠（4 个业务组件对应：建档 / 巡库（本地目录）/ 匹配 / 备料 = 可运行；本地模块：本地提醒文本 / 三层记忆；未实现（路线图）：真实政务源抓取 / IM 与账号推送 / 定时任务 / 真实复盘。 + openJiuwen 编排证据 + 9 份/153 映射/229 断言/80 例自建回归等；展开可见 `Start → PolicyWatcher → PolicyParser → PolicyMatcher → MaterialComposer → End` 时间线）。这是开源框架（`openJiuwen Workflow+Runner`）的本地运行证据，用于技术审计，**不是政府官方认证或官方背书**。数据全部来自 `/api/match` 真实返回（`runtime/trace/memory.official` + `/api/runtime.sdk_version`），离线回退如实显示。「可选润色（模型辅助，默认关闭）」折叠进高级设置。
 - **证据**：`docs/scoring_evidence_map.md`（评分点→证据索引）、`docs/assistant_guide_evidence.md`（流程 / 严格校验 / 实测 / 测试 / 边界）；回归 `demo/selftest_guide.py` 68/0、`demo/selftest_ui.py` 60/0（界面回归）、`demo/selftest_workflow_evidence.py` 16/0（官方 Workflow / 记忆 A/B / AssistantAdvisor）、`demo/evaluation/verify_guide_ui.mjs` 44/0（v22 基线 42 + v23 2 条隐私断言）、`demo/evaluation/verify_official_ui.mjs` 16/0、`demo/evaluation/verify_report_ui.mjs` 20/0（下载核对报告 UI 实测；Playwright+Edge，需外部 Playwright + Edge 才运行，BASE/SHOTS/模型端点 env 可配、默认值不含凭证；均为团队自建测试，非第三方/真实用户评测）。
 
-- **生态贡献（2026-12-23）**：`docs/ecosystem_impact_onepager.md` 已更新为最新口径：社区 6 个 PR（1 个已合并 + 5 个修复待审）、1 组 ACCEPTED issue、AgenticHub 个人中心 23 条记录（14 件已公开 APPROVED：10 Skill + 4 SwarmSkill；9 条审核中：2 MCP / 1 专家 / 1 专家团 / 5 个 Plugin）。5 个审核中 Plugin 为 2 个政策插件（`huicetong-policy-toolkit`、`huicetong-policy-evidence-rail`）与 3 个通用插件（`yagni-scope-gate`、`perf-ab-evidence`、`fresh-eyes-assumption-audit`，2026-12-23 上传，均审核中，不写成已上架）。
+- **生态贡献（2026-12-23；历史记录；当前 2026-12-24 状态见顶部「当前生态状态」段：23 条全部 APPROVED public，5 个 Plugin 公开 1.0.0、1.0.1 PENDING）**：`docs/ecosystem_impact_onepager.md` 已更新为最新口径：社区 6 个 PR（1 个已合并 + 5 个修复待审）、1 组 ACCEPTED issue、AgenticHub 个人中心 23 条记录（14 件已公开 APPROVED：10 Skill + 4 SwarmSkill；9 条审核中：2 MCP / 1 专家 / 1 专家团 / 5 个 Plugin）。5 个审核中 Plugin 为 2 个政策插件（`huicetong-policy-toolkit`、`huicetong-policy-evidence-rail`）与 3 个通用插件（`yagni-scope-gate`、`perf-ab-evidence`、`fresh-eyes-assumption-audit`，2026-12-23 上传，当时均审核中、不写成已上架；历史口径，截至 2026-12-24 已 APPROVED public，1.0.1 PENDING）。
 
 ## v21.36 满分作战补强（2026-12-22，历史记录；v22 已将证据后置）
 
@@ -87,7 +89,7 @@
 - **SSRF 防护**：请求体端点仅 http/https 公网域名（getaddrinfo 全部 IP 须为公网）或本机回环（默认拒绝，需服务端 `HUICE_ALLOW_LOCAL_LLM=1` 才放行本地模型）；不跟随 3xx；非法返回 400 `INVALID_LLM_BASE_URL`；包内无端点 / 凭证。
 - **3 次真跑证据**：真实 OpenAI 兼容端点（glm-5.4）现场跑通 `MODEL_MODE_OK` 3 次——2026-12-21 23:44:52 12.0s、2026-12-22 00:01:16 9.9s、00:01:24 8.7s；均 16 步 / 8 工具 / 5 条判定与确定性内核一致。脱敏证据 `demo/live_proof/model_live_20261221.json`（sha256 `ecf7bb1163e10bc58718af3b99301a1c77e36eddb9ca725b1e1957d37d0717cb`）、`docs/model_mode_evidence.md`。
 - **故障注入**：`python demo/model_resilience_check.py` → `RESILIENCE_OK`（timeout / http_500 / redirect 3 例自动回退 `offline.Orchestrator`，garbage 不崩溃不采信脏数字，判定均与基线一致），记录 `docs/model_resilience_check.txt`。
-- **现场实录视频**：`demo/video/惠策通_模型驱动现场实录_1080p.mp4`（约 35s，配置端点→模型 PLAN→工具→REVIEW，判定仍来自确定性内核）。
+- **现场实录视频**：`demo/video/惠策通_模型驱动现场实录_1080p.mp4`（约 35s，配置端点→模型 PLAN→工具→REVIEW，判定仍来自确定性内核）。**辅助素材**：无音轨、无字幕轨/硬字幕；主 DEMO 为带字幕的 62s 段（惠策通_DEMO_运行录像_1080p字幕版.mp4 及硬字幕版）与 147s 段（惠策通_JiuwenSwarm平台运行_1080p字幕版.mp4 及硬字幕版）（详见 `提交说明.md` 视频合规说明）。
 
 ## 回归自测（v21.33 自建，非独立第三方评测）
 
@@ -104,7 +106,7 @@
 
 ## 一分钟跑起来
 
-当前候选版本 **v22**（2026-12-22 一致性修订：首屏只放主名/副标题/输入/样例/边界，技术证据后置到结果页底部「本次如何得出（技术审计）」折叠；材料统一叫「申报依据与材料草稿（非官方申报表）」）；此前平台记录为 v21.37（1/10，2026-12-22 18:34），本包为 v22 修订提交版。界面为单文件 `demo/web/index.html`。
+当前候选版本 **v22**（2026-12-22 一致性修订：首屏只放主名/副标题/输入/样例/边界，技术证据后置到结果页底部「本次如何得出（技术审计）」折叠；材料统一叫「申报依据与材料草稿（非官方申报表）」）；此前平台记录为 v21.37（1/10，2026-12-22 18:34；历史快照），2026-12-23 已上传 v24（4/10，评分中）；本 v25 为 2026-12-24 修订候选（尚未上传）。界面为单文件 `demo/web/index.html`。
 
 ```bash
 
@@ -112,13 +114,13 @@ cd demo
 
 python -m pip install -r requirements.txt
 
-python start.py    # 一键：从随包 wheel 离线装官方 openJiuwen 运行时 + 启动服务
+python start.py    # 一键：从源码仓库 wheel（vendor/，源码仓库内）离线装官方 openJiuwen 运行时 + 启动服务（本节命令在源码仓库执行）
 
 ```
 
 > `start.py` 会自动先跑 `setup_official_runtime.py`（本地 wheel、不联网、幂等）再启动服务。也可以分步执行 `python setup_official_runtime.py` + `python server.py`，效果相同。
 
-> `setup_official_runtime.py` 用 zipfile 直接把随包 wheel 解到 `.sdk/`，不调用 pip、不写系统临时目录；只有 wheel 缺失或损坏才回退离线内核，判定结果逐项一致。
+> `setup_official_runtime.py` 用 zipfile 直接把源码仓库的 wheel（`vendor/`，随仓库提供）解到 `.sdk/`，不调用 pip、不写系统临时目录；只有 wheel 缺失或损坏才回退离线内核，判定结果逐项一致。
 
 浏览器打开 <http://127.0.0.1:8848/>：当前界面为单文件 `demo/web/index.html`，视觉基底来自 MotionSites AI Runtime 免费原版风格。全屏 10s 沙丘+二进制数字背景视频以 base64 内嵌 720p，页面使用 `<video autoplay muted loop playsinline>`，整个页面共用 fixed 背景视频；首屏 100svh。顶部居中是圆形 logo + 白色胶囊导航（政策核对 / 原文库 / 判定演示 / 技术说明）+ 右侧深色胶囊「本地运行」。信任胶囊显示 `9 份 gov.cn 原文 · 153 条原文映射`，并在运行时读取 `openjiuwen.Workflow · SDK 0.1.21`（来自 GET /api/runtime）。
 
@@ -176,15 +178,16 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
   POLISH_BASE=http://127.0.0.1:8861 node demo/evaluation/verify_ui_polish.mjs
   ```
 
-## 包内目录（v24 仅文档/媒体）
+## 包内目录（v25 仅文档/媒体）
 
 | 目录/文件 | 内容 |
 |---|---|
 | `README.md` / `提交说明.md` / `作品简介与创意说明.md` | 参赛说明、提交说明与作品简介 |
-| `presentation/` | 答辩 PPT（16 页，含内嵌截图；历史版本口径） |
+| `presentation/` | 答辩 PPT（16 页，含内嵌截图；v25 口径修订） |
 | `补充材料/` | 8 类补充材料、证据文档与 5 张界面截图（`.md`/`.png`） |
 | `docs/` | 技术方案、评分证据映射、边界说明等文档（`.md`/`.png`） |
 | `demo/video/`、`demo/demo_video.mp4` | 演示/实录视频（`.mp4`） |
+| `ecosystem/ecosystem_report.md` | 生态使用与贡献说明（v25 新增入包；2026-12-24 当前口径） |
 
 > 本包不含任何代码、配置、数据、测试、压缩包或日志文件；完整源码、可运行原型、测试、依赖清单见源码仓库 GitCode/AtomGit/GitHub。
 
@@ -198,7 +201,7 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 - **硬字幕保险版**（推荐评委用浏览器/<video> 直接播放）：
   - `demo/video/惠策通_DEMO_运行录像_1080p字幕版_硬字幕.mp4`：字幕已烧进画面，无需播放器加载 mov_text 软字幕流；ffprobe 仅 1 条 h264 视频流。
   - `demo/video/惠策通_JiuwenSwarm平台运行_1080p字幕版_硬字幕.mp4`：同上，平台自主调用实录的硬字幕版。
-  - `demo/demo_video.mp4` 是第一段 DEMO 硬字幕版的同字节副本（sha256 一致），方便按官方 4.2 建议目录直接找到演示视频。
+  - `demo/demo_video.mp4` 是第一段 DEMO 硬字幕版的同字节副本（sha256 一致），**即硬字幕版**，方便按官方 4.2 建议目录直接找到演示视频。
 
 两段均为 MP4、1080P、时长小于 5 分钟、大小小于 500 MB、含解说字幕。
 
@@ -210,13 +213,13 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 
 四企业形态自检实测分布：强匹配 7 / 需确认 7 / 不适用 6；样例 A 常州阿尔法（86人）口径为 04/01/00、样例 C 杭州味远餐饮为 00/00/05。**全部为团队自建测试，无真实用户试用，无第三方评测**。每日自动巡检真实政务源、持续提醒、按「到手金额 ÷ 申报成本」排序、制造业 30 条高频政策均为**上线目标 / 路线图**，当前未实现。
 
-产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献：共 6 个 PR（1 个已合并 + 5 个修复 PR open 待审，GitHub CLA 均已签）。GitCode `openJiuwen/jiuwenswarm!12151` 文档修复已合并（2026-12-11，非本队提的 issue #3523）；`openJiuwen/skillhub !381`（GitHub #364）、`!382`（GitHub #365）、`!387`（GitHub #378）、`!390`（GitHub #383，修 playground 路径规范化绕过 #286 与验活异常释放全量会话 #285，23 项本地测试）为 4 个 skillhub 修复 PR，均 open 待审；#365 原 AI 审查曾未发现问题（head `9f2a0d1` P1 已修，CI 绿，复审待跑）；#364 已按审查意见修订到 `17176dd`（两项 P2 自愈/标签保留）；#378 已按 P2 修订到 `70a8ae9`（平台占位符豁免收窄到 stdio-mcp 已声明且存在的 entrypoint、args 恰好一次，12 项回归测试通过）。另新增 agent-security 高影响安全修复 GitHub `openJiuwen-ai/agent-security#336` / GitCode `openJiuwen/agent-security!247`（Fixes #168：fetch 类工具 SSRF 仅拦 4 个精确 host，`127.0.0.2/[::1]/[fd00::1]/10.0.0.5/0.0.0.0/::ffff…` 内网/回环 IP 字面量被默认放行；新增本地 IP 字面量分类，保留显式 URL 规则、connection 例外与 runtime 既有契约，57 项回归；静态检查/UT SUCCESS、CLA 已签；原 AI 审查曾「未发现问题」，P1（未指定 IPv4 例外）已修并推 `9f2a0d1`（CI 绿、AI 复审待跑）、审查人 yyuse/吉烈已指派；open 待审，不写合并）。GitCode issue #7828 / GitHub #14498 已 ACCEPTED。
+产品化链路通过 `/api/batch`（园区批量画像）、`/api/channels`（IM 模板与本地向量记忆）现场核验；`healthcheck_zero.py` 已把这两个接口纳入端到端检查。社区贡献：共 6 个 PR（1 个已合并 + 5 个修复 PR open 待审，GitHub CLA 均已签）。GitCode `openJiuwen/jiuwenswarm!12151` 文档修复已合并（2026-12-11，非本队提的 issue #3523）；`openJiuwen/skillhub !381`（GitHub #364）、`!382`（GitHub #365）、`!387`（GitHub #378）、`!390`（GitHub #383，修 playground 路径规范化绕过 #286 与验活异常释放全量会话 #285，23 项本地测试）为 4 个 skillhub 修复 PR，均 open 待审；#365 原 AI 审查曾未发现问题（head `9f2a0d1` P1 已修（历史记录；#336 当前 label 含 ci-failed，待复审））；#364 已按审查意见修订到 `17176dd`（两项 P2 自愈/标签保留）；#378 已按 P2 修订到 `70a8ae9`（平台占位符豁免收窄到 stdio-mcp 已声明且存在的 entrypoint、args 恰好一次，12 项回归测试通过）。另新增 agent-security 高影响安全修复 GitHub `openJiuwen-ai/agent-security#336` / GitCode `openJiuwen/agent-security!247`（Fixes #168：fetch 类工具 SSRF 仅拦 4 个精确 host，`127.0.0.2/[::1]/[fd00::1]/10.0.0.5/0.0.0.0/::ffff…` 内网/回环 IP 字面量被默认放行；新增本地 IP 字面量分类，保留显式 URL 规则、connection 例外与 runtime 既有契约，57 项回归；静态检查曾 SUCCESS、CLA 已签；**当前 GitHub/GitCode label 含 `ci-failed`（待复审；本地 57 项回归）**；原 AI 审查曾「未发现问题」，P1（未指定 IPv4 例外）已修并推 `9f2a0d1`；open 待审，不写合并）。issue：GitHub jiuwenswarm #14498 open，label `sig/jiuwenswarm`/`priority/major`/`status/ACCEPTED` 均为 collaboration-bot 机器人添加（非维护者人工采纳）；GitCode jiuwenswarm #7828 open，仅 `sig/jiuwenswarm` 标签。
 
-（历史记录，2026-12-22 23:26 CST）Agentic Hub 当前状态（2026-12-22 23:26 CST 实时公开 Hub API 复核）：个人中心 **19 条 Hub 记录（仅清单事实，六类均有资产记录；5 条审核中不计入已上架）**：10 Skill / 4 SwarmSkill / 1 Plugin（`huicetong-policy-toolkit`，plugin_id `2dc52b0f820d4fe0b188b52b98ef0cdd`，审核中·公开）/ 2 MCP 连接器 / 1 专家 / 1 专家团。14 件已公开 APPROVED：10 Skill + 4 SwarmSkill；其中「惠策通政策匹配」Skill v1.1.0 安装量 9，「huicetong-policy-revision-swarm」SwarmSkill v1.0.0 安装量 8，其余已公开 12 件为 3 件安装量 3、9 件安装量 2（合计 44、最高 9）。另有 2 个 MCP 连接器 + 1 专家 + 1 专家团 + 1 个 Plugin 共 5 条记录尚未公开/待审，审核通过前不写成已上架。Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）公开复核为 `GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）公开复核为 `GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准。
+（历史记录，2026-12-22 23:26 CST）Agentic Hub 当时状态（2026-12-22 23:26 CST 实时公开 Hub API 复核；当前 2026-12-24 口径见顶部「当前生态状态」段：23 条全部 APPROVED public）：个人中心 **19 条 Hub 记录（仅清单事实，六类均有资产记录；5 条审核中不计入已上架）**：10 Skill / 4 SwarmSkill / 1 Plugin（`huicetong-policy-toolkit`，plugin_id `2dc52b0f820d4fe0b188b52b98ef0cdd`，审核中·公开）/ 2 MCP 连接器 / 1 专家 / 1 专家团。14 件已公开 APPROVED：10 Skill + 4 SwarmSkill；其中「惠策通政策匹配」Skill v1.1.0 安装量 9，「huicetong-policy-revision-swarm」SwarmSkill v1.0.0 安装量 8，其余已公开 12 件为 3 件安装量 3、9 件安装量 2（合计 44、最高 9）。另有 2 个 MCP 连接器 + 1 专家 + 1 专家团 + 1 个 Plugin 共 5 条记录尚未公开/待审，审核通过前不写成已上架。Hub 政策匹配 Skill（asset_id=1c09526b10d24e899446635762f5350a）公开复核为 `GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=1c09526b10d24e899446635762f5350a` HTTP 200 / total=1 / `moderation_status=APPROVED` / `visibility=public`；政策修订 SwarmSkill（asset_id=576d6b6989a0445eaf0c1c468b21ad64）公开复核为 `GET https://agentichub.openjiuwen.com/api/v1/plugins?asset_id=576d6b6989a0445eaf0c1c468b21ad64` HTTP 200 / total=1 / `APPROVED` / `public`，以 `docs/ecosystem_external_evidence.txt` 首行“复核时间”为准。
 
-14 件新增代码型资产（9 Skill / 3 SwarmSkill / 1 MCP 连接器 / 1 Plugin）均通过 `agentichub validate` 与各自 selftest（Plugin 包 4 个工具、22 项 unittest，zip sha256 `8e8c8833f45aae634234a6a5054f933c9130e98a709754c031e212b00f580d2f`）；另 10 件仅人设说明、无代码与自测的候选已从 Hub 主动删除，不凑数量。合规 MCP 连接器 v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，当前仍未公开/待审，审核通过前不计入已上架资产。以上状态由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`。
+14 件新增代码型资产（9 Skill / 3 SwarmSkill / 1 MCP 连接器 / 1 Plugin）均通过 `agentichub validate` 与各自 selftest（Plugin 包 4 个工具、22 项 unittest，zip sha256 `8e8c8833f45aae634234a6a5054f933c9130e98a709754c031e212b00f580d2f`）；另 10 件仅人设说明、无代码与自测的候选已从 Hub 主动删除，不凑数量。合规 MCP 连接器 v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，当时仍未公开/待审，审核通过前不计入已上架资产（历史口径；截至 2026-12-24 已 APPROVED public）。以上状态由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`。
 
-2026-12-23 更新：AgenticHub 个人中心共 **23 条记录**（此前 20 条 + 本次 3 个插件上传回执）。已公开 APPROVED 仍为 14 件（10 Skill + 4 SwarmSkill）；审核中 9 条：2 MCP / 1 专家 / 1 专家团 / 5 个 Plugin（`huicetong-policy-toolkit` `2dc52b0f820d4fe0b188b52b98ef0cdd`、`huicetong-policy-evidence-rail` `6a66d63e332e420eb27ff0ab79d15c4f`、`yagni-scope-gate` `bd91b348cd0d4fa0a91be875f1fffae0`、`perf-ab-evidence` `280e192775674369a3968a2277ecc34c`、`fresh-eyes-assumption-audit` `766da86500b54109bba79e999a1d5759`；除前两个政策插件外，后三个于 2026-12-23 上传，全部审核中，不写成已上架）。三个新插件的完整合同、测试与边界见各插件包及上传回执（`out/REPORT.md`；未上传前/审核通过前不宣称公开）。
+2026-12-23 更新（历史记录；当前 2026-12-24 口径见顶部「当前生态状态」段与下方 2026-12-24 更新段）：AgenticHub 个人中心共 **23 条记录**（此前 20 条 + 本次 3 个插件上传回执）。已公开 APPROVED 仍为 14 件（10 Skill + 4 SwarmSkill）；审核中 9 条：2 MCP / 1 专家 / 1 专家团 / 5 个 Plugin（`huicetong-policy-toolkit` `2dc52b0f820d4fe0b188b52b98ef0cdd`、`huicetong-policy-evidence-rail` `6a66d63e332e420eb27ff0ab79d15c4f`、`yagni-scope-gate` `bd91b348cd0d4fa0a91be875f1fffae0`、`perf-ab-evidence` `280e192775674369a3968a2277ecc34c`、`fresh-eyes-assumption-audit` `766da86500b54109bba79e999a1d5759`；除前两个政策插件外，后三个于 2026-12-23 上传，当时全部审核中、不写成已上架（历史口径；截至 2026-12-24 已 APPROVED public）。三个新插件的完整合同、测试与边界见各插件包及上传回执（`out/REPORT.md`；未上传前/审核通过前不宣称公开）。
 
 2026-12-24 更新：5 个插件 1.0.0 已 APPROVED 并公开；1.0.1 已于 2026-12-23 提交 AgenticHub（version 级状态 PENDING，等待审核，公开最新仍为 1.0.0）。5 个插件 1.0.1 源码已入源码仓库，GitHub 镜像已补建（https://github.com/haoxu-dev/openjiuwen-113-huicetong）。
 
