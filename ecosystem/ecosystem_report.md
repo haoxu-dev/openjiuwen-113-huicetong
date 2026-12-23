@@ -9,7 +9,7 @@
 - **Hub**：公开资产 **23 条全部 APPROVED + public**（10 Skill / 4 SwarmSkill / 5 Plugin / 2 MCP / 1 专家（agent-template）/ 1 专家团（agent-group）；安装量合计 44、最高 9）；5 个 Plugin 公开最新 **1.0.0 APPROVED**，**1.0.1 为 version 级 PENDING**（2026-12-23 提交，等待审核，不写已过审）。
 - **社区 PR（6 个，双站镜像不重复计数）**：**1 合并**（jiuwenswarm #15048（https://github.com/openJiuwen-ai/jiuwenswarm/pull/15048；GitCode !12151）文档 PR，2026-12-11；唯一合并 PR）+ **5 修复 open 未合并**（skillhub #364/!381、#365/!382、#378/!387、#383/!390、agent-security #336/!247）。#336/!247：本地 57 项回归；**当前 GitHub/GitCode label 含 `ci-failed`（待复审）**；不写「CI SUCCESS/CI 绿」。
 - **issue**：GitHub jiuwenswarm #14498 open，label `sig/jiuwenswarm`、`priority/major`、`status/ACCEPTED` 均为 collaboration-bot 机器人添加（非维护者人工采纳）；GitCode jiuwenswarm #7828 open，仅 `sig/jiuwenswarm` 标签。
-- **源码仓库**：三站同 main（GitCode/AtomGit/GitHub，链接见文件头）。平台：v24 已上传（2026-12-23 18:24，4/10，评分中）；v25 为 2026-12-24 修订候选（尚未上传）。
+- **源码仓库**：三站同 main（GitCode/AtomGit/GitHub，链接见文件头）。平台：v25 修订版（2026-12-24，已上传华为云 DEMO 阶段，状态「评分中」；上传次数以平台记录为准）；v24（2026-12-23 18:24，4/10，评分中）为历史提交。
 
 ## 当前一句话结论（2026-12-24 版）
 
