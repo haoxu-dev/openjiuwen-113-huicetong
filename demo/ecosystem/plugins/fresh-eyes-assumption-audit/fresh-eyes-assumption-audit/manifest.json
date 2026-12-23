@@ -1,0 +1,104 @@
+{
+  "version": "1.0.1",
+  "package_type": "plugin",
+  "id": "fresh-eyes-assumption-audit",
+  "name": "零历史假设审计",
+  "description": "借鉴 Elephant/Goldfish 零历史评审概念：只读 requirement+diff+可选 constraints 构造评审包，扫描实现默认依赖但需求未声明的边界/前提/权衡，产出带 0-based diff 锚点与问作者问题的假设账本，交人类拍板。不判断是否越界（归 yagni-scope-gate），不评质量，不自动改码。",
+  "display_name": {
+    "en": "Fresh-Eyes Assumption Audit",
+    "zh": "零历史假设审计"
+  },
+  "display_description": {
+    "en": "Zero-history assumption audit: pack only requirement + diff + optional constraints, scan for unstated boundaries/premises/trade-offs the implementation silently assumes, and emit an assumption ledger with 0-based diff anchors and questions for the author. Does not judge scope authorization (that is yagni-scope-gate), does not rate quality, never edits code.",
+    "zh": "零历史假设审计：只打包 requirement+diff+可选 constraints，扫描实现默认依赖但需求未声明的边界/前提/权衡，产出带 0-based diff 锚点与问作者问题的假设账本。不判断是否越界（归 yagni-scope-gate），不评质量，不自动改码。"
+  },
+  "category": "software-development",
+  "source": "local",
+  "avatar": "",
+  "default_init_input": {
+    "zh": "请对这份需求与 diff 做零历史假设审计：",
+    "en": "Please run a zero-history assumption audit on this requirement and diff: "
+  },
+  "tags": [
+    {
+      "en": "fresh-eyes",
+      "zh": "零历史新鲜眼"
+    },
+    {
+      "en": "assumption",
+      "zh": "假设"
+    },
+    {
+      "en": "audit",
+      "zh": "审计"
+    },
+    {
+      "en": "agentrail",
+      "zh": "AgentRail护栏"
+    },
+    {
+      "en": "openjiuwen",
+      "zh": "openJiuwen"
+    }
+  ],
+  "quick_inputs": [
+    {
+      "en": "Pack this requirement + diff for zero-history review: <paste requirement> + <paste diff>",
+      "zh": "打包这份需求与 diff 做零历史评审：<粘贴需求> + <粘贴 diff>"
+    },
+    {
+      "en": "Scan this diff for unstated assumptions: <paste requirement> + <paste diff>",
+      "zh": "扫描这份 diff 的未声明假设：<粘贴需求> + <粘贴 diff>"
+    },
+    {
+      "en": "Build the assumption ledger before approving this PR: <paste requirement> + <paste diff>",
+      "zh": "批准这个 PR 前先建假设账本：<粘贴需求> + <粘贴 diff>"
+    }
+  ],
+  "skills": [
+    {
+      "dir": "./skills/fresh-eyes-assumption-workflow",
+      "mode": "all"
+    }
+  ],
+  "tools": [
+    {
+      "file": "tools/fresh_eyes_pack.py",
+      "class": "FreshEyesPackTool",
+      "display_name": {
+        "en": "Fresh-Eyes Pack",
+        "zh": "零历史评审包构造"
+      },
+      "display_description": {
+        "en": "Build a zero-history review pack from requirement + diff + optional constraints only; history-like fields are ignored.",
+        "zh": "只从 requirement+diff+可选 constraints 构造零历史评审包；历史类字段一律忽略。"
+      }
+    },
+    {
+      "file": "tools/assumption_signal_scan.py",
+      "class": "AssumptionSignalScanTool",
+      "display_name": {
+        "en": "Assumption Signal Scan",
+        "zh": "假设信号扫描"
+      },
+      "display_description": {
+        "en": "Scan the pack with 10 static detectors for unstated/contradicted premises; emit candidates, open questions and a Chinese ledger. Stated signals are suppressed.",
+        "zh": "用 10 类静态检测器扫描包内未声明/冲突前提，产出候选、问作者问题与中文账本；已声明信号被抑制。"
+      }
+    }
+  ],
+  "rails": [
+    {
+      "file": "rails/fresh_eyes_assumption_rail.py",
+      "class": "FreshEyesAssumptionRail",
+      "display_name": {
+        "en": "Fresh-Eyes Assumption Rail",
+        "zh": "零历史假设账本护栏"
+      },
+      "display_description": {
+        "en": "Runtime guardrail: blocks a direct approve/merge conclusion in a review context unless an assumption ledger or an explicit no-unstated-assumptions statement is present.",
+        "zh": "运行时护栏：评审语境下的直接批准/合并结论，若没有假设账本或明确的未发现未声明假设声明则拦截。"
+      }
+    }
+  ]
+}

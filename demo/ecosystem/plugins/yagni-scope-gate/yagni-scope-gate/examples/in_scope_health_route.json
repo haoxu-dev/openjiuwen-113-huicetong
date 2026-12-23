@@ -1,0 +1,142 @@
+{
+  "name": "in_scope_health_route",
+  "description": "合规示例：需求授权 /health 健康检查端点，路由 diff 命中条款 -> PASS",
+  "tool": "scope_diff_audit",
+  "contract": {
+    "schema": "yagni-scope-contract/v1",
+    "requirement_text": "# 需求：健康检查端点\n- 为服务添加 /health 健康检查端点；\n- 返回 200 和 JSON 状态；\n非目标：不改数据库 schema。\n",
+    "clauses": [
+      {
+        "id": "R1",
+        "text": "为服务添加 /health 健康检查端点",
+        "line_no": 1,
+        "keywords": [
+          "health"
+        ],
+        "concepts": [
+          "health",
+          "route_api"
+        ]
+      },
+      {
+        "id": "R2",
+        "text": "返回 200 和 JSON 状态",
+        "line_no": 2,
+        "keywords": [
+          "json"
+        ],
+        "concepts": []
+      }
+    ],
+    "non_goals": [
+      {
+        "id": "NG1",
+        "text": "非目标：不改数据库 schema",
+        "line_no": 3,
+        "source": "requirement",
+        "concepts": [
+          "persistence"
+        ],
+        "keywords": [
+          "schema"
+        ]
+      }
+    ],
+    "constraints": [],
+    "allowed_paths": [],
+    "contract_hash": "2d5d88d4fafc52a1dd945be2b55ddd160147429dd9772b9802d4e75b3b62b889"
+  },
+  "input": {
+    "diff": "diff --git a/app.py b/app.py\nindex 111..222 100644\n--- a/app.py\n+++ b/app.py\n@@ -8,6 +8,9 @@ def create_app():\n     app = Flask(__name__)\n\n+    @app.get(\"/health\")\n+    def health():\n+        return {\"status\": \"ok\"}, 200\n+\n     @app.get(\"/orders\")\n     def orders():\n         return list_orders()\n",
+    "contract": {
+      "schema": "yagni-scope-contract/v1",
+      "requirement_text": "# 需求：健康检查端点\n- 为服务添加 /health 健康检查端点；\n- 返回 200 和 JSON 状态；\n非目标：不改数据库 schema。\n",
+      "clauses": [
+        {
+          "id": "R1",
+          "text": "为服务添加 /health 健康检查端点",
+          "line_no": 1,
+          "keywords": [
+            "health"
+          ],
+          "concepts": [
+            "health",
+            "route_api"
+          ]
+        },
+        {
+          "id": "R2",
+          "text": "返回 200 和 JSON 状态",
+          "line_no": 2,
+          "keywords": [
+            "json"
+          ],
+          "concepts": []
+        }
+      ],
+      "non_goals": [
+        {
+          "id": "NG1",
+          "text": "非目标：不改数据库 schema",
+          "line_no": 3,
+          "source": "requirement",
+          "concepts": [
+            "persistence"
+          ],
+          "keywords": [
+            "schema"
+          ]
+        }
+      ],
+      "constraints": [],
+      "allowed_paths": [],
+      "contract_hash": "2d5d88d4fafc52a1dd945be2b55ddd160147429dd9772b9802d4e75b3b62b889"
+    }
+  },
+  "output": {
+    "success": true,
+    "verdict": "PASS",
+    "findings": [
+      {
+        "status": "IN_SCOPE",
+        "rule": "REQUIREMENT_MATCH",
+        "file": "app.py",
+        "hunk_index": 0,
+        "side": "hunk",
+        "line_no": 9,
+        "anchor": "app.py#L9",
+        "quote": "    @app.get(\"/health\")",
+        "requirement_ids": [
+          "R1"
+        ],
+        "reason": "该 hunk 与需求条款 R1 存在确定性关键词/概念匹配",
+        "fix_hint": null
+      }
+    ],
+    "summary": {
+      "files_changed": 1,
+      "hunks": 1,
+      "added_lines": 4,
+      "removed_lines": 0,
+      "out_of_scope": 0,
+      "in_scope_hunks": 1,
+      "neutral_hunks": 0,
+      "unresolved_hunks": 0,
+      "covered_requirement_ids": [
+        "R1"
+      ],
+      "uncovered_requirement_ids": [
+        "R2"
+      ]
+    },
+    "coverage": {
+      "R1": [
+        "app.py#L9"
+      ],
+      "R2": []
+    },
+    "markdown_report": "# 范围契约·YAGNI 门禁 审计报告\n\n**结论：PASS（已识别扩张面上有需求依据）**\n\n## 统计摘要\n\n- 变更文件数：1\n- Hunk 总数：1\n- 新增行数：4\n- 删除行数：0\n- 越界（OUT_OF_SCOPE）发现：0\n- 在范围内 hunk：1\n- 中性 hunk：0\n- 未确认 hunk：0\n- 已覆盖需求条款：R1\n- 未覆盖需求条款：R2\n\n## 逐 Hunk 发现\n\n| anchor | status | rule | requirement | 理由 | fix_hint |\n| --- | --- | --- | --- | --- | --- |\n| `app.py#L9` | 在范围内 | REQUIREMENT_MATCH | R1 | 该 hunk 与需求条款 R1 存在确定性关键词/概念匹配 | - |\n\n---\n\n> 本报告只是确定性信号：不评代码质量/安全/性能，不替代人工评审，不表示改动可以合并或不可以合并。\n",
+    "contract_hash": "2d5d88d4fafc52a1dd945be2b55ddd160147429dd9772b9802d4e75b3b62b889",
+    "strict": true
+  }
+}

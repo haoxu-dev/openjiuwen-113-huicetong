@@ -1,0 +1,192 @@
+{
+  "name": "protocol_latency",
+  "tool": "perf_protocol_build",
+  "input": {
+    "workload_id": "checkout-api",
+    "metric": "p95_latency",
+    "unit": "ms",
+    "direction": "lower_better",
+    "samples": 12,
+    "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+    "warmup": 2,
+    "seed": 42,
+    "command_before": "python bench.py --scenario checkout --phase before",
+    "command_after": "python bench.py --scenario checkout --phase after",
+    "environment_id": "staging-node-01",
+    "min_relative_gain": 0.1
+  },
+  "output": {
+    "success": true,
+    "protocol": {
+      "schema": "perf-ab-protocol/v1",
+      "workload_id": "checkout-api",
+      "metric": "p95_latency",
+      "unit": "ms",
+      "direction": "lower_better",
+      "samples": 12,
+      "warmup": 2,
+      "seed": 42,
+      "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+      "environment_id": "staging-node-01",
+      "command_before": "python bench.py --scenario checkout --phase before",
+      "command_after": "python bench.py --scenario checkout --phase after",
+      "confidence": 0.95,
+      "bootstrap_iterations": 1000,
+      "bootstrap_seed": 506952083,
+      "run_plan": {
+        "paired": true,
+        "pairs": 12,
+        "sequence": [
+          "after",
+          "before",
+          "before",
+          "after",
+          "before",
+          "after",
+          "before",
+          "after",
+          "after",
+          "before",
+          "after",
+          "before",
+          "after",
+          "before",
+          "before",
+          "after",
+          "before",
+          "after",
+          "before",
+          "after",
+          "before",
+          "after",
+          "after",
+          "before"
+        ],
+        "order_method": "seeded_per_pair_ab_ba"
+      },
+      "pass_criteria": {
+        "correctness_required": true,
+        "min_relative_gain": 0.1,
+        "confidence": 0.95,
+        "bootstrap_iterations": 1000,
+        "direction": "lower_better",
+        "ci_lower_must_exceed": 0.0
+      },
+      "protocol_hash": "cc70a4d2c5983beb923543ce98f554dee5be71063a937c5520465bb0b45c3262"
+    },
+    "protocol_hash": "cc70a4d2c5983beb923543ce98f554dee5be71063a937c5520465bb0b45c3262",
+    "markdown_brief": "## A/B 测试协议摘要\n\n- 工作负载（workload_id）：`checkout-api`\n- 指标（metric）：`p95_latency`（单位：ms）\n- 方向（direction）：`lower_better`（lower_better=越小越好，higher_better=越大越好）\n- 样本量（samples）：12 对（配对执行，每对顺序按 seed=42 随机化 AB/BA）\n- 预热（warmup）：2 轮\n- 环境（environment_id）：`staging-node-01`\n- 输入哈希（input_hash）：`sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b`\n- 判定阈值（min_relative_gain）：10.0%（中位数相对改善须达到该比例）\n- 置信水平：0.95（bootstrap 1000 次，seed=506952083）\n\n执行提示：修复前后使用**同一负载/同一输入/同一环境**，保持相同样本数；每对按 run_plan.sequence 的顺序执行；保留两侧输出的正确性证据（输出哈希或显式声明）。本工具只定义协议，不执行任何压测，也不虚构数据。",
+    "warnings": [],
+    "collection_template": {
+      "before": [
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        }
+      ],
+      "after": [
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        },
+        {
+          "metric": null,
+          "correctness_output_hash": null
+        }
+      ],
+      "metadata": {
+        "environment_id": "staging-node-01",
+        "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+        "warmup_completed": true,
+        "units": {
+          "before": "ms",
+          "after": "ms"
+        }
+      }
+    }
+  }
+}

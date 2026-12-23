@@ -1,0 +1,11 @@
+"name": "fresh-eyes-assumption-audit"
+"version": "1.0.1"
+"display_name": "零历史假设审计"
+"description": "借鉴 Elephant/Goldfish 零历史评审概念：只读 requirement+diff+可选 constraints 构造评审包，扫描实现默认依赖但需求未声明的边界/前提/权衡，产出带 0-based diff 锚点与问作者问题的假设账本，交人类拍板。不判断是否越界（归 yagni-scope-gate），不评质量，不自动改码。"
+"runtime": {
+  "type": "agent-plugin"
+}
+"metadata": {
+  "author": "惠策通团队",
+  "tags": ["fresh-eyes", "assumption", "audit", "agentrail", "openjiuwen"]
+}

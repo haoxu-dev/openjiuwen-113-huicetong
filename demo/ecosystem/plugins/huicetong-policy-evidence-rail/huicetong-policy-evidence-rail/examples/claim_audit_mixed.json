@@ -1,0 +1,24 @@
+{
+  "example": "policy_claim_audit_pass_and_fail",
+  "description": "政策答复草稿审计：正常引用 PASS，编造文号/数字/引文/链接 FAIL，需确认 UNRESOLVED。行号 0-based。",
+  "input": {
+    "text": "根据财政部 税务总局公告2023年第6号（F2023-06#L3），小型微利企业年应纳税所得额不超过100万元的部分，减按25%计入应纳税所得额，按20%的税率缴纳企业所得税。执行期限为2023年1月1日至2024年12月31日。另据国家税务总局公告2024年第99号，研发费用可加计扣除500万元。具体条件需确认。",
+    "strict": true
+  },
+  "expected_output_excerpt": {
+    "success": true,
+    "summary": {
+      "claims": 3,
+      "overall": "FAIL",
+      "blocked": 1
+    },
+    "claims_status": ["PASS", "FAIL", "UNRESOLVED"],
+    "fail_reasons": [
+      "文号 国家税务总局公告2024年第99号 未出现在任何可信语料中，疑似编造",
+      "政策数字 500万元 未在可信语料中找到，疑似编造阈值/比例/金额"
+    ],
+    "unresolved_reason": "具体条件需确认（无具体数字/文号，仅提示待核实）"
+  },
+  "custom_documents_note": "省略 documents 时使用内置 9 份快照；提供自定义 documents 时按同样规则核验。空数组报错（不回退）。",
+  "notes": "本示例展示三类状态共存；实际审计请传入完整草稿。"
+}

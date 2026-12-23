@@ -1,0 +1,252 @@
+{
+  "name": "audit_proven",
+  "tool": "perf_ab_audit",
+  "input": {
+    "protocol": {
+      "schema": "perf-ab-protocol/v1",
+      "workload_id": "checkout-api",
+      "metric": "p95_latency",
+      "unit": "ms",
+      "direction": "lower_better",
+      "samples": 12,
+      "warmup": 2,
+      "seed": 42,
+      "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+      "environment_id": "staging-node-01",
+      "command_before": "python bench.py --scenario checkout --phase before",
+      "command_after": "python bench.py --scenario checkout --phase after",
+      "confidence": 0.95,
+      "bootstrap_iterations": 1000,
+      "bootstrap_seed": 506952083,
+      "run_plan": {
+        "paired": true,
+        "pairs": 12,
+        "sequence": [
+          "after",
+          "before",
+          "before",
+          "after",
+          "before",
+          "after",
+          "before",
+          "after",
+          "after",
+          "before",
+          "after",
+          "before",
+          "after",
+          "before",
+          "before",
+          "after",
+          "before",
+          "after",
+          "before",
+          "after",
+          "before",
+          "after",
+          "after",
+          "before"
+        ],
+        "order_method": "seeded_per_pair_ab_ba"
+      },
+      "pass_criteria": {
+        "correctness_required": true,
+        "min_relative_gain": 0.1,
+        "confidence": 0.95,
+        "bootstrap_iterations": 1000,
+        "direction": "lower_better",
+        "ci_lower_must_exceed": 0.0
+      },
+      "protocol_hash": "cc70a4d2c5983beb923543ce98f554dee5be71063a937c5520465bb0b45c3262"
+    },
+    "before": [
+      100.0,
+      101.0,
+      99.0,
+      100.5,
+      99.5,
+      100.0,
+      101.5,
+      99.0,
+      100.0,
+      100.5,
+      99.8,
+      100.2
+    ],
+    "after": [
+      60.0,
+      61.0,
+      59.0,
+      60.5,
+      59.5,
+      60.0,
+      61.5,
+      59.0,
+      60.0,
+      60.5,
+      59.8,
+      60.2
+    ],
+    "output_hash_before": "sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff",
+    "output_hash_after": "sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff",
+    "environment_id": "staging-node-01",
+    "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+    "warmup_completed": true
+  },
+  "output": {
+    "success": true,
+    "verdict": "PROVEN",
+    "reason": "95% CI [39.50%, 40.50%] 完全高于 0，且实测改善 40.00% >= 阈值 10.00%：提升被证据支持",
+    "reason_code": "CI_ABOVE_ZERO_AND_MIN_GAIN_MET",
+    "stats": {
+      "before": {
+        "n": 12,
+        "mean": 100.08333333333333,
+        "median": 100.0,
+        "p95": 101.5,
+        "stdev": 0.7383437648897128,
+        "min": 99.0,
+        "max": 101.5
+      },
+      "after": {
+        "n": 12,
+        "mean": 60.083333333333336,
+        "median": 60.0,
+        "p95": 61.5,
+        "stdev": 0.7383437648897128,
+        "min": 59.0,
+        "max": 61.5
+      }
+    },
+    "relative_gain": 0.4,
+    "relative_gain_pct": 40.0,
+    "ci95": [
+      0.395,
+      0.4049875311720698
+    ],
+    "ci95_pct": [
+      39.5,
+      40.49875311720698
+    ],
+    "effect_size": 54.17530681792219,
+    "max_claimable_gain_pct": 39.5,
+    "correctness": {
+      "ok": true,
+      "basis": "output_hash"
+    },
+    "evidence_id": "6b55c2a3b112d4ee7c1915918b20267337810e9bfd293b900cc1c41635e1741a",
+    "evidence_bundle": {
+      "schema": "perf-evidence/v1",
+      "protocol": {
+        "schema": "perf-ab-protocol/v1",
+        "workload_id": "checkout-api",
+        "metric": "p95_latency",
+        "unit": "ms",
+        "direction": "lower_better",
+        "samples": 12,
+        "warmup": 2,
+        "seed": 42,
+        "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+        "environment_id": "staging-node-01",
+        "command_before": "python bench.py --scenario checkout --phase before",
+        "command_after": "python bench.py --scenario checkout --phase after",
+        "confidence": 0.95,
+        "bootstrap_iterations": 1000,
+        "bootstrap_seed": 506952083,
+        "run_plan": {
+          "paired": true,
+          "pairs": 12,
+          "sequence": [
+            "after",
+            "before",
+            "before",
+            "after",
+            "before",
+            "after",
+            "before",
+            "after",
+            "after",
+            "before",
+            "after",
+            "before",
+            "after",
+            "before",
+            "before",
+            "after",
+            "before",
+            "after",
+            "before",
+            "after",
+            "before",
+            "after",
+            "after",
+            "before"
+          ],
+          "order_method": "seeded_per_pair_ab_ba"
+        },
+        "pass_criteria": {
+          "correctness_required": true,
+          "min_relative_gain": 0.1,
+          "confidence": 0.95,
+          "bootstrap_iterations": 1000,
+          "direction": "lower_better",
+          "ci_lower_must_exceed": 0.0
+        },
+        "protocol_hash": "cc70a4d2c5983beb923543ce98f554dee5be71063a937c5520465bb0b45c3262"
+      },
+      "before": [
+        100.0,
+        101.0,
+        99.0,
+        100.5,
+        99.5,
+        100.0,
+        101.5,
+        99.0,
+        100.0,
+        100.5,
+        99.8,
+        100.2
+      ],
+      "after": [
+        60.0,
+        61.0,
+        59.0,
+        60.5,
+        59.5,
+        60.0,
+        61.5,
+        59.0,
+        60.0,
+        60.5,
+        59.8,
+        60.2
+      ],
+      "output_hash_before": "sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff",
+      "output_hash_after": "sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff",
+      "correctness_preserved": null,
+      "environment_id": "staging-node-01",
+      "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+      "warmup_completed": true
+    },
+    "evidence_comment": "<!-- perf-evidence {\"after\":[60.0,61.0,59.0,60.5,59.5,60.0,61.5,59.0,60.0,60.5,59.8,60.2],\"before\":[100.0,101.0,99.0,100.5,99.5,100.0,101.5,99.0,100.0,100.5,99.8,100.2],\"correctness_preserved\":null,\"environment_id\":\"staging-node-01\",\"input_hash\":\"sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b\",\"output_hash_after\":\"sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff\",\"output_hash_before\":\"sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff\",\"protocol\":{\"bootstrap_iterations\":1000,\"bootstrap_seed\":506952083,\"command_after\":\"python bench.py \\u002d\\u002dscenario checkout \\u002d\\u002dphase after\",\"command_before\":\"python bench.py \\u002d\\u002dscenario checkout \\u002d\\u002dphase before\",\"confidence\":0.95,\"direction\":\"lower_better\",\"environment_id\":\"staging-node-01\",\"input_hash\":\"sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b\",\"metric\":\"p95_latency\",\"pass_criteria\":{\"bootstrap_iterations\":1000,\"ci_lower_must_exceed\":0.0,\"confidence\":0.95,\"correctness_required\":true,\"direction\":\"lower_better\",\"min_relative_gain\":0.1},\"protocol_hash\":\"cc70a4d2c5983beb923543ce98f554dee5be71063a937c5520465bb0b45c3262\",\"run_plan\":{\"order_method\":\"seeded_per_pair_ab_ba\",\"paired\":true,\"pairs\":12,\"sequence\":[\"after\",\"before\",\"before\",\"after\",\"before\",\"after\",\"before\",\"after\",\"after\",\"before\",\"after\",\"before\",\"after\",\"before\",\"before\",\"after\",\"before\",\"after\",\"before\",\"after\",\"before\",\"after\",\"after\",\"before\"]},\"samples\":12,\"schema\":\"perf-ab-protocol/v1\",\"seed\":42,\"unit\":\"ms\",\"warmup\":2,\"workload_id\":\"checkout-api\"},\"schema\":\"perf-evidence/v1\",\"warmup_completed\":true} -->",
+    "warnings": [],
+    "summary": {
+      "verdict": "PROVEN",
+      "reason_code": "CI_ABOVE_ZERO_AND_MIN_GAIN_MET",
+      "samples": 12,
+      "median_before": 100.0,
+      "median_after": 60.0,
+      "relative_gain_pct": 40.0,
+      "ci95_pct": [
+        39.5,
+        40.4988
+      ],
+      "max_claimable_gain_pct": 39.5,
+      "correctness_ok": true,
+      "unit": "ms",
+      "metric": "p95_latency"
+    },
+    "markdown_report": "## 性能 A/B 实测证据审计\n\n**判定：PROVEN（提升被证据支持）**（`CI_ABOVE_ZERO_AND_MIN_GAIN_MET`）\n\n95% CI [39.50%, 40.50%] 完全高于 0，且实测改善 40.00% >= 阈值 10.00%：提升被证据支持\n\n| 项目 | 修复前 (before) | 修复后 (after) |\n| --- | --- | --- |\n| 中位数 (p95_latency) | 100.0 ms | 60.0 ms |\n| 均值 | 100.0833 ms | 60.0833 ms |\n| p95 | 101.5 ms | 61.5 ms |\n| 样本标准差 | 0.7383 | 0.7383 |\n| 样本量 | 12 | 12 |\n\n- 相对改善（中位数，正=更好）：40.0%\n- 95% CI（bootstrap，确定性 seed）：[39.5%, 40.4988%]\n- **可宣称上限（max_claimable_gain_pct，95% CI 下界）：39.5%**\n- 正确性证据：通过（依据：输出哈希一致）\n- 协议哈希：`cc70a4d2c5983beb923543ce98f554dee5be71063a937c5520465bb0b45c3262`\n- 证据 ID：`6b55c2a3b112d4ee7c1915918b20267337810e9bfd293b900cc1c41635e1741a`\n\n> 声明约束：仅核验本实测证据；不预测未来、不修代码、不外推到未测负载。只有 verdict 为 PROVEN 时才可在 95% CI 下界（39.5%）以内宣称提升。回复中请原样附带 audit 输出中的 evidence_comment 证据注释块。"
+  }
+}

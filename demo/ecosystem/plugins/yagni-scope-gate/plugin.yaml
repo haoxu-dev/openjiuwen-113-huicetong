@@ -1,0 +1,11 @@
+"name": "yagni-scope-gate"
+"version": "1.0.1"
+"display_name": "范围契约·YAGNI 门禁"
+"description": "范围契约·YAGNI 门禁：把需求文本结构化为 R1..Rn 条款契约，再对 unified diff 逐 hunk 审计，只把没有需求授权的可枚举外部扩张面（新增依赖/路由/CLI 参数/环境变量/公开符号/越出 allowed_paths/违反非目标）判为 OUT_OF_SCOPE。不评质量/安全/性能，不建议合并与否，不改代码。"
+"runtime": {
+  "type": "agent-plugin"
+}
+"metadata": {
+  "author": "惠策通团队",
+  "tags": ["yagni", "scope", "diff", "agentrail", "openjiuwen"]
+}

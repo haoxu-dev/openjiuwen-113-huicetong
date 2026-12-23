@@ -1,0 +1,11 @@
+"name": "huicetong-policy-evidence-rail"
+"version": "1.0.1"
+"display_name": "惠策通·政策证据护栏"
+"description": "政策原文结构化、证据核验、版本比对与运行时护栏：把 gov.cn 政策原文变成 0-based 可核验锚点，逐条审计政策答复中的文号/数字/引文/URL/过度承诺，拦截未通过核验的表述。"
+"runtime": {
+  "type": "agent-plugin"
+}
+"metadata": {
+  "author": "惠策通团队",
+  "tags": ["policy", "evidence", "gov-doc", "openjiuwen", "agentrail"]
+}

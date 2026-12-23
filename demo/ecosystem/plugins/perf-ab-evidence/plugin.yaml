@@ -1,0 +1,9 @@
+name: "perf-ab-evidence"
+version: "1.0.1"
+display_name: "性能 A/B 证据闭环"
+description: "性能 A/B 证据闭环：构建同负载对照协议、核验修复前后实测数据、确定性 bootstrap 统计判定、声明防夸大护栏。只核验声称的性能提升是否有合格 A/B 证据支持，不采样、不找热点、不执行 benchmark、不改代码。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "惠策通团队"
+  tags: ["performance", "ab-test", "evidence", "agentrail", "openjiuwen"]

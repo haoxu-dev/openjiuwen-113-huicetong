@@ -1,0 +1,49 @@
+{
+  "example": "policy_version_diff_numeric_change",
+  "description": "同一政策新旧两版比对：条款内数字/期限变化标 changed+material+numeric_changes；新增条款标 added；未变标 unchanged。行号 0-based。",
+  "input": {
+    "old_text": "一、对小型微利企业年应纳税所得额不超过100万元的部分，减半征收个人所得税。执行至2024年12月31日。\n二、本公告自2023年1月1日起施行。",
+    "new_text": "一、对小型微利企业年应纳税所得额不超过200万元的部分，减半征收个人所得税。执行至2027年12月31日。\n二、本公告自2023年1月1日起施行。\n三、新增对个体工商户的专项扶持条款。",
+    "old_doc_id": "OLD-2023",
+    "new_doc_id": "NEW-2027"
+  },
+  "expected_output_excerpt": {
+    "success": true,
+    "summary": {
+      "old_clauses": 2,
+      "new_clauses": 3,
+      "added": 1,
+      "removed": 0,
+      "changed": 1,
+      "unchanged": 1,
+      "material_changes": 2
+    },
+    "changes": [
+      {
+        "change_type": "changed",
+        "old_article": "一、",
+        "new_article": "一、",
+        "old_anchor": "OLD-2023#L0",
+        "new_anchor": "NEW-2027#L0",
+        "numeric_changes": ["100万元 -> 200万元", "2024年12月31日 -> 2027年12月31日"],
+        "material": true,
+        "reason": "数字/期限发生变化"
+      },
+      {
+        "change_type": "unchanged",
+        "old_article": "二、",
+        "new_article": "二、",
+        "material": false,
+        "reason": "条款文本一致"
+      },
+      {
+        "change_type": "added",
+        "new_article": "三、",
+        "new_anchor": "NEW-2027#L2",
+        "material": true,
+        "reason": "新版新增条款（旧版无对应内容）"
+      }
+    ]
+  },
+  "notes": "只做文本差异，不判断法律效力。空 old_text/new_text 报错。"
+}

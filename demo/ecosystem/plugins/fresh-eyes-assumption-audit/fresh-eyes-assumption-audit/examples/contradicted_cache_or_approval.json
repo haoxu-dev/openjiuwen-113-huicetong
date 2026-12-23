@@ -1,0 +1,59 @@
+{
+  "name": "contradicted_cache_or_approval",
+  "tool": "assumption_signal_scan",
+  "input": {
+    "requirement": "需求：报表服务每次必须实时计算，禁用缓存，不得缓存任何中间结果。",
+    "diff": "--- a/services/report.py\n+++ b/services/report.py\n@@ -8,4 +8,5 @@\n def build_report(user_id):\n+    cached = _cache.get(user_id)\n     return _compute(user_id)\n"
+  },
+  "output": {
+    "success": true,
+    "pack_id": "b66507ef64746077576caa490442b7ae347df3e370e694f66a6662287aaf425a",
+    "candidates": [
+      {
+        "id": "A1",
+        "category": "caching",
+        "assumption": "需求明确禁用/不使用缓存，但实现引入缓存",
+        "rule": "caching",
+        "file": "services/report.py",
+        "hunk_index": 0,
+        "side": "new",
+        "line_no": 8,
+        "anchor": "services/report.py#L8",
+        "diff_quote": "cached = _cache.get(user_id)",
+        "spec_status": "CONTRADICTED",
+        "spec_evidence": {
+          "line_no": 0,
+          "quote": "需求：报表服务每次必须实时计算，禁用缓存，不得缓存任何中间结果。"
+        },
+        "severity": "high",
+        "question_to_author": "需求声明不使用缓存，此处 cached = _cache.get(user_id) 的缓存是否应移除？请确认。",
+        "why_candidate": "需求明确禁用/不使用缓存，但实现引入缓存"
+      }
+    ],
+    "open_questions": [
+      "需求声明不使用缓存，此处 cached = _cache.get(user_id) 的缓存是否应移除？请确认。"
+    ],
+    "summary": {
+      "signals_detected": 1,
+      "stated_suppressed": 0,
+      "candidates": 1,
+      "unstated": 0,
+      "contradicted": 1,
+      "unresolved": 0,
+      "by_category": {
+        "config_default": 0,
+        "numeric_limit": 0,
+        "concurrency": 0,
+        "caching": 1,
+        "persistence": 0,
+        "resource_budget": 0,
+        "error_fallback": 0,
+        "security_privacy": 0,
+        "api_compatibility": 0,
+        "dependency_version": 0
+      }
+    },
+    "ledger_md": "# 零历史假设账本（候选信号，需作者确认）\n\n- 候选信号：1 条（未声明 0 / 冲突 1 / 无法判定 0）\n- 已声明被抑制（STATED）：0 条\n\n## A1 [缓存/记忆化假设]\n- 严重度：高；状态：与需求冲突\n- 假设：需求明确禁用/不使用缓存，但实现引入缓存\n- 锚点：`services/report.py#L8`\n- diff 原文：`cached = _cache.get(user_id)`\n- 需求证据：L0：`需求：报表服务每次必须实时计算，禁用缓存，不得缓存任何中间结果。`\n- 问作者：需求声明不使用缓存，此处 cached = _cache.get(user_id) 的缓存是否应移除？请确认。\n- 为何是候选：需求明确禁用/不使用缓存，但实现引入缓存\n\n**仅列未声明/冲突前提候选，不判断是否越界、不评质量、不替代人工决定**",
+    "scan_notes": []
+  }
+}

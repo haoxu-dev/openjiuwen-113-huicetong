@@ -1,0 +1,116 @@
+{
+  "version": "1.0.1",
+  "package_type": "plugin",
+  "id": "perf-ab-evidence",
+  "name": "性能 A/B 证据闭环",
+  "description": "性能 A/B 证据闭环：构建同负载对照协议、核验修复前后实测数据、确定性 bootstrap 统计判定、声明防夸大护栏。只核验声称的性能提升是否有合格 A/B 证据支持，不采样、不找热点、不执行 benchmark、不改代码。",
+  "display_name": {
+    "en": "Perf A/B Evidence",
+    "zh": "性能 A/B 证据闭环"
+  },
+  "display_description": {
+    "en": "Closed-loop A/B performance evidence: build a paired protocol, audit before/after samples with a deterministic bootstrap CI, and cap claims at the 95% CI lower bound. Verifies claimed speedups only; no profiling, no benchmarks, no code changes.",
+    "zh": "性能 A/B 证据闭环：构建配对协议、用确定性 bootstrap 审计修复前后样本、把声明幅度限制在 95% CI 下界以内。只核验声称的性能提升；不采样、不找热点、不执行 benchmark、不改代码。"
+  },
+  "category": "software-development",
+  "source": "local",
+  "avatar": "assets/icon.png",
+  "default_init_input": {
+    "zh": "请为这次优化构建 A/B 对照协议并审计我采集的修复前后样本：",
+    "en": "Please build an A/B protocol for this optimization and audit my before/after samples: "
+  },
+  "tags": [
+    {
+      "en": "performance",
+      "zh": "性能"
+    },
+    {
+      "en": "ab-test",
+      "zh": "A/B对照"
+    },
+    {
+      "en": "evidence",
+      "zh": "证据"
+    },
+    {
+      "en": "agentrail",
+      "zh": "AgentRail护栏"
+    },
+    {
+      "en": "openjiuwen",
+      "zh": "openJiuwen"
+    }
+  ],
+  "quick_inputs": [
+    {
+      "en": "Build an A/B protocol for p95 latency (lower is better, 12 pairs):",
+      "zh": "为 p95 延迟（越小越好，12 对样本）构建 A/B 测试协议："
+    },
+    {
+      "en": "Audit my before/after samples and tell me the claimable gain cap:",
+      "zh": "审计我的修复前后样本，给出可宣称的改善上限："
+    },
+    {
+      "en": "Is my claim 'performance improved 2x' supported by the evidence?",
+      "zh": "我声称的「性能提升 2 倍」有证据支持吗？"
+    }
+  ],
+  "skills": [
+    {
+      "dir": "./skills/perf-ab-evidence-workflow",
+      "mode": "all"
+    }
+  ],
+  "tools": [
+    {
+      "file": "tools/perf_protocol_build.py",
+      "class": "PerfProtocolBuildTool",
+      "display_name": {
+        "en": "Perf Protocol Build",
+        "zh": "A/B 协议构建"
+      },
+      "display_description": {
+        "en": "Build a deterministic paired A/B protocol with pass criteria, protocol hash and a Chinese brief.",
+        "zh": "构建确定性配对 A/B 协议：pass_criteria、protocol_hash 与中文摘要；不执行压测。"
+      }
+    },
+    {
+      "file": "tools/perf_ab_audit.py",
+      "class": "PerfAbAuditTool",
+      "display_name": {
+        "en": "Perf A/B Audit",
+        "zh": "A/B 证据审计"
+      },
+      "display_description": {
+        "en": "Audit before/after samples: hash/sample/metadata/correctness checks, median relative gain, deterministic bootstrap 95% CI, evidence bundle and comment.",
+        "zh": "审计修复前后样本：协议哈希/样本/元数据/正确性校验、中位数相对改善、确定性 bootstrap 95% CI、证据 bundle 与注释块。"
+      }
+    },
+    {
+      "file": "tools/perf_claim_audit.py",
+      "class": "PerfClaimAuditTool",
+      "display_name": {
+        "en": "Perf Claim Audit",
+        "zh": "性能声明防夸大审计"
+      },
+      "display_description": {
+        "en": "Audit quantitative performance claims (percent / fold / from-to) against evidence: SUPPORTED / OVERCLAIM / UNSUPPORTED / UNVERIFIABLE / INVALID_EVIDENCE.",
+        "zh": "审核量化性能声明（百分比/倍数/前后值）是否被证据支持：SUPPORTED/OVERCLAIM/UNSUPPORTED/UNVERIFIABLE/INVALID_EVIDENCE。"
+      }
+    }
+  ],
+  "rails": [
+    {
+      "file": "rails/perf_evidence_rail.py",
+      "class": "PerfEvidenceRail",
+      "display_name": {
+        "en": "Perf Evidence Rail",
+        "zh": "性能证据护栏"
+      },
+      "display_description": {
+        "en": "Runtime guardrail: blocks model output containing quantified performance claims lacking verifiable A/B evidence or exceeding the 95% CI lower bound.",
+        "zh": "运行时护栏：拦截含缺少可核验 A/B 证据、或超过 95% CI 下界可支持上限的性能提升声明的模型输出。"
+      }
+    }
+  ]
+}

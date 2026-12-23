@@ -1,0 +1,116 @@
+{
+  "version": "1.0.1",
+  "package_type": "plugin",
+  "id": "huicetong-policy-evidence-rail",
+  "name": "惠策通·政策证据护栏",
+  "description": "政策原文结构化、证据核验、版本比对与运行时护栏：把 gov.cn 政策原文变成 0-based 可核验锚点，逐条审计政策答复中的文号/数字/引文/URL/过度承诺，拦截未通过核验的表述。",
+  "display_name": {
+    "en": "Huicetong Policy Evidence Rail",
+    "zh": "惠策通·政策证据护栏"
+  },
+  "display_description": {
+    "en": "Structure gov.cn policy texts into verifiable 0-based anchors, audit policy drafts for fabricated document numbers / figures / quotes / URLs / over-promises, and block unverified output at runtime.",
+    "zh": "把 gov.cn 政策原文结构化为 0-based 可核验锚点，审计政策草稿中的编造文号/数字/引文/链接/过度承诺，并在运行时拦截未通过核验的表述。"
+  },
+  "category": "compliance-legal",
+  "source": "local",
+  "avatar": "",
+  "default_init_input": {
+    "zh": "请结构化这份政策原文并生成可核验锚点：",
+    "en": "Please structure this policy text and generate verifiable anchors: "
+  },
+  "tags": [
+    {
+      "en": "policy",
+      "zh": "政策"
+    },
+    {
+      "en": "evidence",
+      "zh": "证据"
+    },
+    {
+      "en": "gov-doc",
+      "zh": "政府文档"
+    },
+    {
+      "en": "openjiuwen",
+      "zh": "openJiuwen"
+    },
+    {
+      "en": "agentrail",
+      "zh": "AgentRail护栏"
+    }
+  ],
+  "quick_inputs": [
+    {
+      "en": "Structure this policy text into verifiable anchors: <paste gov.cn policy full text>",
+      "zh": "把这份政策原文结构化成可核验锚点：<粘贴 gov.cn 政策全文>"
+    },
+    {
+      "en": "Audit this policy answer draft for fabricated citations: <paste draft>",
+      "zh": "审计这份政策答复草稿是否有编造引用：<粘贴草稿>"
+    },
+    {
+      "en": "Diff these two versions of the same policy: <paste old text> vs <paste new text>",
+      "zh": "比对同一政策新旧两版差异：<粘贴旧版> 与 <粘贴新版>"
+    }
+  ],
+  "skills": [
+    {
+      "dir": "./skills/policy-evidence-workflow",
+      "mode": "all"
+    }
+  ],
+  "tools": [
+    {
+      "file": "tools/policy_doc_index.py",
+      "class": "PolicyDocIndexTool",
+      "display_name": {
+        "en": "Policy Doc Index",
+        "zh": "政策原文结构化索引"
+      },
+      "display_description": {
+        "en": "Structure a Chinese policy full text into clauses, 0-based anchors, norms and metadata.",
+        "zh": "把中文政策全文结构化为条款、0-based 锚点、规范 token 与元数据。"
+      }
+    },
+    {
+      "file": "tools/policy_claim_audit.py",
+      "class": "PolicyClaimAuditTool",
+      "display_name": {
+        "en": "Policy Claim Audit",
+        "zh": "政策主张逐条审计"
+      },
+      "display_description": {
+        "en": "Audit a policy answer draft clause by clause for anchors, URLs, document numbers, figures, quotes and over-promises.",
+        "zh": "逐条审计政策答复草稿的锚点、链接、文号、数字、引文与过度承诺。"
+      }
+    },
+    {
+      "file": "tools/policy_version_diff.py",
+      "class": "PolicyVersionDiffTool",
+      "display_name": {
+        "en": "Policy Version Diff",
+        "zh": "政策版本差异比对"
+      },
+      "display_description": {
+        "en": "Diff two versions of the same policy: added / removed / changed clauses and numeric / date changes.",
+        "zh": "比对同一政策两版：新增/删除/修改条款与数字/期限变化。"
+      }
+    }
+  ],
+  "rails": [
+    {
+      "file": "rails/policy_evidence_rail.py",
+      "class": "PolicyEvidenceRail",
+      "display_name": {
+        "en": "Policy Evidence Rail",
+        "zh": "政策证据护栏"
+      },
+      "display_description": {
+        "en": "Runtime guardrail: blocks model output containing policy claims that fail source verification.",
+        "zh": "运行时护栏：拦截含未通过原文核验的政策主张的模型输出。"
+      }
+    }
+  ]
+}

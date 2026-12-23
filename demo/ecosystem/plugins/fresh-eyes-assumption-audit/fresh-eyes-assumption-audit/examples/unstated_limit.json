@@ -1,0 +1,35 @@
+{
+  "name": "unstated_limit",
+  "tool": "fresh_eyes_pack",
+  "input": {
+    "requirement": "需求：文件服务支持大文件上传，用户可以把本地文件上传到云端保存。",
+    "diff": "--- a/services/uploader.py\n+++ b/services/uploader.py\n@@ -12,6 +12,7 @@\n class Uploader:\n     def upload(self, file_obj):\n+        MAX_UPLOAD_SIZE = 2 * 1024 ** 3\n         if file_obj.size > MAX_UPLOAD_SIZE:\n             raise TooLargeError()\n         return self._store.save(file_obj)\n"
+  },
+  "output": {
+    "success": true,
+    "pack_id": "60e5c455540db465f795841d1b4dcbeb6be8ec883fa369cee3becc483445863b",
+    "pack": {
+      "schema": "fresh-eyes-pack/v1",
+      "pack_hash": "60e5c455540db465f795841d1b4dcbeb6be8ec883fa369cee3becc483445863b",
+      "used_inputs": [
+        "requirement",
+        "diff",
+        "constraints"
+      ],
+      "excluded_sources": [
+        "conversation_history",
+        "readme",
+        "prior_conclusions",
+        "session_memory",
+        "other_repository_docs"
+      ],
+      "materials": {
+        "requirement": "需求：文件服务支持大文件上传，用户可以把本地文件上传到云端保存。",
+        "diff": "--- a/services/uploader.py\n+++ b/services/uploader.py\n@@ -12,6 +12,7 @@\n class Uploader:\n     def upload(self, file_obj):\n+        MAX_UPLOAD_SIZE = 2 * 1024 ** 3\n         if file_obj.size > MAX_UPLOAD_SIZE:\n             raise TooLargeError()\n         return self._store.save(file_obj)\n",
+        "constraints": ""
+      },
+      "blinding_rule": "只允许使用本包 requirement/diff/constraints；不得引用会话历史、README、先前结论、记忆。"
+    },
+    "zero_history_brief": "# 零历史评审简报\n\n## 零历史规则\n- 本次评审只允许使用本包的 requirement / diff / constraints 三项材料。\n- 禁止引用会话历史、README、既有结论、记忆或任何仓库历史文档。\n- 只输出假设/待作者确认的问题；不给代码质量结论，不给安全结论，不给合并与否结论。\n- 不判断改动是否超出需求授权（范围授权判断归 yagni-scope-gate）。\n\n## 需求\n需求：文件服务支持大文件上传，用户可以把本地文件上传到云端保存。\n\n## 约束（可选）\n（无）\n\n## 变更（unified diff）\n--- a/services/uploader.py\n+++ b/services/uploader.py\n@@ -12,6 +12,7 @@\n class Uploader:\n     def upload(self, file_obj):\n+        MAX_UPLOAD_SIZE = 2 * 1024 ** 3\n         if file_obj.size > MAX_UPLOAD_SIZE:\n             raise TooLargeError()\n         return self._store.save(file_obj)\n\n\n请基于以上材料，只输出实现默认依赖但需求未声明的假设/问题清单，交作者确认。"
+  }
+}

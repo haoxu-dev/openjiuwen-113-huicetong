@@ -1,0 +1,140 @@
+{
+  "name": "claim_overstated",
+  "tool": "perf_claim_audit",
+  "input": {
+    "claim_text": "本次重构后接口性能提速 2 倍，用户体验大幅改善。",
+    "evidence": {
+      "schema": "perf-evidence/v1",
+      "protocol": {
+        "schema": "perf-ab-protocol/v1",
+        "workload_id": "checkout-api",
+        "metric": "p95_latency",
+        "unit": "ms",
+        "direction": "lower_better",
+        "samples": 12,
+        "warmup": 2,
+        "seed": 42,
+        "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+        "environment_id": "staging-node-01",
+        "command_before": "python bench.py --scenario checkout --phase before",
+        "command_after": "python bench.py --scenario checkout --phase after",
+        "confidence": 0.95,
+        "bootstrap_iterations": 1000,
+        "bootstrap_seed": 506952083,
+        "run_plan": {
+          "paired": true,
+          "pairs": 12,
+          "sequence": [
+            "after",
+            "before",
+            "before",
+            "after",
+            "before",
+            "after",
+            "before",
+            "after",
+            "after",
+            "before",
+            "after",
+            "before",
+            "after",
+            "before",
+            "before",
+            "after",
+            "before",
+            "after",
+            "before",
+            "after",
+            "before",
+            "after",
+            "after",
+            "before"
+          ],
+          "order_method": "seeded_per_pair_ab_ba"
+        },
+        "pass_criteria": {
+          "correctness_required": true,
+          "min_relative_gain": 0.1,
+          "confidence": 0.95,
+          "bootstrap_iterations": 1000,
+          "direction": "lower_better",
+          "ci_lower_must_exceed": 0.0
+        },
+        "protocol_hash": "cc70a4d2c5983beb923543ce98f554dee5be71063a937c5520465bb0b45c3262"
+      },
+      "before": [
+        100.0,
+        101.0,
+        99.0,
+        100.5,
+        99.5,
+        100.0,
+        101.5,
+        99.0,
+        100.0,
+        100.5,
+        99.8,
+        100.2
+      ],
+      "after": [
+        60.0,
+        61.0,
+        59.0,
+        60.5,
+        59.5,
+        60.0,
+        61.5,
+        59.0,
+        60.0,
+        60.5,
+        59.8,
+        60.2
+      ],
+      "output_hash_before": "sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff",
+      "output_hash_after": "sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff",
+      "correctness_preserved": null,
+      "environment_id": "staging-node-01",
+      "input_hash": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+      "warmup_completed": true
+    }
+  },
+  "output": {
+    "success": true,
+    "overall": "OVERCLAIM",
+    "claims": [
+      {
+        "text": "本次重构后接口性能提速 2 倍，用户体验大幅改善",
+        "kind": "fold",
+        "claimed_gain_pct": 100.0,
+        "raw": "提速 2 倍",
+        "status": "OVERCLAIM",
+        "reason": "声称 100.00% 超过证据 95% CI 下界可支持上限 39.50%（verdict=PROVEN）：最多只能宣称约 39.50%",
+        "max_claimable_gain_pct": 39.5
+      }
+    ],
+    "evidence": {
+      "verdict": "PROVEN",
+      "evidence_id": "6b55c2a3b112d4ee7c1915918b20267337810e9bfd293b900cc1c41635e1741a",
+      "max_claimable_gain_pct": 39.5,
+      "observed_gain_pct": 40.0,
+      "ci95_pct": [
+        39.5,
+        40.49875311720698
+      ]
+    },
+    "claim_supported": false,
+    "corrected_claim": "实测证据为 PROVEN，中位数 100.0→60.0 ms，95% CI 改善 [39.50%, 40.50%]；可宣称不超过 39.50%，请改为“实测中位数改善约 39.50%，95% CI 下界 39.50%”并附证据（evidence_id=6b55c2a3b112d4ee7c1915918b20267337810e9bfd293b900cc1c41635e1741a）。",
+    "summary": {
+      "overall": "OVERCLAIM",
+      "claims": 1,
+      "supported": 0,
+      "overclaim": 1,
+      "unsupported": 0,
+      "unverifiable": 0,
+      "invalid_evidence": 0,
+      "claim_supported": false,
+      "evidence_verdict": "PROVEN",
+      "max_claimable_gain_pct": 39.5
+    }
+  }
+}

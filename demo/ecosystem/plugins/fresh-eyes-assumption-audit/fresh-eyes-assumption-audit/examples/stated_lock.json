@@ -1,0 +1,38 @@
+{
+  "name": "stated_lock",
+  "tool": "assumption_signal_scan",
+  "input": {
+    "requirement": "需求：计数器服务在高并发下必须保证计数准确，并发安全，使用互斥锁保护共享计数变量。",
+    "diff": "--- a/services/counter.py\n+++ b/services/counter.py\n@@ -1,5 +1,6 @@\n class Counter:\n     def __init__(self):\n+        self._lock = threading.Lock()\n         self._value = 0\n\n     def incr(self):\n"
+  },
+  "output": {
+    "success": true,
+    "pack_id": "52acd08b50cf84df19c3e6b33d24e0c82e1ebdae94afb449511ae4c43ff858c8",
+    "candidates": [],
+    "open_questions": [],
+    "summary": {
+      "signals_detected": 1,
+      "stated_suppressed": 1,
+      "candidates": 0,
+      "unstated": 0,
+      "contradicted": 0,
+      "unresolved": 0,
+      "by_category": {
+        "config_default": 0,
+        "numeric_limit": 0,
+        "concurrency": 0,
+        "caching": 0,
+        "persistence": 0,
+        "resource_budget": 0,
+        "error_fallback": 0,
+        "security_privacy": 0,
+        "api_compatibility": 0,
+        "dependency_version": 0
+      }
+    },
+    "ledger_md": "# 零历史假设账本（候选信号，需作者确认）\n\n- 候选信号：0 条（未声明 0 / 冲突 0 / 无法判定 0）\n- 已声明被抑制（STATED）：1 条\n\n未发现由静态信号识别的未声明假设；这不代表不存在其他假设。\n**仅列未声明/冲突前提候选，不判断是否越界、不评质量、不替代人工决定**",
+    "scan_notes": [
+      "STATED 抑制：services/counter.py#L2 [concurrency] 需求已声明锁/并发安全前提"
+    ]
+  }
+}

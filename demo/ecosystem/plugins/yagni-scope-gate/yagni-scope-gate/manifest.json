@@ -1,0 +1,104 @@
+{
+  "version": "1.0.1",
+  "package_type": "plugin",
+  "id": "yagni-scope-gate",
+  "name": "范围契约·YAGNI 门禁",
+  "description": "范围契约·YAGNI 门禁：把需求文本结构化为 R1..Rn 条款契约，再对 unified diff 逐 hunk 审计，只把没有需求授权的可枚举外部扩张面（新增依赖/路由/CLI 参数/环境变量/公开符号/越出 allowed_paths/违反非目标）判为 OUT_OF_SCOPE。不评质量/安全/性能，不建议合并与否，不改代码。",
+  "display_name": {
+    "en": "YAGNI Scope Gate",
+    "zh": "范围契约·YAGNI 门禁"
+  },
+  "display_description": {
+    "en": "Build an R1..Rn scope contract from requirement text, audit unified diffs hunk by hunk, and flag only unauthorized enumerable expansion surfaces (new dependencies / routes / CLI flags / env vars / public symbols / allowed_paths violations / non-goal violations) as OUT_OF_SCOPE.",
+    "zh": "从需求文本构建 R1..Rn 范围契约，对 unified diff 逐 hunk 审计，只把未授权的可枚举外部扩张面（新增依赖/路由/CLI 参数/环境变量/公开符号/越出 allowed_paths/违反非目标）判为 OUT_OF_SCOPE。"
+  },
+  "category": "software-development",
+  "source": "local",
+  "avatar": "",
+  "default_init_input": {
+    "zh": "请从以下需求文本构建范围契约，并审计这份 diff 是否有需求未授权的扩张：",
+    "en": "Build a scope contract from this requirement and audit the diff for unauthorized expansion: "
+  },
+  "tags": [
+    {
+      "en": "yagni",
+      "zh": "YAGNI"
+    },
+    {
+      "en": "scope",
+      "zh": "范围契约"
+    },
+    {
+      "en": "diff",
+      "zh": "diff审计"
+    },
+    {
+      "en": "agentrail",
+      "zh": "AgentRail护栏"
+    },
+    {
+      "en": "openjiuwen",
+      "zh": "openJiuwen"
+    }
+  ],
+  "quick_inputs": [
+    {
+      "en": "Build a scope contract from this requirement text: <paste requirement>",
+      "zh": "从这份需求文本构建范围契约：<粘贴需求>"
+    },
+    {
+      "en": "Audit this unified diff against my requirement for scope creep: <paste diff>",
+      "zh": "审计这份 unified diff 是否超出需求范围：<粘贴 diff>"
+    },
+    {
+      "en": "Check whether these changes are authorized by the requirement clauses: <paste diff + requirement>",
+      "zh": "检查这些改动有没有需求条款授权：<粘贴 diff + 需求>"
+    }
+  ],
+  "skills": [
+    {
+      "dir": "./skills/yagni-scope-workflow",
+      "mode": "all"
+    }
+  ],
+  "tools": [
+    {
+      "file": "tools/scope_contract_build.py",
+      "class": "ScopeContractBuildTool",
+      "display_name": {
+        "en": "Scope Contract Build",
+        "zh": "范围契约构建"
+      },
+      "display_description": {
+        "en": "Structure requirement text into R1..Rn clauses, non-goals, constraints, allowed_paths, keywords, concepts and a stable contract hash.",
+        "zh": "把需求文本结构化为 R1..Rn 条款、非目标、约束、allowed_paths、keywords、concepts 与稳定的 contract_hash。"
+      }
+    },
+    {
+      "file": "tools/scope_diff_audit.py",
+      "class": "ScopeDiffAuditTool",
+      "display_name": {
+        "en": "Scope Diff Audit",
+        "zh": "范围 diff 审计"
+      },
+      "display_description": {
+        "en": "Parse a unified diff hunk by hunk and audit each hunk against the scope contract; only unauthorized enumerable expansion surfaces are marked OUT_OF_SCOPE.",
+        "zh": "逐 hunk 解析 unified diff 并对照范围契约审计；只把未授权的可枚举外部扩张面判为 OUT_OF_SCOPE。"
+      }
+    }
+  ],
+  "rails": [
+    {
+      "file": "rails/scope_yagni_rail.py",
+      "class": "ScopeYagniRail",
+      "display_name": {
+        "en": "YAGNI Scope Rail",
+        "zh": "范围契约护栏"
+      },
+      "display_description": {
+        "en": "Runtime guardrail: audits fenced diff blocks in model output against the scope contract and blocks the whole reply only when unauthorized expansion surfaces are found.",
+        "zh": "运行时护栏：审计模型输出中的 fenced diff 块是否超出范围契约，仅在发现未授权扩张面时拦截整段回复。"
+      }
+    }
+  ]
+}
