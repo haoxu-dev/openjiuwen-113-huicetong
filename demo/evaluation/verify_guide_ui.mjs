@@ -86,15 +86,19 @@ const heroV22 = await page.evaluate(() => {
     brand: (document.querySelector(".hero-brand")?.textContent || ""),
     role: (document.querySelector(".hero-role")?.textContent || ""),
     nav: [...document.querySelectorAll(".nav a")].map(a => a.textContent.trim()),
-    pill: (document.querySelector(".local-pill")?.textContent || "").trim(),
+    builtWith: (() => { const b = document.getElementById("built-with"); return b ? b.textContent.trim() : ""; })(),
+    builtWithLink: (() => { const b = document.getElementById("built-with")?.querySelector("a"); return b ? b.href : ""; })(),
+    localPillExists: !!document.querySelector(".local-pill"),
     auditExists: !!audit, auditOpen: audit ? audit.open : null,
   };
 });
-check("v22 首屏无技术徽标 + 主名/副标题可见 + 导航四链接 + 右上角查看技术说明",
+check("v22 首屏无技术徽标 + 主名/副标题可见 + 导航四链接 + 右上角来源标（openJiuwen/本地运行、无「官方」），无「查看技术说明」pill",
   !heroV22.badgeInHero && heroV22.brand.includes("惠策通 · 政策兑现智能体") &&
   heroV22.role.includes("小微企业政策核对助手") &&
   heroV22.nav.join("|") === "开始核对|政策原文|看示例|技术说明" &&
-  heroV22.pill.includes("查看技术说明") && !heroV22.pill.includes("本地运行"),
+  heroV22.builtWith.includes("openJiuwen") && heroV22.builtWith.includes("本地运行") &&
+  !heroV22.builtWith.includes("官方") && heroV22.builtWithLink.includes("openjiuwen.com") &&
+  !heroV22.localPillExists,
   JSON.stringify(heroV22));
 check("v22 audit-details 存在且默认关闭（技术审计折叠）",
   heroV22.auditExists && heroV22.auditOpen === false, JSON.stringify(heroV22));
@@ -293,6 +297,12 @@ await page.waitForTimeout(300);
 check("填端点后模式提示更新",
   await page.evaluate(() => document.getElementById("mode-note").textContent.includes("模型辅助")),
   await page.evaluate(() => document.getElementById("mode-note").textContent));
+check("填端点后模式提示含隐私口径（脱敏/不发判定金额）",
+  await page.evaluate(() => {
+    const t = document.getElementById("mode-note").textContent;
+    return t.includes("发送前脱敏") && t.includes("不发送判定与金额") && t.includes("仅发送核对所需字段");
+  }),
+  await page.evaluate(() => document.getElementById("mode-note").textContent));
 await page.locator("#go").click();
 await page.waitForTimeout(2500);
 const guideState = await waitGuideState(page, /MODEL/);
@@ -315,7 +325,13 @@ check("模型模式：三条建议保留确定性风险边界（不代申报）"
     return adv.includes("先补哪项") && adv.includes("风险与边界") && adv.includes("不代申报") && adv.includes("下一步");
   }), await page.evaluate(() => document.getElementById("guide-advice").textContent));
 check("模型模式：端点提示明确告知本句将发送至端点",
-  await page.evaluate(() => document.getElementById("mode-note").textContent.includes("发送")),
+  await page.evaluate(() => document.getElementById("mode-note").textContent.includes("本句将发送至你配置的端点")),
+  await page.evaluate(() => document.getElementById("mode-note").textContent));
+check("模型模式：端点提示含隐私口径（仅核对字段/脱敏/不发判定金额）",
+  await page.evaluate(() => {
+    const t = document.getElementById("mode-note").textContent;
+    return t.includes("仅发送核对所需字段") && t.includes("发送前脱敏") && t.includes("不发送判定与金额");
+  }),
   await page.evaluate(() => document.getElementById("mode-note").textContent));
 await page.screenshot({ path: `${SHOTS}/guide_model_mode.png`, fullPage: false });
 

@@ -33,10 +33,10 @@ def hasnt(*items: str) -> bool:
 # ---------------------------------------------------------------- 首屏 hero（v22）
 
 check(
-    "首屏骨架：背景视频 + 点阵 canvas + 顶部导航/查看技术说明 + 输入面板 + 数据条",
+    "首屏骨架：背景视频 + 点阵 canvas + 顶部导航/来源标 + 输入面板 + 数据条",
     has(
         'id="bg-video"', 'id="fx-canvas"', 'class="hero-top"', 'class="nav"',
-        'class="local-pill"', 'class="input-panel"', 'class="data-bar data-strip"',
+        'class="built-with" id="built-with"', 'class="input-panel"', 'class="data-bar data-strip"',
     ),
 )
 check(
@@ -54,11 +54,13 @@ check(
     and html.count('id="official-badge"') == 1 and html.count('id="runtime-pill"') == 1,
 )
 check(
-    "v22 导航与右上角：开始核对/政策原文/看示例/技术说明 + 查看技术说明（data-action=tech）",
+    "v22 导航与右上角：开始核对/政策原文/看示例/技术说明 + 右上角 #built-with 含 openJiuwen 外链与「本地运行」，无「查看技术说明」",
     has('data-nav="home">开始核对', 'data-action="corpus">政策原文',
         'data-nav="match">看示例', 'data-action="tech">技术说明',
-        '查看技术说明')
-    and '本地运行</a>' not in html,
+        'class="built-with" id="built-with" role="note"',
+        'href="https://www.openjiuwen.com/" target="_blank" rel="noopener noreferrer">openJiuwen</a>',
+        '本地运行')
+    and '查看技术说明' not in html,
 )
 check(
     "v22 输入区：textarea 默认文案与 SAMPLE_BRIEF 逐字一致（无前缀）+ 两个样例按钮 + 开始核对",

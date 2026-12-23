@@ -44,7 +44,7 @@ https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
 - **默认离线**：`POST /api/assistant/guide` 在 SDK 可用时也由官方 `AssistantAdvisorComponent(WorkflowComponent)` 经 `Workflow + Runner` 执行；默认 `mode=offline` 不发起模型请求，模型端点不可达时组件内降级且不改变判定；可选润色（模型辅助）为显式可选（`mode=model`），只做画像抽取 / 追问 / 建议润色，严格白名单 + 原话 grounding + 单位校验 + 否定语义 + 跨字段覆盖保护 + 建议禁止数字与判定词 + 超时降级（`HUICE_GUIDE_TIMEOUT` 默认 8s）+ SSRF 复用 `validate_llm_base` + 隐私脱敏（手机号/统一社会信用代码发往端点前隐去）+ 不落盘不回显。
 - **判定不变**：三值判定、金额、税率、政策编号只来自 `core.py` 确定性内核（`/api/match`），助手层绝不输出 verdict/金额；模型模式真实 5.4s 实测（2026-12-22 本地，判定仍 04/01/00），脱敏记录 `docs/assistant_model_live_20261222.json`（无 URL/key）。
 - **运行证据后置（v22 定稿）**：首屏**不再展示** runtime/4 角色徽标/证据带；技术证据（openJiuwen Workflow+Runner、4 业务组件、Session、LongTermMemory）后置到结果页底部 `本次如何得出（技术审计）` 折叠（4 个业务组件对应：建档 / 巡库（本地目录）/ 匹配 / 备料 = 可运行；本地模块：本地提醒文本 / 三层记忆；未实现（路线图）：真实政务源抓取 / IM 与账号推送 / 定时任务 / 真实复盘。 + openJiuwen 编排证据 + 9 份/153 映射/229 断言/80 例自建回归等；展开可见 `Start → PolicyWatcher → PolicyParser → PolicyMatcher → MaterialComposer → End` 时间线）。这是开源框架（`openJiuwen Workflow+Runner`）的本地运行证据，用于技术审计，**不是政府官方认证或官方背书**。数据全部来自 `/api/match` 真实返回（`runtime/trace/memory.official` + `/api/runtime.sdk_version`），离线回退如实显示。「可选润色（模型辅助，默认关闭）」折叠进高级设置。
-- **证据**：`docs/scoring_evidence_map.md`（评分点→证据索引）、`docs/assistant_guide_evidence.md`（流程 / 严格校验 / 实测 / 测试 / 边界）；回归 `demo/selftest_guide.py` 68/0、`demo/selftest_ui.py` 60/0（界面回归）、`demo/selftest_workflow_evidence.py` 16/0（官方 Workflow / 记忆 A/B / AssistantAdvisor）、`demo/evaluation/verify_guide_ui.mjs` 42/0、`demo/evaluation/verify_official_ui.mjs` 16/0、`demo/evaluation/verify_report_ui.mjs` 20/0（下载核对报告 UI 实测；Playwright+Edge，需外部 Playwright + Edge 才运行，BASE/SHOTS/模型端点 env 可配、默认值不含凭证；均为团队自建测试，非第三方/真实用户评测）。
+- **证据**：`docs/scoring_evidence_map.md`（评分点→证据索引）、`docs/assistant_guide_evidence.md`（流程 / 严格校验 / 实测 / 测试 / 边界）；回归 `demo/selftest_guide.py` 68/0、`demo/selftest_ui.py` 60/0（界面回归）、`demo/selftest_workflow_evidence.py` 16/0（官方 Workflow / 记忆 A/B / AssistantAdvisor）、`demo/evaluation/verify_guide_ui.mjs` 44/0（v22 基线 42 + v23 2 条隐私断言）、`demo/evaluation/verify_official_ui.mjs` 16/0、`demo/evaluation/verify_report_ui.mjs` 20/0（下载核对报告 UI 实测；Playwright+Edge，需外部 Playwright + Edge 才运行，BASE/SHOTS/模型端点 env 可配、默认值不含凭证；均为团队自建测试，非第三方/真实用户评测）。
 
 - **生态贡献两句话版**：`docs/ecosystem_impact_onepager.md`（① skillhub #383 修 playground 路径穿越绕过鉴权配额 + 探活异常清空活跃会话；② agent-security #336 修 fetch 工具内网 IP 字面量绕过 SSRF 防护（head `9f2a0d1`，57 项回归，P1 未指定 IPv4 例外已修）；另列 1 合并 PR / 6 社区 PR / 1 组 issue / 14 件公开资产，全部真实状态）。
 
@@ -133,7 +133,7 @@ python selftest_ui.py            # 界面回归 60 项（单文件首屏/固定�
 
 python selftest_guide.py         # 引导式助手层回归 68 项（识别/追问/跳过/建议三槽位/模型校验/超时降级/脱敏）
 
-GUIDE_BASE=http://127.0.0.1:8855 node demo/evaluation/verify_guide_ui.mjs  # 引导层 42 项 Playwright+Edge 端到端（需外部 Playwright + Edge；env 可配、不含凭证）
+GUIDE_BASE=http://127.0.0.1:8855 node demo/evaluation/verify_guide_ui.mjs  # 引导层 44 项 Playwright+Edge 端到端（需外部 Playwright + Edge；env 可配、不含凭证）
 
 python selftest.py               # 四企业形态判定分布：7/7/6
 
@@ -148,6 +148,23 @@ python healthcheck_zero.py       # 评测页端到端自检 PASS（需 server.py
 python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（只读 GET）
 
 ```
+
+## v23 干净候选（未上传）
+
+> 本节为 **v23 干净候选**：基于当前工作树整理，已移除 6 个遗留测试说明文件；本候选尚未上传平台、未合并。
+
+- **B · 报告独立复核 CLI**：新增 `demo/verify_report.py`（纯标准库、离线、不执行 JS、不联网、不改报告文件）。评委下载「惠策通核对报告-*.html」后可本地复核报告里的判定/证据是否真实，防止伪造引用：
+  ```bash
+  python demo/verify_report.py <报告.html>          # 人话摘要 + 通过/失败
+  python demo/verify_report.py <报告.html> --json   # 结构化结果（ok/report/counts/citations/failures）
+  python demo/verify_report.py <报告.html> --corpus <corpus.json>  # 可选，默认脚本同目录 corpus.json
+  ```
+  校验摘要计数与 5 张判定卡一致、每张卡 ≥1 条证据、锚点 `<doc_id>#L<n>`（**0 基内部锚点**，与 `demo/README.md` 口径一致；`/api/corpus/line` 入参为 1 基，查同一行需 +1）与行号/引句/URL 与 `corpus.json` 精确一致、全报告链接仅 gov.cn 或其子域；材料草稿引用与同区 ev-url 配对后同样校验锚点/引句/URL（不存在不报错，兼容 v22 报告）。退出码 0 全过 / 1 证据或结构失败 / 2 用法错误。配套自测 `demo/evaluation/selftest_verify_report.py`（含篡改 quote/行号/锚点/URL/域名绕过/摘要计数/缺证据/材料引用等反例）。
+- **C · 模型辅助上下文最小化**：`demo/assistant.py` 新增 `LLM_PROFILE_FIELDS` 白名单（`PROFILE_FIELDS` 去掉 `name`）与 `_profile_for_model()`；`model_guide` 发往模型的画像 JSON 只含白名单内非空字段（不含 `name`/未知字段），发送前对已识别企业名（长度≥2 且非“公司/科技”等通用泛词，完整精确替换 `[企业名称已隐去]`）与手机号/统一社会信用代码脱敏；本地 `profile.name` 完整保留，判定与 `/api/match` 不变。**边界**：未在画像中识别到的自由文本企业名/人名/地址仍按原话发送；UI 只写「已识别企业名」。页面 `setGuideMode()` 两条模型提示补充隐私口径「仅发送核对所需字段；手机号、信用代码、已识别企业名发送前脱敏；不发送判定与金额」。配套自测 `demo/evaluation/selftest_model_privacy.py`（本地 mock 端点捕获请求体，20 项断言）。
+- **A · 首屏能力来源 + C · 一页办事清单（UI 打磨，纯前端静态展示）**：首屏右上角 `.hero-top` 内来源标 `#built-with`（`role="note"` 胶囊，暗底 `rgba(24,24,26,.82)` + 暖沙边框 + blur(10px)）：`由 openJiuwen 开源智能体框架打造 · 本地运行`，其中 `openJiuwen` 链接到 `https://www.openjiuwen.com/`，装饰圆点 `aria-hidden`（v23 起从 `hero-positioning` 副标下移至右上角，同时删除原重复的「查看技术说明」顶部 pill——导航内「技术说明」保留，仍开技术抽屉；不写「官方认证/官方背书/官方指定」，不堆 Workflow+Runner 等术语，390 移动端不溢出）。结果页 `result-overview` 与 `result-grid` 之间新增 `#onepager` 「一页办事清单」暖调暗玻璃卡（与主壳同一暗色玻璃体系，略暖略浅一档；v23 已删除横线纹理 `repeating-linear-gradient`，仅保留渐变/暖沙边/圆角/轻阴影；虚线提示印章「先核对 / 再办事」，`aria-label` 标明非官方印章；标题旁常显 `非官方表格 · 供核对使用`）：`#op-company` 企业名、`#op-summary` 动态人话摘要、`#op-strong` 强匹配政策 chip（空态「暂无强匹配政策」）、`#op-next` 需确认缺失字段汇总（复用现有 `fieldLabel()` 映射、去重；`check > 0` 时加 `has-gap` class 强化「先补：…」提醒层级）、`#op-footnote` 以「非官方表格，仅供核对使用」开头的固定边界、`#download-onepager` 文案「导出完整核对报告（HTML）」并调用现有 `downloadReviewReport()`（与 `#download-report` 同一函数，报告内容/文件名/ID 不变）。清单数据全部从 `renderMatch(data,profile)` 现有 verdicts/profile 计算，**不新增后端接口、不改 `/api/match` 数据结构、不改下载报告 HTML 结构**；verdicts 为空时清单显示企业名/暂无/先核对空态。既有主名/副标/一句话/输入区/样例按钮/边界声明/技术审计折叠与判定内核（5 条政策/三值/边界）均未动，「结论→清单→判定+小助手」顺序不变。右侧小助手卡 `.guide-card` 改为玫瑰灰暗玻璃体系（顶部玫瑰光条、暖沙圆点标题、`核对小助手` 小标），标题仍为 `补信息 / 追问`。配套新测试 `demo/evaluation/verify_ui_polish.mjs`（Playwright+Edge，18 项断言：#built-with 位于 .hero-top/可见/字号≥11/文案与来源链接合规/无「官方」/无旧 .local-pill 且 nav 仍含「技术说明」、onepager 暗玻璃计算样式与非官方标签/印章/无横线纹理、guide-card 玫瑰灰玻璃与小助手标签、样例 A 4 chip/缺字段提示、真实 download 可重复、跨 verdict 缺失字段去重、样例 C 空态、1440/390 无横向溢出且 #built-with 完整可见、0 报错、既有 `#download-report` 行为不变）；`verify_guide_ui.mjs`/`verify_official_ui.mjs` 首屏断言同步改为查 `#built-with`（含 openJiuwen 外链与「本地运行」、断言无 `.local-pill`）：
+  ```bash
+  POLISH_BASE=http://127.0.0.1:8861 node demo/evaluation/verify_ui_polish.mjs
+  ```
 
 ## 包内目录
 

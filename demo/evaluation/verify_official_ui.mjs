@@ -60,14 +60,18 @@ check("首屏无技术徽标（official-badge 不在 hero 且不在可视区）+
   hero.brand.includes("惠策通 · 政策兑现智能体") && hero.role.includes("小微企业政策核对助手"),
   JSON.stringify(hero));
 
-// 2. 导航与右上角胶囊文字更新
+// 2. 导航与右上角来源标（v23：#built-with 替代旧「查看技术说明」pill）
 const navTxt = await page.evaluate(() => ({
   nav: [...document.querySelectorAll(".nav a")].map(a => a.textContent.trim()),
-  pill: (document.querySelector(".local-pill")?.textContent || "").trim(),
+  builtWith: (() => { const b = document.getElementById("built-with"); return b ? b.textContent.trim() : ""; })(),
+  builtWithLink: (() => { const b = document.getElementById("built-with")?.querySelector("a"); return b ? b.href : ""; })(),
+  localPillExists: !!document.querySelector(".local-pill"),
 }));
-check("导航：开始核对/政策原文/看示例/技术说明；右上角改为「查看技术说明」",
+check("导航：开始核对/政策原文/看示例/技术说明；右上角为 #built-with 来源标（openJiuwen/本地运行、无「官方」、无旧 pill）",
   navTxt.nav.join("|") === "开始核对|政策原文|看示例|技术说明" &&
-  navTxt.pill.includes("查看技术说明") && !navTxt.pill.includes("本地运行"),
+  navTxt.builtWith.includes("openJiuwen") && navTxt.builtWith.includes("本地运行") &&
+  !navTxt.builtWith.includes("官方") && navTxt.builtWithLink.includes("openjiuwen.com") &&
+  !navTxt.localPillExists,
   JSON.stringify(navTxt));
 
 // 3. 结果总览：标题/真实画像摘要/三值计数来自接口（摘要取后端 profile.name，名称解析以后端为准）

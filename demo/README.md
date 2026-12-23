@@ -164,6 +164,18 @@ python selftest_watchlist.py
 
 # 生态贡献外部证据（只读复核 GitCode/GitHub/HUB）
 python verify_ecosystem_evidence.py
+
+# v23 干净候选（未上传）：报告独立复核 CLI（纯标准库、离线、不执行 JS、不联网、不改报告）
+python verify_report.py 惠策通核对报告-xxx.html          # 人话摘要 + 通过/失败；退出码 0 全过 / 1 证据或结构失败 / 2 用法错误
+python verify_report.py 惠策通核对报告-xxx.html --json   # 结构化结果（ok/report/counts/citations/failures）
+python verify_report.py 惠策通核对报告-xxx.html --corpus corpus.json  # 可选，默认脚本同目录 corpus.json
+
+# v23 干净候选（未上传）：配套自测
+python evaluation/selftest_verify_report.py   # 报告复核 CLI 自测（构造合规/篡改报告断言退出码）
+python evaluation/selftest_model_privacy.py   # 模型辅助隐私最小化自测（本地 mock 捕获请求体，20 项）
+
+# v23 干净候选（未上传）：UI 打磨实测（A 首屏能力来源 + C 一页办事清单 + 小助手；来源标 #built-with 在右上角 .hero-top 胶囊（旧「查看技术说明」pill 已删，导航「技术说明」保留）；清单暗玻璃已去横线纹理、小助手玫瑰灰；「结论→清单→判定+小助手」顺序不变；含来源链接/非官方标识/导出完整报告/去重/计算样式断言；需 Playwright + Edge，BASE/SHOTS env 可配、不含凭证）
+POLISH_BASE=http://127.0.0.1:8861 node evaluation/verify_ui_polish.mjs
 ```
 
 `accept.py` 覆盖的内容：
@@ -191,7 +203,7 @@ python verify_ecosystem_evidence.py
 # 引导式助手层离线回归 68 项（识别/追问/跳过/建议三槽位/模型校验/超时降级/脱敏）
 python selftest_guide.py
 
-# 引导层 42 项 Playwright+Edge 端到端（需外部 Playwright + Edge；BASE/SHOTS/模型端点 env 可配、默认值不含凭证）
+# 引导层 44 项 Playwright+Edge 端到端（需外部 Playwright + Edge；BASE/SHOTS/模型端点 env 可配、默认值不含凭证）
 GUIDE_BASE=http://127.0.0.1:8855 node demo/evaluation/verify_guide_ui.mjs
 
 # v21.36 框架工作流/记忆 A/B/AssistantAdvisor/回退口径证据自检（16 项）

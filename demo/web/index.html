@@ -130,32 +130,6 @@
     border-radius:50%;background:#000;
     box-shadow:-5px 0 #000,5px 0 #000;
   }
-  .local-pill{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    height:clamp(44px,5vw,48px);
-    padding:0 18px;
-    background:rgba(24,24,26,.82);
-    -webkit-backdrop-filter:blur(10px);
-    backdrop-filter:blur(10px);
-    border:1px solid rgba(255,255,255,.16);
-    color:#d8d6d4;
-    border-radius:999px;
-    box-shadow:0 4px 14px rgba(0,0,0,.2);
-    font-weight:500;
-    font-size:clamp(12.5px,1.35vw,14px);
-    white-space:nowrap;
-    flex-shrink:0;
-    transition:background .25s,color .25s,transform .25s;
-  }
-  .local-pill:hover{background:rgba(40,40,44,.9);color:#fff;transform:translateY(-1px)}
-  .local-pill .dot{
-    width:7px;height:7px;border-radius:50%;
-    background:#9fd8a8;
-    box-shadow:0 0 8px rgba(159,216,168,.7);
-    flex-shrink:0;
-  }
   .hero-center{
     position:absolute;
     inset:0;
@@ -946,7 +920,8 @@
   }
   @media (max-width:720px){
     .nav{display:none}
-    .hero-top{justify-content:space-between}
+    .hero-top{justify-content:space-between;gap:10px}
+    .built-with{font-size:11px;padding:0 10px;height:38px;gap:5px}
     .data-bar{
       bottom:12px;
       padding:6px 14px;
@@ -1082,6 +1057,8 @@
   .audit-details > .audit-summary:hover{color:rgba(255,255,255,.92);background:rgba(255,255,255,.03)}
   .audit-details[open] > .audit-summary{border-bottom:1px solid rgba(255,255,255,.08);border-radius:16px 16px 0 0}
   .audit-status{margin:12px 16px 0;font-size:11.5px;line-height:1.7;color:rgba(255,255,255,.55);overflow-wrap:anywhere}
+  .audit-tech-link{color:rgba(216,181,150,.9);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  .audit-tech-link:hover{color:#fff}
   .audit-badge{margin:12px 16px 0;animation:none}
   .audit-details .official-evidence{margin:12px 16px 14px}
   .result-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:16px;align-items:start;margin-top:16px}
@@ -1097,14 +1074,19 @@
   .verdict-module .reason{font-size:12.5px;-webkit-line-clamp:2}
   .verdict-module .verdict-side{gap:7px}
   .result-side{min-width:0}
-  .guide-card{border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.26);border-radius:18px;padding:15px 16px;display:flex;flex-direction:column;gap:10px}
+  .guide-card{position:relative;overflow:hidden;border:1px solid rgba(211,138,168,.28);background:linear-gradient(160deg,rgba(211,138,168,.10),rgba(18,16,20,.68) 46%,rgba(10,10,12,.74));box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.06);border-radius:18px;padding:15px 16px;display:flex;flex-direction:column;gap:10px}
+  .guide-card::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1.5px;background:linear-gradient(90deg,transparent,rgba(211,138,168,.68),transparent);pointer-events:none}
   .guide-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .guide-card-title{display:block;font-size:15px;font-weight:700;color:#f8f4f0}
-  .guide-card-sub{display:block;margin-top:3px;font-size:10.5px;color:rgba(255,255,255,.4)}
-  .guide-summary{font-size:12px;color:rgba(255,255,255,.66);line-height:1.5}
-  .guide-summary.has-gap{color:rgba(255,225,170,.9)}
-  .guide-toggle{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);border-radius:999px;padding:6px 12px;font-size:11.5px;cursor:pointer;align-self:flex-start}
-  .guide-toggle:hover{background:rgba(255,255,255,.12)}
+  .guide-kicker{display:block;font-size:11px;line-height:1.4;letter-spacing:.10em;color:rgba(244,196,212,.92);margin-bottom:3px;font-weight:650}
+  .guide-card-title{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:#f8f4f0}
+  .guide-card-title::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(216,181,150,.85);box-shadow:0 0 8px rgba(216,181,150,.3);flex:none}
+  .guide-card-sub{display:block;margin-top:3px;font-size:10.5px;color:rgba(255,255,255,.44)}
+  .guide-summary{font-size:12px;color:rgba(255,255,255,.78);line-height:1.5}
+  .guide-summary.has-gap{color:rgba(255,225,235,.92)}
+  .guide-summary strong{color:#f2c7d4}
+  .guide-summary.has-gap strong{color:rgba(211,138,168,.9)}
+  .guide-toggle{border:1px solid rgba(211,138,168,.3);background:rgba(211,138,168,.08);color:rgba(255,244,248,.9);border-radius:999px;padding:6px 12px;font-size:11.5px;cursor:pointer;align-self:flex-start}
+  .guide-toggle:hover{background:rgba(211,138,168,.16);border-color:rgba(211,138,168,.45)}
   .guide-card .guide-model-note{margin-top:0}
   .guide-panel{margin-top:2px;padding-top:10px;border-top:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:10px}
   .guide-panel[hidden]{display:none}
@@ -1127,6 +1109,40 @@
     .verdict-module{padding:12px 10px 12px}
     .verdict-module .verdict-row{padding:13px 10px}
     .guide-card{padding:13px 12px}
+    .op-grid{grid-template-columns:1fr;gap:10px}
+  }
+  /* v23 · A 首屏能力来源（右上角胶囊，与顶部 pill 同体系） */
+  .built-with{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0;font-size:clamp(11px,1.0vw,12.5px);line-height:1.5;letter-spacing:.02em;color:#e8e2da;height:clamp(40px,4.5vw,44px);padding:0 clamp(10px,1.2vw,14px);background:rgba(24,24,26,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(216,181,150,.28);border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap;flex-shrink:0}
+  .built-with .bw-dot{width:6px;height:6px;border-radius:50%;background:#9fd8a8;box-shadow:0 0 8px rgba(159,216,168,.7);flex:none}
+  .built-with a{color:#e8e2da;text-decoration:underline;text-decoration-color:rgba(216,181,150,.45);text-underline-offset:2px}
+  .built-with a:hover{color:#fff;text-decoration-color:rgba(240,236,230,.8)}
+  /* v23 · C 一页办事清单（暖调暗玻璃，与主壳同一暗色体系，略暖略浅一档） */
+  .onepager{margin-top:16px;min-width:0}
+  .onepager-paper{position:relative;background:linear-gradient(160deg,rgba(216,181,150,.15),rgba(211,138,168,.055) 46%,rgba(22,19,20,.72) 76%),linear-gradient(180deg,rgba(32,27,25,.84),rgba(18,16,18,.88));border:1px solid rgba(216,181,150,.35);border-radius:22px;padding:20px 22px 16px;color:rgba(255,255,255,.86);box-shadow:0 18px 46px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(18px) saturate(1.06);overflow:hidden}
+  .onepager-paper > *{position:relative}
+  .op-stamp{position:absolute;top:16px;right:-34px;transform:rotate(-8deg);border:1.5px dashed rgba(211,138,168,.62);color:rgba(211,138,168,.8);background:rgba(211,138,168,.06);border-radius:8px;padding:4px 40px;font-size:12px;font-weight:700;letter-spacing:.14em;pointer-events:none}
+  .op-kicker{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(216,181,150,.78);margin:0 0 6px}
+  .op-title{margin:0;font-size:clamp(18px,1.8vw,22px);font-weight:750;color:#f8f4f0}
+  .op-title-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .op-nonofficial{display:inline-block;border:1px dashed rgba(216,181,150,.34);border-radius:999px;padding:2px 8px;font-size:10.5px;line-height:1.5;color:rgba(255,246,232,.74);background:rgba(216,181,150,.08);white-space:nowrap}
+  .op-company{margin:4px 0 0;font-size:13px;font-weight:650;color:rgba(255,246,232,.74);overflow-wrap:anywhere}
+  .op-summary{margin:10px 0 0;font-size:13px;line-height:1.75;color:rgba(255,255,255,.86);max-width:760px}
+  .op-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+  .op-block{border:1px solid rgba(216,181,150,.22);border-radius:12px;background:rgba(255,255,255,.04);padding:12px 14px;min-width:0}
+  .op-label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:rgba(216,181,150,.82);margin-bottom:8px}
+  .op-chip-row{display:flex;flex-wrap:wrap;gap:6px}
+  .op-chip{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid rgba(216,181,150,.38);background:rgba(216,181,150,.12);color:#f7ecdf;font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}
+  .op-chip.op-chip-empty{border-style:dashed;border-color:rgba(216,181,150,.24);color:rgba(255,255,255,.5);background:transparent}
+  .op-next{font-size:12.5px;line-height:1.75;color:rgba(255,255,255,.86);overflow-wrap:anywhere}
+  .op-next.has-gap{color:#f2c7d4;font-weight:600}
+  .op-footnote{margin:14px 0 0;padding-top:10px;border-top:1px dashed rgba(216,181,150,.22);font-size:10.5px;line-height:1.7;color:rgba(255,255,255,.6)}
+  .op-actions{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .op-dl{border:1px solid rgba(255,255,255,.18);background:#d8b596;color:#241d18;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:750;cursor:pointer;transition:background .2s ease,transform .2s ease}
+  .op-dl:hover{background:#e6c6ab;transform:translateY(-1px)}
+  .op-dl-hint{font-size:10.5px;color:rgba(255,255,255,.52)}
+  @media (max-width:560px){
+    .onepager-paper{padding:16px 14px 13px;background:linear-gradient(160deg,rgba(216,181,150,.13),rgba(211,138,168,.05) 46%,rgba(22,19,20,.78) 76%),linear-gradient(180deg,rgba(32,27,25,.9),rgba(18,16,18,.92))}
+    .op-stamp{top:12px;right:-30px;padding:3px 34px;font-size:11px}
   }
 </style>
 </head>
@@ -1150,7 +1166,7 @@
           <a href="#" data-nav="match">看示例</a>
           <a href="#" data-action="tech">技术说明</a>
         </nav>
-        <a class="local-pill" href="#" data-action="tech" aria-label="查看技术说明"><span class="dot" aria-hidden="true"></span>查看技术说明</a>
+        <p class="built-with" id="built-with" role="note"><span class="bw-dot" aria-hidden="true"></span>由 <a href="https://www.openjiuwen.com/" target="_blank" rel="noopener noreferrer">openJiuwen</a> 开源智能体框架打造 · 本地运行</p>
       </div>
 
       <div class="hero-center">
@@ -1229,6 +1245,31 @@
           </div>
         </div>
 
+        <section class="onepager" id="onepager" aria-label="一页办事清单（可带走的核对摘要）">
+          <div class="onepager-paper">
+            <span class="op-stamp" role="img" aria-label="提示印章（非官方印章）：先核对 / 再办事">先核对 / 再办事</span>
+            <p class="op-kicker">TAKE-AWAY SHEET / 可带走</p>
+            <div class="op-title-row"><h3 class="op-title">一页办事清单</h3><span class="op-nonofficial">非官方表格 · 供核对使用</span></div>
+            <p class="op-company" id="op-company">示例企业</p>
+            <p class="op-summary" id="op-summary">正在读取示例判定。完成核对后这里会汇总「先看哪几条、还差什么」。</p>
+            <div class="op-grid">
+              <div class="op-block">
+                <span class="op-label">先看这几条</span>
+                <div class="op-chip-row" id="op-strong"><span class="op-chip op-chip-empty">暂无强匹配政策</span></div>
+              </div>
+              <div class="op-block">
+                <span class="op-label">还差什么</span>
+                <p class="op-next" id="op-next">正在读取…</p>
+              </div>
+            </div>
+            <p class="op-footnote" id="op-footnote">非官方表格，仅供核对使用 · 只基于 9 份 gov.cn 原文 / 5 条政策 · 原文条件初步核对 · 不代申报、不汇总金额、不代表到账</p>
+            <div class="op-actions">
+              <button class="op-dl" id="download-onepager" type="button">导出完整核对报告（HTML）</button>
+              <span class="op-dl-hint">与上方「下载核对报告」是同一份完整报告，不是单独的清单文件。</span>
+            </div>
+          </div>
+        </section>
+
         <div class="result-grid">
           <div class="result-primary">
             <div class="verdict-module">
@@ -1249,6 +1290,7 @@
             <div class="guide-card" id="guide-card">
               <div class="guide-card-head">
                 <div>
+                  <span class="guide-kicker">核对小助手</span>
                   <span class="guide-card-title">补信息 / 追问</span>
                   <span class="guide-card-sub">识别 / 追问 / 建议</span>
                 </div>
@@ -1295,7 +1337,7 @@
 
         <details id="audit-details" class="audit-details">
           <summary class="audit-summary">本次如何得出（技术审计）｜openJiuwen Workflow+Runner · 4 个业务组件 · 可展开</summary>
-          <p class="audit-status">4 个业务组件对应：建档 / 巡库（本地目录）/ 匹配 / 备料 = 可运行；本地模块：本地提醒文本 / 三层记忆；未实现（路线图）：真实政务源抓取 / IM 与账号推送 / 定时任务 / 真实复盘。</p>
+          <p class="audit-status">4 个业务组件对应：建档 / 巡库（本地目录）/ 匹配 / 备料 = 可运行；本地模块：本地提醒文本 / 三层记忆；未实现（路线图）：真实政务源抓取 / IM 与账号推送 / 定时任务 / 真实复盘。 <a class="audit-tech-link" href="#" data-action="tech">打开技术记录 / 实验记录 →</a></p>
           <div class="trust-pill audit-badge" id="official-badge">
             <span class="pill-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="official-badge-text">本地 openJiuwen 编排证据（开源框架）</span>
@@ -2350,9 +2392,9 @@
       }else{
         var lb = llmBody();
         if(lb.llm_base_url && lb.llm_model){
-          note.textContent = '模型辅助（可选润色）：仅润色识别/追问/建议文案，判定与金额仍来自确定性内核；本句将发送至你配置的端点。';
+          note.textContent = '模型辅助（可选润色）：仅润色识别/追问/建议文案，判定与金额仍来自确定性内核；本句将发送至你配置的端点。仅发送核对所需字段；手机号、信用代码、已识别企业名发送前脱敏；不发送判定与金额。';
         }else if(serverModelReady){
-          note.textContent = '模型辅助（可选润色）：使用服务端已配置端点；仅润色识别/追问/建议文案，判定与金额仍来自确定性内核。';
+          note.textContent = '模型辅助（可选润色）：使用服务端已配置端点；仅润色识别/追问/建议文案，判定与金额仍来自确定性内核。仅发送核对所需字段；手机号、信用代码、已识别企业名发送前脱敏；不发送判定与金额。';
         }else{
           note.innerHTML = '可选润色需配置 OpenAI 兼容端点：<a id="mode-endpoint-link">填写端点</a>（Base URL + 模型名，仅当前页面内存）。';
           var link = $('#mode-endpoint-link');
@@ -2420,10 +2462,12 @@
       '。本次按原文条件初步核对：' + strong + ' 条强匹配、' + check + ' 条需确认、' + na + ' 条不适用。';
     var vc = $('#verdict-count');
     if(vc) vc.textContent = verdicts.length + ' 条判定';
+    renderOnePager(verdicts,p);
     renderOfficialRuntime(data);
 
     if(!verdicts.length){
       el.verdictList.innerHTML = '<div class="empty-state">接口未返回判定条目。</div>';
+      renderOnePager(verdicts,p);
       return;
     }
 
@@ -2456,6 +2500,69 @@
       html += '<p class="group-na-empty">本次 0 条不适用</p>';
     }
     el.verdictList.innerHTML = html;
+  }
+
+  /* v23 · C 一页办事清单：只读本次 verdicts/profile 渲染，不新增后端接口、不改 /api/match */
+  function renderOnePager(verdicts,profile){
+    var verdicts = Array.isArray(verdicts) ? verdicts : [];
+    var strongList = verdicts.filter(function(v){ return v.level === '强匹配'; });
+    var checkList = verdicts.filter(function(v){ return v.level === '需确认'; });
+    var strong = strongList.length;
+    var check = checkList.length;
+
+    var opCompany = $('#op-company');
+    if(opCompany) opCompany.textContent = (profile && profile.name) ? profile.name : '示例企业';
+
+    var opSummary = $('#op-summary');
+    if(opSummary){
+      var summaryText;
+      if(strong > 0){
+        summaryText = '本次先看 ' + strong + ' 条；' + (check > 0 ? ('还有 ' + check + ' 条补齐信息后重算。') : '没有需要补信息的条目。');
+      } else if(check > 0){
+        summaryText = '还有 ' + check + ' 条要补信息，补完再重算。';
+      } else {
+        summaryText = '本次没有对上的条目，先看下方不适用原因。';
+      }
+      opSummary.textContent = summaryText;
+    }
+
+    var opStrong = $('#op-strong');
+    if(opStrong){
+      if(strongList.length){
+        opStrong.innerHTML = strongList.map(function(v){
+          return '<span class="op-chip">' + esc(v.policy_name || v.policy_key || '政策') + '</span>';
+        }).join('');
+      } else {
+        opStrong.innerHTML = '<span class="op-chip op-chip-empty">暂无强匹配政策</span>';
+      }
+    }
+
+    var opNext = $('#op-next');
+    if(opNext){
+      var missingSeen = [];
+      var missingText = [];
+      checkList.forEach(function(v){
+        var missing = Array.isArray(v.missing) ? v.missing : [];
+        missing.forEach(function(m){
+          if(missingSeen.indexOf(m) < 0){
+            missingSeen.push(m);
+            missingText.push(fieldLabel(m));
+          }
+        });
+      });
+      var nextText;
+      if(check > 0 && missingText.length){
+        nextText = '先补：' + missingText.join('、');
+      } else if(check > 0){
+        nextText = '按提示补信息后重算';
+      } else if(strong > 0){
+        nextText = '不需要补字段，可直接看原文依据和材料草稿。';
+      } else {
+        nextText = '先核对下方原因，确认企业情况是否填写准确。';
+      }
+      opNext.textContent = nextText;
+      opNext.classList.toggle('has-gap', check > 0);
+    }
   }
 
   function openDrawer(target){
@@ -2821,7 +2928,10 @@
     });
     $('#make-dossier').addEventListener('click',openDossier);
     $('#download-report').addEventListener('click',downloadReviewReport);
+    var opDl = $('#download-onepager');
+    if(opDl) opDl.addEventListener('click',downloadReviewReport);
     window.__buildReviewReport = buildReviewReport;
+    window.__renderOnePager = renderOnePager;
 
     el.verdictList.addEventListener('click',function(e){
       var row = e.target.closest('.verdict-row');

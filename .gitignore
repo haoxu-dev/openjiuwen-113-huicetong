@@ -6,3 +6,8 @@ __pycache__/
 *.pyc
 .memory/
 demo/.sdk/
+
+# local/generated artifacts (not source)
+_archive/
+out/
+demo/web/_variants/
