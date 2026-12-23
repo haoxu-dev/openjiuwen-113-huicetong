@@ -1,13 +1,13 @@
 # 惠策通 · 政策兑现智能体 — openJiuwen 智能体创新大赛复赛 DEMO（v25 修订版，2026-12-24）
 
-> **v25 修订提交包（2026-12-24，本地候选、尚未上传）**：提交到华为云的 zip 作品包**不含代码类文件**（不含 `.py/.mjs/.js/.html/.css/.json/.jsonl/.yaml/.yml/.whl/.zip/.patch/.csv/.txt` 等）；源码与可运行原型（含 demo 代码）统一托管在本仓库（GitCode/AtomGit/GitHub 三站同 main）。包内只保留文档、答辩 PPT（`.pptx`）、界面截图（`.png`）与演示视频（`.mp4`）。此前含代码的 v22/v23 提交已按群通知重新提交为 v24（2026-12-23）。
+> **v25 修订提交包（2026-12-24，已上传华为云 DEMO 阶段，状态「评分中」；上传次数以平台记录为准）**：提交到华为云的 zip 作品包**不含代码类文件**（不含 `.py/.mjs/.js/.html/.css/.json/.jsonl/.yaml/.yml/.whl/.zip/.patch/.csv/.txt` 等）；源码与可运行原型（含 demo 代码）统一托管在本仓库（GitCode/AtomGit/GitHub 三站同 main）。包内只保留文档、答辩 PPT（`.pptx`）、界面截图（`.png`）与演示视频（`.mp4`）。此前含代码的 v22/v23 提交已按群通知重新提交为 v24（2026-12-23）。
 >
 > 全部源码、可运行原型、测试、插件与 Skill 源码统一托管于源码仓库（三站内容一致、可匿名访问；AtomGit 已获主办方群主确认可替代 GitHub，GitHub 为群公告原要求，两者均可用于源码托管）：
 > - GitCode（主）：https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
 > - AtomGit 镜像：https://atomgit.com/TurboBrz/openjiuwen-113-huicetong
 > - GitHub 镜像：https://github.com/haoxu-dev/openjiuwen-113-huicetong
 >
-> **当前生态状态（2026-12-24 复核）**：AgenticHub 公开资产 **23 条，全部 APPROVED + public**（10 Skill / 4 SwarmSkill / 5 Plugin / 2 MCP / 1 专家（agent-template）/ 1 专家团（agent-group））；5 个 Plugin 公开最新版本 **1.0.0 APPROVED**，**1.0.1 为 version 级 PENDING**（2026-12-23 提交，等待审核，不写已过审）；安装量合计 44、最高 9。社区 PR **6 个**（GitHub 与 GitCode 为同一 PR 双站镜像）：**1 个已合并**（jiuwenswarm #15048/!12151 文档 PR，2026-12-11 合并；唯一合并 PR）+ **5 个修复 PR open 未合并**（skillhub #364/!381、#365/!382、#378/!387、#383/!390、agent-security #336/!247）；#336/!247 当前 label 含 `ci-failed`（待复审；本地 57 项回归）。issue：GitHub jiuwenswarm #14498 open，label `sig/jiuwenswarm`、`priority/major`、`status/ACCEPTED`（均为 collaboration-bot 机器人添加，非维护者人工采纳）；GitCode jiuwenswarm #7828 open，仅 `sig/jiuwenswarm` 标签。平台：华为云已上传 v24（2026-12-23 18:24，4/10，状态「评分中」）；本 v25 为 2026-12-24 修订候选（尚未上传）。
+> **当前生态状态（2026-12-24 复核）**：AgenticHub 公开资产 **23 条，全部 APPROVED + public**（10 Skill / 4 SwarmSkill / 5 Plugin / 2 MCP / 1 专家（agent-template）/ 1 专家团（agent-group））；5 个 Plugin 公开最新版本 **1.0.0 APPROVED**，**1.0.1 为 version 级 PENDING**（2026-12-23 提交，等待审核，不写已过审）；安装量合计 44、最高 9。社区 PR **6 个**（GitHub 与 GitCode 为同一 PR 双站镜像）：**1 个已合并**（jiuwenswarm #15048/!12151 文档 PR，2026-12-11 合并；唯一合并 PR）+ **5 个修复 PR open 未合并**（skillhub #364/!381、#365/!382、#378/!387、#383/!390、agent-security #336/!247）；#336/!247 当前 label 含 `ci-failed`（待复审；本地 57 项回归）。issue：GitHub jiuwenswarm #14498 open，label `sig/jiuwenswarm`、`priority/major`、`status/ACCEPTED`（均为 collaboration-bot 机器人添加，非维护者人工采纳）；GitCode jiuwenswarm #7828 open，仅 `sig/jiuwenswarm` 标签。平台：v25 修订版（2026-12-24，已上传华为云 DEMO 阶段，状态「评分中」；上传次数以平台记录为准）；v24（2026-12-23 18:24，4/10，状态「评分中」）为历史提交。
 >
 > 三站内容一致、可匿名访问；AtomGit 已获主办方群主确认可替代 GitHub，GitHub 为群公告原要求，两者均可用于源码托管。完整运行方式、依赖清单、测试命令与全部代码以源码仓库 README 为准。
 > 此前 v22/v23 含代码的提交包已按群通知重新提交为 v24 无代码合规包（本 v25 修订版沿用无代码格式）。
@@ -106,7 +106,7 @@
 
 ## 一分钟跑起来
 
-当前候选版本 **v22**（2026-12-22 一致性修订：首屏只放主名/副标题/输入/样例/边界，技术证据后置到结果页底部「本次如何得出（技术审计）」折叠；材料统一叫「申报依据与材料草稿（非官方申报表）」）；此前平台记录为 v21.37（1/10，2026-12-22 18:34；历史快照），2026-12-23 已上传 v24（4/10，评分中）；本 v25 为 2026-12-24 修订候选（尚未上传）。界面为单文件 `demo/web/index.html`。
+当前界面/材料基线 **v22**（2026-12-22 一致性修订：首屏只放主名/副标题/输入/样例/边界，技术证据后置到结果页底部「本次如何得出（技术审计）」折叠；材料统一叫「申报依据与材料草稿（非官方申报表）」）；当前最新提交为 v25 修订版（2026-12-24，已上传华为云 DEMO 阶段，状态「评分中」；上传次数以平台记录为准）；v24（2026-12-23 18:24，4/10）与更早 v21.37（1/10，2026-12-22 18:34）均为历史提交。界面为单文件 `demo/web/index.html`。
 
 ```bash
 
