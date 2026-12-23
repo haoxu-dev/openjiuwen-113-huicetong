@@ -14,7 +14,10 @@ CORPUS_PATH = Path(__file__).with_name("corpus.json")
 SUPPORTED, PARTIAL, UNSUPPORTED = "有依据", "部分有依据", "无依据"
 
 RE_NUM_TOKEN = re.compile(
-    r"\d+(?:\.\d+)?(?:\s*(?:%|％|万元|万人|亿元|元|人|年|月|日|户|项|条|款))?")
+    r"\d+(?:\.\d+)?(?:\s*(?:%|％|万元|万人|亿元|元|人|年|月|日|号|户|项|条|款))?")
+_CORPUS_UNIT_AFTER_RE = re.compile(
+    r"\s*(%|％|万元|万人|亿元|元|人|年|月|日|号|户|项|条|款|个|名|位)?"
+)
 RE_SENT_SPLIT = re.compile(r"[。！？；\n]+")
 
 POLICY_ALIASES: dict[str, list[str]] = {
@@ -46,7 +49,7 @@ POLICY_ALIASES: dict[str, list[str]] = {
     "研发费用加计扣除": ["加计扣除"],
 }
 RE_DOC_NO_TOKEN = re.compile(
-    r"(20\d{2}年第\s*\d+\s*号|(?:财税|国科发政)〔\s*\d{4}\s*〕\s*\d+\s*号)")
+    r"(20\d{2}年第\s*\d+\s*号|[\u4e00-\u9fa5]{1,12}〔\s*\d{4}\s*〕\s*\d+\s*号)")
 RE_DOCNO_PARTS = re.compile(r"(20\d{2})年(?:第)?\s*(\d+)\s*号|〔\s*(\d{4})\s*〕\s*(\d+)\s*号")
 
 
@@ -67,17 +70,25 @@ class Corpus:
                 self.lines.append(CorpusLine(doc_id, i, ln.strip(), doc["url"]))
 
     def find_number(self, token: str) -> list[dict[str, Any]]:
-        """数字回查：找所有含同数值的条款行。"""
-        num = re.match(r"\d+(?:\.\d+)?", token).group(0)
-        unit = token[len(num):].strip()
+        """数字回查：同一数值且单位一致才命中（100亿元 != 100万元，10人 != 10号/10月）。"""
+        nm = re.match(r"\s*(\d+(?:\.\d+)?)\s*(.*?)\s*$", token)
+        if not nm:
+            return []
+        num = nm.group(1)
+        token_unit = nm.group(2).strip().replace("％", "%")
         hits = []
         for cl in self.lines:
-            for m in re.finditer(r"\d+(?:\.\d+)?", cl.text):
-                if m.group(0) == num:
-                    hits.append({"anchor": f"{cl.doc_id}#L{cl.line_no}",
-                                 "text": cl.text, "url": cl.url,
-                                 "matched_token": token, "unit_in_corpus": unit})
-                    break
+            for m in re.finditer(r"(?<![\d.])" + re.escape(num) + r"(?![\d.])", cl.text):
+                um = _CORPUS_UNIT_AFTER_RE.match(cl.text, m.end())
+                corpus_unit = (um.group(1) or "").strip().replace("％", "%") if um else ""
+                if token_unit:
+                    if corpus_unit != token_unit:
+                        continue
+                hits.append({"anchor": f"{cl.doc_id}#L{cl.line_no}",
+                             "text": cl.text, "url": cl.url,
+                             "matched_token": token,
+                             "unit_in_corpus": corpus_unit})
+                break
         return hits
 
     def find_keyword(self, keyword: str) -> list[dict[str, Any]]:
@@ -190,7 +201,7 @@ def audit_text(text: str) -> dict[str, Any]:
         "summary": {"sentence_count": len(audits), "by_verdict": by_verdict,
                    "unsupported_count": len(unsupported)},
         "scope_note": "语料仅含 9 份 gov.cn 文件；语料之外的真实政策会被标无依据，"
-                      "这是范围限制而非造假判定。数字回查为字面匹配，不做单位换算。",
+                      "这是范围限制而非造假判定。数字回查要求数值与单位同时一致。",
         "disclaimer": "只作申报前参考，不替代主管部门意见。",
     }
 
@@ -212,17 +223,18 @@ class CitationAuditTool:
     def run(self, payload: dict[str, Any]) -> dict[str, Any]:
         """执行审计。"""
         text = payload.get("text", "")
-        if not text:
+        if not isinstance(text, str) or not text.strip():
             raise ValueError("text 参数不能为空")
         return audit_text(text)
 
 
 if __name__ == "__main__":
-    """CLI 入口：从 stdin 读 JSON，输出到 stdout。"""
+    """CLI 入口：从 stdin 读 JSON，输出到 stdout；错误走 stderr 且非零退出码。"""
     try:
         input_data = json.load(sys.stdin)
         tool = CitationAuditTool()
         result = tool.run(input_data)
         json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
     except Exception as e:
-        json.dump({"error": str(e)}, sys.stdout, ensure_ascii=False)
+        json.dump({"error": str(e)}, sys.stderr, ensure_ascii=False)
+        sys.exit(1)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from dataclasses import dataclass, field
@@ -14,13 +15,13 @@ CORPUS_PATH = Path(__file__).with_name("corpus.json")
 RE_PEOPLE = re.compile(r"从业人数不超过(\d+)人")
 RE_ASSET = re.compile(r"资产总额不超过(\d+)万元")
 RE_INCOME_CAP = re.compile(r"年度应纳税所得额不超过(\d+)万元")
-RE_REDUCE_RATE = re.compile(r"减按(\d+(?:\.\d+)?)%计入应纳税所得额")
+RE_REDUCE_RATE = re.compile(r"减按(\d+(?:\.\d+)?)%(?:计入|计算)应纳税所得额")
 RE_TAX_RATE = re.compile(r"按(\d+(?:\.\d+)?)%的税率缴纳企业所得税")
 RE_CAP_TAX = re.compile(r"不超过(\d+)万元的部分")
 RE_MONTH_SALES = re.compile(r"月销售额(\d+(?:\.\d+)?)万元以下")
 RE_QUARTER_SALES = re.compile(r"季度销售额未超过(\d+(?:\.\d+)?)万元")
 RE_REDUCED_RATE = re.compile(r"减按(\d+(?:\.\d+)?%)征收率征收增值税")
-RE_ADD_PCT = re.compile(r"按照实际发生额的(\d+(?:\.\d+)?)%在税前加计扣除")
+RE_ADD_PCT = re.compile(r"按照实际发生额的(\d+(?:\.\d+)?)%在税前(?:加计)?扣除")
 RE_AMORT_PCT = re.compile(r"按照无形资产成本的(\d+(?:\.\d+)?)%在税前摊销")
 RE_DATE = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日")
 RE_VALID_UNTIL = re.compile(r"(?:执行至|延续执行至|延长至)(\d{4})年(\d{1,2})月(\d{1,2})日"
@@ -93,7 +94,13 @@ class Profile:
 
     def get(self, key: str) -> float | None:
         v = self.raw.get(key)
-        return float(v) if isinstance(v, (int, float)) else None
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return None
+        try:
+            fv = float(v)
+        except (OverflowError, ValueError, TypeError):
+            return None
+        return fv if math.isfinite(fv) else None
 
     def flag(self, key: str) -> bool | None:
         v = self.raw.get(key)
@@ -118,56 +125,53 @@ class Result:
                 "missing_fields": self.missing, "evidence": self.evidence}
 
 
+def _corpus_num(lines: list[str], pattern: re.Pattern, doc: str, ln: int) -> float | None:
+    if ln <= 0:
+        return None
+    m = re.search(pattern, lines[ln - 1]) if ln <= len(lines) else None
+    if not m:
+        return None
+    return float(m.group(1).rstrip("%"))
+
+
 def calc_small_micro_income_tax(corpus: Corpus, p: Profile) -> Result:
-    """小型微利企业所得税。"""
+    """小型微利企业所得税（沿用 F2023-12 延续口径：≤300 万全额减按25%计入、20%税率）。"""
     key = "small_micro_income_tax"
     name = "小型微利企业所得税优惠"
-    l_def = find_line(corpus.lines["F2023-06"], RE_INCOME_CAP)
-    l_cap = find_line(corpus.lines["F2023-06"], RE_CAP_TAX)
-    l_people = find_line(corpus.lines["F2023-06"], RE_PEOPLE)
-    l_asset = find_line(corpus.lines["F2023-06"], RE_ASSET)
-    l_rate = find_line(corpus.lines["F2023-06"], RE_REDUCE_RATE)
-    l_trate = find_line(corpus.lines["F2023-06"], RE_TAX_RATE)
-    income_qual_cap = None
-    if l_def > 0:
-        income_qual_cap = float(re.search(RE_INCOME_CAP,
-                                         corpus.lines["F2023-06"][l_def - 1]).group(1))
-    cap = None
-    if l_cap > 0:
-        cap = float(re.search(RE_CAP_TAX, corpus.lines["F2023-06"][l_cap - 1]).group(1))
-    ev = [corpus.evidence("F2023-06", x, "小型微利企业门槛/计算方法原文")
-          for x in (l_def, l_cap, l_people, l_asset, l_rate, l_trate) if x > 0]
+    lines12 = corpus.lines["F2023-12"]
+    l_rate = find_line(lines12, RE_REDUCE_RATE)
+    l_trate = find_line(lines12, RE_TAX_RATE)
+    l_income = find_line(lines12, RE_INCOME_CAP)
+    l_people = find_line(lines12, RE_PEOPLE)
+    l_asset = find_line(lines12, RE_ASSET)
+    reduce_rate = _corpus_num(lines12, RE_REDUCE_RATE, "F2023-12", l_rate)
+    tax_rate = _corpus_num(lines12, RE_TAX_RATE, "F2023-12", l_trate)
+    income_cap = _corpus_num(lines12, RE_INCOME_CAP, "F2023-12", l_income)
+    people_cap = _corpus_num(lines12, RE_PEOPLE, "F2023-12", l_people)
+    asset_cap = _corpus_num(lines12, RE_ASSET, "F2023-12", l_asset)
+    ev = [corpus.evidence("F2023-12", x, "小型微利企业门槛/计算方法原文")
+          for x in (l_rate, l_trate, l_income, l_people, l_asset) if x > 0]
 
     income = p.get("taxable_income_wan")
     emp = p.get("employees")
     asset = p.get("assets_wan")
     missing = [k for k, v in (("taxable_income_wan", income), ("employees", emp),
                              ("assets_wan", asset)) if v is None]
-    if missing or cap is None or income_qual_cap is None or l_rate <= 0 or l_trate <= 0:
+    if missing or None in (reduce_rate, tax_rate, income_cap, people_cap, asset_cap):
         return Result(key, name, NEED, reason="画像字段或原文门槛不全，需确认",
                      missing=missing, evidence=ev)
 
-    reduce_rate = float(re.search(RE_REDUCE_RATE, corpus.lines["F2023-06"][l_rate - 1]).group(1)) / 100
-    tax_rate = float(re.search(RE_TAX_RATE, corpus.lines["F2023-06"][l_trate - 1]).group(1)) / 100
-    people_match = re.search(RE_PEOPLE, corpus.lines["F2023-06"][l_people - 1]) if l_people > 0 else None
-    people_cap = float(people_match.group(1)) if people_match else None
-    asset_match = re.search(RE_ASSET, corpus.lines["F2023-06"][l_asset - 1]) if l_asset > 0 else None
-    asset_cap = float(asset_match.group(1)) if asset_match else None
-
-    small = (income <= income_qual_cap
-             and (people_cap is None or emp <= people_cap)
-             and (asset_cap is None or asset <= asset_cap))
+    small = income <= income_cap and emp <= people_cap and asset <= asset_cap
     if not small:
         return Result(key, name, NA,
                      reason=f"应纳税所得额 {income:g} 万 / 从业 {emp:g} 人 / 资产 {asset:g} 万，"
-                            f"超出小型微利企业口径（≤{income_qual_cap:g} 万、≤{people_cap:g} 人、≤{asset_cap:g} 万）",
+                            f"超出小型微利企业口径（≤{income_cap:g} 万、≤{people_cap:g} 人、≤{asset_cap:g} 万）",
                      evidence=ev)
-    base = min(income, cap)
-    amount = base * reduce_rate * tax_rate
+    amount = income * (reduce_rate / 100.0) * (tax_rate / 100.0)
     return Result(key, name, STRONG, amount_wan=round(amount, 4),
                   amount_label=AMOUNT_TAX,
-                  reason=f"应纳税所得额 {income:g} 万满足三条件资格线（≤{income_qual_cap:g} 万），"
-                         f"其中 {base:g} 万部分减按 {reduce_rate:.0%} 计入、按 {tax_rate:.0%} 税率，"
+                  reason=f"应纳税所得额 {income:g} 万满足三条件资格线（≤{income_cap:g} 万），"
+                         f"减按 {reduce_rate:g}% 计入应纳税所得额、按 {tax_rate:g}% 税率，"
                          f"优惠后应纳税额 {amount:.2f} 万元",
                   evidence=ev)
 
@@ -190,7 +194,11 @@ def calc_vat(corpus: Corpus, p: Profile) -> list[Result]:
                      missing=[] if taxpayer else ["vat_taxpayer"], evidence=ev),
                 Result(key_r, name_r, lvl, reason="非小规模纳税人或纳税人身份未确认",
                      missing=[] if taxpayer else ["vat_taxpayer"], evidence=ev)]
-    if sales is None:
+    monthly_sales = p.get("monthly_sales_wan")
+    if (sales is not None and sales < 0) or (monthly_sales is not None and monthly_sales < 0):
+        return [Result(key_e, name_e, NEED, reason="销售额不能为负，请检查画像输入", evidence=ev),
+                Result(key_r, name_r, NEED, reason="销售额不能为负，请检查画像输入", evidence=ev)]
+    if sales is None and monthly_sales is None:
         return [Result(key_e, name_e, NEED, reason="缺年销售额", missing=["annual_sales_wan"],
                      evidence=ev),
                 Result(key_r, name_r, NEED, reason="缺年销售额", missing=["annual_sales_wan"],
@@ -198,48 +206,85 @@ def calc_vat(corpus: Corpus, p: Profile) -> list[Result]:
 
     monthly_cap = float(re.search(RE_MONTH_SALES, corpus.lines["F2023-19"][l_month - 1]
                                  ).group(1)) if l_month > 0 else None
-    if monthly_cap is not None and sales / 12.0 <= monthly_cap:
-        return [Result(key_e, name_e, STRONG, amount_wan=round(sales, 4),
+    monthly_value = monthly_sales if monthly_sales is not None else (
+        (sales / 12.0) if sales is not None else None)
+    if monthly_cap is not None and monthly_value is not None and monthly_value <= monthly_cap:
+        explicit = monthly_sales is not None
+        lvl = STRONG if explicit else NEED
+        missing = [] if explicit else ["monthly_sales_wan"]
+        reason = (
+            f"月销售额 {monthly_value:.2f} 万 ≤ {monthly_cap:g} 万，免征增值税"
+            if explicit else
+            f"年均月销售额 {monthly_value:.2f} 万 ≤ {monthly_cap:g} 万，但政策按月/按纳税期判定，"
+            f"需确认各月销售额均未超限后再享受免征"
+        )
+        return [Result(key_e, name_e, lvl, amount_wan=round(monthly_value if explicit else sales, 4),
                      amount_label=AMOUNT_EXEMPT,
-                     reason=f"月均销售额 {sales / 12:.2f} 万 ≤ {monthly_cap:g} 万，全年 {sales:g} 万销售额免征增值税",
-                     evidence=ev),
-                Result(key_r, name_r, NA, reason="已享受免征，减按政策不适用（口径互斥）",
+                     reason=reason,
+                     missing=missing, evidence=ev),
+                Result(key_r, name_r, NA, reason="若确认免征则减按政策互斥不适用",
                      evidence=ev)]
-    if l_red > 0:
+    if l_red > 0 and sales is not None:
         red_rate = float(re.search(RE_REDUCED_RATE, corpus.lines["F2023-19"][l_red - 1]
                                   ).group(1).rstrip("%")) / 100
         payable = sales / (1 + red_rate) * red_rate
         saved = sales / 1.03 * 0.03 - payable
+        cap_note = f"{monthly_cap:g} 万" if monthly_cap is not None else "门槛"
         return [Result(key_e, name_e, NA,
-                     reason=f"月均销售额 {sales / 12:.2f} 万 > {monthly_cap:g} 万，不满足免征条件",
+                     reason=f"月均销售额 {sales / 12:.2f} 万 > {cap_note}，不满足免征条件",
                      evidence=ev),
-                Result(key_r, name_r, STRONG, amount_wan=round(saved, 4),
+                Result(key_r, name_r, STRONG, amount_wan=round(payable, 4),
                      amount_label=AMOUNT_TAX,
                      reason=f"年销售额 {sales:g} 万按 3% 减按 {red_rate:.0%} 征收，"
                             f"减按后应纳 {payable:.2f} 万元，较按 3% 少缴约 {saved:.2f} 万元"
                             f"（以年销售额为含税销售额口径估算）",
                      evidence=ev)]
-    return [Result(key_r, name_r, NEED, reason="原文减按条款未抽取到", evidence=ev)]
+    return [Result(key_r, name_r, NEED, reason="原文减按条款未抽取到或缺年销售额",
+                   missing=[] if sales is not None else ["annual_sales_wan"], evidence=ev)]
 
 
 def calc_six_taxes(corpus: Corpus, p: Profile) -> Result:
-    """六税两费减半。"""
+    """六税两费减半（小规模纳税人/小型微利企业/个体工商户，三者之一即可）。"""
     key, name = "six_taxes_half", "六税两费减半征收"
-    l = find_line(corpus.lines["F2023-12"], re.compile(r"减半征收"))
-    l_scope = find_line(corpus.lines["F2023-12"], re.compile(r"小型微利企业"))
-    ev = [corpus.evidence("F2023-12", x, "六税两费减半原文") for x in (l, l_scope) if x > 0]
-    actual = p.get("six_taxes_actual_wan")
-    taxpayer = p.raw.get("vat_taxpayer")
-    eligible = taxpayer in ("小规模", "小型微利") or \
-        (p.get("taxable_income_wan") or 0) <= 300
+    lines12 = corpus.lines["F2023-12"]
+    l_scope_policy = find_line(lines12, re.compile(r"小型微利企业.{0,80}减半征收.*资源税"))
+    if l_scope_policy <= 0:
+        l_scope_policy = find_line(lines12, re.compile(r"资源税.*减半征收"))
+    l_qual = find_line(lines12, re.compile(r"小型微利企业，是指"))
+    l_income = find_line(lines12, RE_INCOME_CAP)
+    l_people = find_line(lines12, RE_PEOPLE)
+    l_asset = find_line(lines12, RE_ASSET)
+    ev = [corpus.evidence("F2023-12", x, "六税两费减半原文")
+          for x in (l_scope_policy, l_qual, l_income, l_people, l_asset) if x > 0]
     if not ev:
         return Result(key, name, NEED, reason="原文条款未定位", evidence=[])
+    actual = p.get("six_taxes_actual_wan")
+    taxpayer = p.raw.get("vat_taxpayer")
+    individual = p.flag("is_individual_business") is True or taxpayer in ("个体工商户", "个体户")
+    if taxpayer == "小规模" or individual:
+        eligible: bool | None = True
+        missing: list[str] = []
+    else:
+        income = p.get("taxable_income_wan")
+        emp = p.get("employees")
+        asset = p.get("assets_wan")
+        missing = [k for k, v in (("taxable_income_wan", income), ("employees", emp),
+                                  ("assets_wan", asset)) if v is None]
+        if missing or any(x <= 0 for x in (l_income, l_people, l_asset)):
+            return Result(key, name, NEED,
+                          reason="非小规模纳税人，需补全从业人数/资产总额/应纳税所得额以判断是否属小型微利企业",
+                          missing=missing, evidence=ev)
+        income_cap = _corpus_num(lines12, RE_INCOME_CAP, "F2023-12", l_income)
+        people_cap = _corpus_num(lines12, RE_PEOPLE, "F2023-12", l_people)
+        asset_cap = _corpus_num(lines12, RE_ASSET, "F2023-12", l_asset)
+        eligible = (income <= income_cap and emp <= people_cap and asset <= asset_cap)
     if actual is None:
         return Result(key, name, NEED,
                      reason="六税两费减半后应纳额为实际应纳额的 50%，缺 six_taxes_actual_wan 无法算出金额，需确认",
                      missing=["six_taxes_actual_wan"], evidence=ev)
     if not eligible:
-        return Result(key, name, NA, reason="不属小规模纳税人/小型微利企业/个体工商户口径",
+        return Result(key, name, NA,
+                     reason="不属小规模纳税人/小型微利企业/个体工商户口径（从业人数、资产总额或应纳税所得额超限）",
                      evidence=ev)
     payable = actual * 0.5
     return Result(key, name, STRONG, amount_wan=round(payable, 4), amount_label=AMOUNT_TAX,
@@ -267,9 +312,7 @@ def calc_rd_deduction(corpus: Corpus, p: Profile) -> Result:
 
     pct_general = pct("F2023-07", l7)
     pct_tech = pct("F2022-16", l16) if p.flag("is_tech_sme") else None
-    pct_ic_raw = re.search(r"实际发生额的(\d+(?:\.\d+)?)%",
-                           corpus.lines["F2023-44"][l44 - 1]) if l44 > 0 else None
-    pct_ic = float(pct_ic_raw.group(1) / 100) if (pct_ic_raw and p.flag("is_ic_or_machine_tool")) else None
+    pct_ic = pct("F2023-44", l44) if p.flag("is_ic_or_machine_tool") else None
     candidates = [x for x in (pct_general, pct_tech, pct_ic) if x is not None]
     ev = [corpus.evidence(d, ln, "研发加计比例原文")
           for d, ln in (("F2023-07", l7), ("F2022-16", l16), ("F2023-44", l44))
@@ -284,13 +327,30 @@ def calc_rd_deduction(corpus: Corpus, p: Profile) -> Result:
     intangible = p.flag("rd_intangible")
     if intangible is None:
         return Result(key, name, NEED,
-                     reason="需确认研发费用是否形成无形资产（决定 100% 加计 vs 无形资产成本口径）",
+                     reason="需确认研发费用是否形成无形资产（决定费用化加计 vs 无形资产成本摊销口径）",
                      missing=["rd_intangible"], evidence=ev)
     if intangible:
-        m = re.search(RE_AMORT_PCT, corpus.lines["F2023-07"][l7a - 1]) if l7a > 0 else None
-        amort_pct = float(m.group(1)) if m else pct_app * 200
+        # 形成无形资产：取各适用政策中最高的摊销比例（如集成电路/工业母机 220%、一般 200%）
+        amort_opts: list[float] = []
+        l7a = find_line(lines7, RE_AMORT_PCT)
+        if l7a > 0:
+            v = _corpus_num(lines7, RE_AMORT_PCT, "F2023-07", l7a)
+            if v is not None:
+                amort_opts.append(v)
+        if p.flag("is_tech_sme"):
+            l16a = find_line(lines16, RE_AMORT_PCT)
+            if l16a > 0:
+                v = _corpus_num(lines16, RE_AMORT_PCT, "F2022-16", l16a)
+                if v is not None:
+                    amort_opts.append(v)
+        if p.flag("is_ic_or_machine_tool") and l44 > 0:
+            v = _corpus_num(lines44, RE_AMORT_PCT, "F2023-44", l44)
+            if v is not None:
+                amort_opts.append(v)
+                ev.append(corpus.evidence("F2023-44", l44, "研发加计比例原文"))
+        amort_pct = max(amort_opts) if amort_opts else pct_app * 100
         base = rd * amort_pct / 100.0
-        note = f"形成无形资产，按成本 {amort_pct:.0f}% 摊销，税前扣除基数 {base:.2f} 万元"
+        note = f"形成无形资产，按成本 {amort_pct:g}% 摊销，税前扣除基数 {base:.2f} 万元"
     else:
         base = rd * pct_app
         note = (f"未形成无形资产，据实扣除 {rd:g} 万之外再按 {pct_app:.0%} 加计，"
@@ -346,11 +406,12 @@ class TaxIncentiveCalcTool:
 
 
 if __name__ == "__main__":
-    """CLI 入口：从 stdin 读 JSON，输出到 stdout。"""
+    """CLI 入口：从 stdin 读 JSON，输出到 stdout；错误走 stderr 且非零退出码。"""
     try:
         input_data = json.load(sys.stdin)
         tool = TaxIncentiveCalcTool()
         result = tool.run(input_data)
         json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
     except Exception as e:
-        json.dump({"error": str(e)}, sys.stdout, ensure_ascii=False)
+        json.dump({"error": str(e)}, sys.stderr, ensure_ascii=False)
+        sys.exit(1)

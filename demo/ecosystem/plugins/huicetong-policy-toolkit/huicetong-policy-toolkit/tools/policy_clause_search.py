@@ -94,10 +94,12 @@ class Corpus:
 
 
 def tokenize(query: str) -> list[str]:
-    """把查询串拆成词。"""
+    """把查询串拆成词（忽略纯标点片段）。"""
     raw_parts = [p for p in re.split(r"[\s,，、;；/]+", query.strip()) if p]
     terms: list[str] = []
     for p in raw_parts:
+        if not any(ch.isalnum() for ch in p):
+            continue
         terms.append(p)
         for m in re.finditer(r"\d+(?:\.\d+)?(?:万|亿)?元?", p):
             tok = m.group(0)
@@ -108,7 +110,9 @@ def tokenize(query: str) -> list[str]:
 
 def search(corpus: Corpus, terms: list[str], doc_id: str | None = None,
            top: int = 5) -> list[Hit]:
-    """逐词且匹配。"""
+    """逐词且匹配，按得分/文档/行号排序后全局截断 top 条。"""
+    if not terms:
+        return []
     hits: list[Hit] = []
     for art in corpus.docs_of(doc_id):
         matched: list[str] = []
@@ -122,25 +126,26 @@ def search(corpus: Corpus, terms: list[str], doc_id: str | None = None,
             hits.append(Hit(article=art, matched_terms=matched,
                             score=len(matched) * 2 + total))
     hits.sort(key=lambda h: (-h.score, h.article.doc_id, h.article.line_no))
-    grouped: dict[str, int] = {}
-    result: list[Hit] = []
-    for h in hits:
-        c = grouped.get(h.article.doc_id, 0)
-        if c < top:
-            grouped[h.article.doc_id] = c + 1
-            result.append(h)
-    return result
+    return hits[:top]
 
 
 def run_lookup(query: str = "", doc_id: str | None = None,
                top: int = 5) -> dict[str, Any]:
-    """入口：返回检索报告。"""
+    """入口：返回检索报告（top 为全局返回条数上限）。"""
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("query 参数不能为空")
+    if isinstance(top, bool) or not isinstance(top, int) or not (1 <= top <= 1000):
+        raise ValueError("top 必须是 1..1000 的整数")
+    if doc_id is not None:
+        if not isinstance(doc_id, str) or not doc_id.strip():
+            raise ValueError("doc_id 不能为空字符串（可选参数，省略表示全库）")
     corpus = Corpus()
-    terms = tokenize(query) if query else []
-    if doc_id and doc_id not in corpus.doc_ids:
+    if doc_id is not None and doc_id not in corpus.doc_ids:
         raise ValueError(f"未知 doc_id：{doc_id}，可选：{', '.join(corpus.doc_ids)}")
-    hits = search(corpus, terms, doc_id=doc_id, top=top) if terms else \
-        [Hit(article=a) for a in corpus.docs_of(doc_id)]
+    terms = tokenize(query)
+    if not terms:
+        raise ValueError("query 未包含有效关键词")
+    hits = search(corpus, terms, doc_id=doc_id, top=top)
     return {
         "query": query,
         "terms": terms,
@@ -171,17 +176,18 @@ class PolicyClauseSearchTool:
         query = payload.get("query", "")
         doc_id = payload.get("doc_id")
         top = payload.get("top", 5)
-        if not query:
+        if not isinstance(query, str) or not query.strip():
             raise ValueError("query 参数不能为空")
         return run_lookup(query=query, doc_id=doc_id, top=top)
 
 
 if __name__ == "__main__":
-    """CLI 入口：从 stdin 读 JSON，输出到 stdout。"""
+    """CLI 入口：从 stdin 读 JSON，输出到 stdout；错误走 stderr 且非零退出码。"""
     try:
         input_data = json.load(sys.stdin)
         tool = PolicyClauseSearchTool()
         result = tool.run(input_data)
         json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
     except Exception as e:
-        json.dump({"error": str(e)}, sys.stdout, ensure_ascii=False)
+        json.dump({"error": str(e)}, sys.stderr, ensure_ascii=False)
+        sys.exit(1)
