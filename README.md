@@ -5,14 +5,15 @@
 > 全部源码、可运行原型、测试、插件与 Skill 源码统一托管于源码仓库：
 > - GitCode（主）：https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
 > - AtomGit 镜像：https://atomgit.com/TurboBrz/openjiuwen-113-huicetong
+> - GitHub 镜像：https://github.com/haoxu-dev/openjiuwen-113-huicetong
 >
-> 两站内容一致、可匿名访问；AtomGit 已获主办方群主确认可替代 GitHub（GitHub 仅作 openJiuwen 官方仓库关注请求）。完整运行方式、依赖清单、测试命令与全部代码以源码仓库 README 为准。
+> 三站内容一致、可匿名访问；AtomGit 已获主办方群主确认可替代 GitHub，GitHub 为群公告原要求，两者均可用于源码托管。完整运行方式、依赖清单、测试命令与全部代码以源码仓库 README 为准。
 > 此前 v22/v23 含代码的提交包已按群通知重新提交为本 v24 合规包。
 
 ## 评审 90 秒快速路径（v24 文档包）
 
 1. 本包直接可看：答辩 PPT `presentation/defense.pptx`、演示视频 `demo/video/*.mp4`、5 张界面截图 `补充材料/界面截图/`、作品简介与 `docs/` 文档。
-2. 想运行可运行 DEMO：请访问上方 GitCode/AtomGit 源码仓库，按仓库 `README.md` 的「一分钟跑起来」：`cd demo` → `python -m pip install -r requirements.txt` → `python start.py` → 打开 <http://127.0.0.1:8848/>（源码、依赖、语料与测试都在仓库，不在本包）。
+2. 想运行可运行 DEMO：请访问上方 GitCode/AtomGit/GitHub 源码仓库，按仓库 `README.md` 的「一分钟跑起来」：`cd demo` → `python -m pip install -r requirements.txt` → `python start.py` → 打开 <http://127.0.0.1:8848/>（源码、依赖、语料与测试都在仓库，不在本包）。
 3. 核心口径不变：一句话输入企业情况，输出 5 条政策三值判定（强匹配 / 需确认 / 不适用）+ 原文锚点 + 依据与材料草稿（非官方申报表）。
 
 ## 评审 90 秒快速路径（v22）
@@ -24,7 +25,7 @@
 
 ## 项目文档（FAQ Q18 对 README 的要求逐项对应）
 
-> 注：下表列出的源码/依赖/测试路径均在源码仓库（GitCode/AtomGit）；本 v24 文档包内只包含 `docs/`、`补充材料/`、`presentation/` 与视频/截图。
+> 注：下表列出的源码/依赖/测试路径均在源码仓库（GitCode/AtomGit/GitHub）；本 v24 文档包内只包含 `docs/`、`补充材料/`、`presentation/` 与视频/截图。
 
 | 要求 | 位置 |
 |---|---|
@@ -185,7 +186,7 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 | `docs/` | 技术方案、评分证据映射、边界说明等文档（`.md`/`.png`） |
 | `demo/video/`、`demo/demo_video.mp4` | 演示/实录视频（`.mp4`） |
 
-> 本包不含任何代码、配置、数据、测试、压缩包或日志文件；完整源码、可运行原型、测试、依赖清单见源码仓库 GitCode/AtomGit。
+> 本包不含任何代码、配置、数据、测试、压缩包或日志文件；完整源码、可运行原型、测试、依赖清单见源码仓库 GitCode/AtomGit/GitHub。
 
 ## 演示视频
 
@@ -216,6 +217,8 @@ python verify_ecosystem_evidence.py  # 生态贡献外部证据现场复核（�
 14 件新增代码型资产（9 Skill / 3 SwarmSkill / 1 MCP 连接器 / 1 Plugin）均通过 `agentichub validate` 与各自 selftest（Plugin 包 4 个工具、22 项 unittest，zip sha256 `8e8c8833f45aae634234a6a5054f933c9130e98a709754c031e212b00f580d2f`）；另 10 件仅人设说明、无代码与自测的候选已从 Hub 主动删除，不凑数量。合规 MCP 连接器 v0.1.0 于 2026-12-10 提交后被审核驳回（登录个人中心实读 `moderation_status=REJECTED`），驳回原文：「该连接器依赖用户环境的 python3，可能导致不可用。建议使用uv 指令启动（exe 版本打包携带）。使用 python3 或者uv 因指令依赖，建议在描述和README中强调下软件环境需求信息。」已按意见修订为 v0.2.0：启动改为 `uv run`（不依赖用户环境的 python3），README 与描述写明软件环境要求，服务器固定 UTF-8 收发，自带协议自测 18 项全过，官方 `agentichub validate/pack` 通过；v0.2.0 已于 2026-12-20 重新提交到 Hub，登录个人中心实读为「审核中」，当前仍未公开/待审，审核通过前不计入已上架资产。以上状态由 `verify_ecosystem_evidence.py` 现场只读复核，报告落在 `docs/ecosystem_external_evidence.txt`。
 
 2026-12-23 更新：AgenticHub 个人中心共 **23 条记录**（此前 20 条 + 本次 3 个插件上传回执）。已公开 APPROVED 仍为 14 件（10 Skill + 4 SwarmSkill）；审核中 9 条：2 MCP / 1 专家 / 1 专家团 / 5 个 Plugin（`huicetong-policy-toolkit` `2dc52b0f820d4fe0b188b52b98ef0cdd`、`huicetong-policy-evidence-rail` `6a66d63e332e420eb27ff0ab79d15c4f`、`yagni-scope-gate` `bd91b348cd0d4fa0a91be875f1fffae0`、`perf-ab-evidence` `280e192775674369a3968a2277ecc34c`、`fresh-eyes-assumption-audit` `766da86500b54109bba79e999a1d5759`；除前两个政策插件外，后三个于 2026-12-23 上传，全部审核中，不写成已上架）。三个新插件的完整合同、测试与边界见各插件包及上传回执（`out/REPORT.md`；未上传前/审核通过前不宣称公开）。
+
+2026-12-24 更新：5 个插件 1.0.0 已 APPROVED 并公开；1.0.1 已于 2026-12-23 提交 AgenticHub（version 级状态 PENDING，等待审核，公开最新仍为 1.0.0）。5 个插件 1.0.1 源码已入源码仓库，GitHub 镜像已补建（https://github.com/haoxu-dev/openjiuwen-113-huicetong）。
 
 官方截止：复赛 DEMO 提交截止 2026-12-27 23:59（群公告原文；晋级邮件口径 12 月 27 日 24:00）；DEMO 评审结束 2027-01-01；前 49 支队伍，其中 30 支进决赛，其余入围奖。
 
