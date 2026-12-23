@@ -85,3 +85,5 @@ REPORT_BASE=http://127.0.0.1:8858 node evaluation/verify_report_ui.mjs       # 2
 ```
 
 > 如环境没有 Playwright + Edge，`verify_official_ui.mjs` / `verify_guide_ui.mjs` 可跳过；其余 Python 回归均可离线复跑。
+
+> 2026-12-23 更新：Hub 记录为 23 条（14 件已公开 APPROVED + 9 条审核中，审核中含 5 个 Plugin：2 政策 + 3 通用新插件）；新增 3 个通用插件 `yagni-scope-gate` / `perf-ab-evidence` / `fresh-eyes-assumption-audit` 均审核中，不写成已上架；详见 `docs/ecosystem_impact_onepager.md`。

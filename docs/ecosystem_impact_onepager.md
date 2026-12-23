@@ -1,7 +1,7 @@
 # 两句话看懂生态贡献（ecosystem_impact_onepager）
 
 > 一句话版本，只列可核验事实，不写合并、不写「六类全覆盖」，不拿数量堆成绩。
-> 复核时间：2026-12-22（skillhub 4 个修复 PR 与 agent-security 1 个高影响安全修复共 5 个修复 PR，均 open 待审）。
+> 复核时间：2026-12-23（含本次 3 个新插件上传回执；最新 Hub 记录 23 条）（skillhub 4 个修复 PR 与 agent-security 1 个高影响安全修复共 5 个修复 PR，均 open 待审）。
 
 ## 两句话
 
@@ -16,9 +16,9 @@
 | 修复 PR open 待审 | 5 | skillhub #364/!381、#365/!382、#378/!387、#383/!390 + agent-security #336/!247 |
 | 社区 PR 合计 | 6 | 1 合并 + 5 修复在审，不写 5 修复全部合并 |
 | issue（ACCEPTED） | 1 组 | GitCode #7828 / GitHub #14498（发布类型切换清空表单，已受理指派维护者） |
-| Hub 记录 | 19 条 | 仅清单事实：10 Skill / 4 SwarmSkill / 1 Plugin / 2 MCP / 1 专家 / 1 专家团 |
+| Hub 记录 | 23 条 | 仅清单事实：10 Skill / 4 SwarmSkill / 5 Plugin / 2 MCP / 1 专家 / 1 专家团 |
 | 已公开 APPROVED | 14 件 | 10 Skill + 4 SwarmSkill |
-| 审核中不计入 | 5 条 | 2 MCP / 1 专家 / 1 专家团 / 1 Plugin，通过前不写成已上架 |
+| 审核中不计入 | 9 条 | 2 MCP / 1 专家 / 1 专家团 / 5 Plugin（2 政策 + 3 通用），通过前不写成已上架 |
 
 ## 状态红线（如实声明）
 
@@ -26,3 +26,15 @@
 - agent-security #336 当前状态：head `9f2a0d1`（P1「未指定 IPv4 地址被错误归入私网例外」已修，0.0.0.0/8 保持拒绝）；静态检查/UT SUCCESS、CLA 已签、审查人已指派、open 待审；原 AI 审查曾未发现问题，待复审；不写合并。
 - 不表述「覆盖 153 条」「六类全覆盖」「独立第三方评测」「真实用户验证」。
 - 本文件是 `docs/ecosystem_report.md`（两副本）与 PPT 第 10 页的浓缩口径，细节以对应文档为准。
+
+## 2026-12-23 新增通用插件（全部审核中，不写成已上架）
+
+2026-12-23 按群主“多多提交插件”要求，上传 3 个原生通用 `agent-plugin`（v1.0.0，公开，均审核中）：
+
+| 插件 id | 中文名 | plugin_id | 本地验收 |
+|---|---|---|---|
+| `yagni-scope-gate` | 范围契约·YAGNI 门禁 | `bd91b348cd0d4fa0a91be875f1fffae0` | 124 tests OK；独立反例 19/19；GLM PASS |
+| `perf-ab-evidence` | 性能 A/B 证据闭环 | `280e192775674369a3968a2277ecc34c` | 94 tests OK；独立反例 33/33；GLM PASS |
+| `fresh-eyes-assumption-audit` | 零历史假设审计 | `766da86500b54109bba79e999a1d5759` | 115 tests OK；独立反例 30/30；GLM PASS |
+
+> 以上 3 个插件及此前 2 个政策插件（`huicetong-policy-toolkit` `2dc52b0f820d4fe0b188b52b98ef0cdd`、`huicetong-policy-evidence-rail` `6a66d63e332e420eb27ff0ab79d15c4f`）均处于审核中，通过前不计入已公开资产。源码与验证报告在对应插件工作目录/上传回执；本作品包不含插件代码。
