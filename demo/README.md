@@ -1,6 +1,6 @@
 # 惠策通 · 可运行 DEMO
 
-源代码个人仓地址：https://gitcode.com/TurboBrz/openjiuwen-113-huicetong
+源码仓库（三站同 main，内容一致，链接见下）：GitCode https://gitcode.com/TurboBrz/openjiuwen-113-huicetong ｜ AtomGit https://atomgit.com/TurboBrz/openjiuwen-113-huicetong ｜ GitHub https://github.com/haoxu-dev/openjiuwen-113-huicetong
 
 这是参赛材料里那份方案的**真实可运行实现**，不是示意图、不是伪代码。
 输入一家企业的画像，五个智能体（一个调度加四个业务智能体）跑完流水线，输出每条政策的三值判定，
